@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Yandex.Metrika counter -->
+    <script type="text/javascript">
+        (function(m, e, t, r, i, k, a) {
+            m[i] = m[i] || function() {
+                (m[i].a = m[i].a || []).push(arguments)
+            };
+            m[i].l = 1 * new Date();
+            for (var j = 0; j < document.scripts.length; j++) {
+                if (document.scripts[j].src === r) {
+                    return;
+                }
+            }
+            k = e.createElement(t), a = e.getElementsByTagName(t)[0], k.async = 1, k.src = r, a.parentNode.insertBefore(k, a)
+        })
+        (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+        ym(99139090, "init", {
+            clickmap: true,
+            trackLinks: true,
+            accurateTrackBounce: true,
+            webvisor: true
+        });
+    </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/99139090" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    <!-- /Yandex.Metrika counter -->
+
+    <!-- Основные мета-теги -->
+    <title>НЭО - Умный налоговый помощник с искусственным интеллектом | Расчет налогов онлайн</title>
+    <meta name="description" content="НЭО - интеллектуальная система для расчета налогов и налоговых консультаций. Мгновенные ответы 24/7, проверка налоговых рисков, заполнение деклараций. Точность 99.9%">
+    <meta name="keywords" content="расчет налогов онлайн, налоговый калькулятор, налоговый консультант, НЭО, искусственный интеллект, налоговая оптимизация, декларация">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap');
+        html,
+        body {
+            overflow-x: hidden;
+            width: 100%;
+            position: relative;
+        }
+        
+         :root {
+            --gradient-blue: linear-gradient(135deg, #2B6CB0 0%, #4C51BF 100%);
+            --gradient-purple: linear-gradient(135deg, #4C51BF 0%, #6B46C1 100%);
+            --gradient-dark: linear-gradient(135deg, #1A365D 0%, #2D3748 100%);
+        }
+        
+        body {
+            font-family: 'Manrope', sans-serif;
+        }
+        
+        .gradient-text {
+            background: var(--gradient-blue);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .tooltip {
+            position: fixed;
+            padding: 10px 20px;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.95);
+            color: white;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .tooltip.show {
+            opacity: 1;
+        }
+        
+        .company-info {
+            font-size: 0.875rem;
+            color: #94A3B8;
+            line-height: 1.6;
+        }
+        
+        .company-info-group {
+            margin-bottom: 1rem;
+        }
+        
+        .company-info-label {
+            color: #CBD5E1;
+            font-weight: 500;
+        }
+        
+        .section-gradient-blue {
+            background: var(--gradient-blue);
+        }
+        
+        .section-gradient-purple {
+            background: var(--gradient-purple);
+        }
+        
+        .section-gradient-dark {
+            background: var(--gradient-dark);
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+        
+        .heading-xl {
+            font-size: clamp(2rem, 4vw, 3rem);
+            line-height: 1.2;
+            font-family: 'Unbounded', sans-serif;
+        }
+        
+        h2 {
+            font-size: clamp(2.2rem, 3.5vw, 2.8rem) !important;
+            margin-bottom: 2.5rem;
+            margin-top: 2.5rem;
+        }
+        
+        .section-title {
+            font-size: clamp(2rem, 3vw, 2.6rem);
+            margin-bottom: 3rem;
+            margin-top: 1rem;
+        }
+        
+        section {
+            padding: 8rem 0;
+        }
+        
+        .section-transition {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .section-transition::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 150px;
+            background: linear-gradient(to bottom, rgba(26, 54, 93, 0) 0%, rgba(26, 54, 93, 1) 100%);
+            pointer-events: none;
+        }
+        
+        .section-transition-reverse::after {
+            transform: rotate(180deg);
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+            100% {
+                transform: translateY(0px);
+            }
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+        
+        .feature-card:hover::before {
+            transform: translateX(100%);
+        }
+        
+        .stats-item {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        
+        .stats-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #4299E1;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .connect-lines {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent 0%, rgba(66, 153, 225, 0.5) 50%, transparent 100%);
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 1024px) {
+            .lg\:grid-cols-2 {
+                grid-template-columns: 1fr;
+            }
+            .floating {
+                max-width: 85%;
+                margin: 0 auto;
+            }
+        }
+        
+        @media (min-width: 1025px) {
+            .hero-floating {
+                max-width: 650%;
+                transform: translateX(-75%);
+                position: relative;
+                right: -1%;
+                margin-right: -10%;
+            }
+            .hero-floating img {
+                width: 100%;
+                height: auto;
+                object-fit: contain;
+                scale: 1.25;
+            }
+            .floating {
+                max-width: 100%;
+                position: relative;
+            }
+            .floating img {
+                width: 100%;
+                height: auto;
+                object-fit: contain;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .heading-xl {
+                font-size: 2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .company-info {
+                text-align: center;
+            }
+            .company-info-group {
+                margin-bottom: 1.5rem;
+            }
+            .company-info p {
+                font-size: 0.75rem;
+                line-height: 1.4;
+            }
+        }
+        
+        @media (max-width: 640px) {
+            footer .grid {
+                gap: 2rem;
+            }
+            .company-info-group {
+                margin-bottom: 1rem;
+            }
+            footer .flex-col {
+                text-align: center;
+            }
+            footer .space-x-4 {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .tooltip {
+                width: 80%;
+                text-align: center;
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .company-info {
+                margin-top: 1rem;
+                padding: 0 1rem;
+            }
+            .company-info p {
+                margin-bottom: 0.5rem;
+                white-space: normal;
+                word-break: break-word;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-900 text-white">
+    <!-- Навигация -->
+    <nav class="fixed w-full z-50 bg-gray-900 bg-opacity-90 backdrop-filter backdrop-blur-lg border-b border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <a href="/" class="text-2xl font-bold gradient-text font-display hover:opacity-80 transition-opacity cursor-pointer" style="text-decoration: none;">НЭО</a>
+                    <span class="px-2 py-1 text-xs bg-blue-500 bg-opacity-20 text-blue-300 rounded-full">beta</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#features" class="nav-link text-gray-300 hover:text-white">Возможности</a>
+                    <a href="#how-it-works" class="nav-link text-gray-300 hover:text-white">Как это работает</a>
+                    <a href="#ai-vs-human" class="nav-link text-gray-300 hover:text-white">Сравнение</a>
+                    <a href="#pricing" class="nav-link text-gray-300 hover:text-white">Тарифы</a>
+                    <button class="registration-btn bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition transform hover:scale-105">
+                        Попробовать бесплатно
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen pt-40 section-gradient-dark">
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute top-0 right-0 w-1/2 h-1/2 bg-blue-500 rounded-full mix-blend-multiply filter blur-[128px] opacity-20 animate-pulse"></div>
+            <div class="absolute bottom-0 left-0 w-1/2 h-1/2 bg-purple-500 rounded-full mix-blend-multiply filter blur-[128px] opacity-20 animate-pulse delay-1000"></div>
+        </div>
+
+        <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="grid lg:grid-cols-2 gap-0 items-center overflow-hidden">
+                <div class="space-y-8">
+                    <h1 class="heading-xl font-bold">
+                        Налоговый Эксперт Онлайн
+                        <span class="gradient-text">Нейросеть для ваших налогов</span>
+                    </h1>
+                    <p class="text-xl text-gray-300 max-w-lg">
+                        Получите мгновенные консультации по налогам с проверкой источников в любое время дня и ночи. Ответы основаны на актуальном налоговом законодательстве РФ.
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button class="registration-btn px-8 py-4 bg-blue-600 hover:bg-blue-700 rounded-xl font-semibold transition transform hover:scale-105">
+                            Начать бесплатно
+                        </button>
+                        <button class="registration-btn px-8 py-4 bg-transparent border border-blue-400 text-blue-400 hover:bg-blue-400/10 rounded-xl font-semibold transition">
+                            Демо-версия
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-6">
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-300">Бесплатный период</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="text-gray-300">Без обязательств</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative overflow-visible">
+                    <div class="floating hero-floating overflow-visible">
+                        <img src="./static/images/freepik-3d-model-octane-render-volumetric-highly-detailed-41257.png" alt="AI Interface" class="w-full h-auto transform scale-110" style="transform: scaleX(-1);" loading="lazy" decoding="async">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-gray-900 to-transparent"></div>
+    </section>
+    <!-- Stats Section -->
+    <section id="features" class="relative py-20 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="stats-item p-8 rounded-xl text-center" data-aos="fade-up">
+                    <div class="text-4xl font-bold text-blue-400 mb-2">99.9%</div>
+                    <div class="text-gray-400">Точность расчетов</div>
+                </div>
+
+                <div class="stats-item p-8 rounded-xl text-center" data-aos="fade-up" data-aos-delay="100">
+                    <div class="text-4xl font-bold text-blue-400 mb-2">&lt; 5 сек</div>
+                    <div class="text-gray-400">Время ответа</div>
+                </div>
+
+                <div class="stats-item p-8 rounded-xl text-center" data-aos="fade-up" data-aos-delay="200">
+                    <div class="text-4xl font-bold text-blue-400 mb-2">50K+</div>
+                    <div class="text-gray-400">Ответов в неделю</div>
+                </div>
+
+                <div class="stats-item p-8 rounded-xl text-center" data-aos="fade-up" data-aos-delay="300">
+                    <div class="text-4xl font-bold text-blue-400 mb-2">24/7</div>
+                    <div class="text-gray-400">Доступность</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI vs Human Section -->
+    <section id="ai-vs-human" class="relative py-20 section-gradient-blue section-transition">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-20 font-display" data-aos="fade-up">
+                Преимущества НЭО
+            </h2>
+
+            <div class="grid md:grid-cols-2 gap-12 relative">
+                <!-- AI Side -->
+                <div class="glass-card p-8 rounded-2xl relative" data-aos="fade-right">
+                    <div class="flex items-center mb-8">
+                        <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center mr-4">
+                            <i class="fas fa-robot text-xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold font-display">НЭО</h3>
+                    </div>
+
+                    <ul class="space-y-6">
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-green-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3">Мгновенные ответы по налоговому законодательству</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-green-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3">Фиксированная стоимость без доплат за сложность</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-green-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3">Анализ миллионов налоговых деклараций за 5 секунд</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-green-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3">Автопроверка актуальности ставок и льгот</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-green-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            <span class="ml-3">Неограниченное количество ответов в рамках подписки</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Human Side -->
+                <div class="glass-card p-8 rounded-2xl relative" data-aos="fade-left">
+                    <div class="flex items-center mb-8">
+                        <div class="w-12 h-12 bg-gray-600 rounded-xl flex items-center justify-center mr-4">
+                            <i class="fas fa-user text-xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold font-display">Обычный консультант</h3>
+                    </div>
+
+                    <ul class="space-y-6">
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-red-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            <span class="ml-3">Ожидание ответа до 3 дней</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-red-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            <span class="ml-3">Почасовая оплата и доплаты за сложность</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-red-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            <span class="ml-3">Нехватка опыта работы с редкими налогами</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-red-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            <span class="ml-3">Возможны ошибки в расчетах из-за человеческого фактора</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-6 h-6 text-red-400 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                            <span class="ml-3">Оплата за каждую консультацию</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- VS Circle -->
+                <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 z-10">
+                    <div class="bg-white/10 backdrop-blur-lg rounded-full p-6 shadow-lg">
+                        <span class="text-2xl font-bold font-display">VS</span>
+                    </div>
+                    <div class="connect-lines"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="relative py-20 section-gradient-purple">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-20 font-display" data-aos="fade-up">
+                Как работает налоговый ИИ-помощник
+            </h2>
+
+            <div class="grid md:grid-cols-3 gap-8 relative">
+                <!-- Step 1 -->
+                <div class="glass-card p-8 rounded-2xl relative" data-aos="fade-up">
+                    <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center text-xl font-bold mb-6">1</div>
+                    <h3 class="text-xl font-bold mb-4">Задайте вопрос</h3>
+                    <p class="text-gray-300">
+                        Опишите свою ситуацию простыми словами. НЭО поймет вас и задаст уточняющие вопросы при необходимости.
+                    </p>
+
+                    <div class="absolute -right-4 top-1/2 transform translate-x-full -translate-y-1/2 hidden md:block z-10">
+                        <div class="w-8 h-0.5 bg-gradient-to-r from-blue-500 to-transparent"></div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="glass-card p-8 rounded-2xl relative" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center text-xl font-bold mb-6">2</div>
+                    <h3 class="text-xl font-bold mb-4">Дождитесь расчетов</h3>
+                    <p class="text-gray-300">
+                        Система рассчитает налоги, проверит все льготы и вычеты, подберет оптимальный режим налогообложения.
+                    </p>
+
+                    <div class="absolute -right-4 top-1/2 transform translate-x-full -translate-y-1/2 hidden md:block z-10">
+                        <div class="w-8 h-0.5 bg-gradient-to-r from-purple-500 to-transparent"></div>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="glass-card p-8 rounded-2xl relative" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-xl font-bold mb-6">3</div>
+                    <h3 class="text-xl font-bold mb-4">Получите ответ</h3>
+                    <p class="text-gray-300">
+                        НЭО отправит подробное объяснение с расчетами, ссылками на законы и готовыми формулами для декларации.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Interactive Demo -->
+            <div class="mt-20">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="glass-card p-6 rounded-2xl" data-aos="fade-right">
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex space-x-2">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                            </div>
+                            <span class="text-sm text-gray-400">Демо режим</span>
+                        </div>
+
+                        <div class="space-y-6 mb-6">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-8 h-8 bg-gray-700 rounded-full flex-shrink-0"></div>
+                                <div class="bg-gray-700 p-4 rounded-2xl rounded-tl-none max-w-md">
+                                    <p class="text-sm">Как рассчитать налог для самозанятого при работе с физлицами и компаниями?</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-3 justify-end">
+                                <div class="bg-blue-600 p-4 rounded-2xl rounded-tr-none max-w-md">
+                                    <p class="text-sm mb-3">Для самозанятых действуют следующие ставки:</p>
+                                    <ul class="text-sm space-y-2 list-disc pl-4">
+                                        <li>4% при работе с физлицами</li>
+                                        <li>6% при работе с ИП и организациями</li>
+                                    </ul>
+                                    <div class="mt-3 text-xs flex items-center">
+                                        <i class="fas fa-link mr-2"></i>
+                                        <a href="#" class="underline">НК РФ Статья 10.1</a>
+                                    </div>
+                                </div>
+                                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-robot text-sm"></i>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="relative">
+                            <input type="text" placeholder="Задайте вопрос о налогах..." class="w-full bg-gray-700 rounded-lg py-3 px-4 pr-12 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <button class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-blue-500 p-2 rounded-full hover:bg-blue-600 transition">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6" data-aos="fade-left">
+                        <div class="glass-card p-6 rounded-xl hover:scale-105 transition-all duration-300">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-check-double text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold mb-1">Точность данных</h3>
+                                    <p class="text-sm text-gray-400">Проверка расчетов на соответствие НК РФ</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-6 rounded-xl hover:scale-105 transition-all duration-300">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-bolt text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold mb-1">Быстрый ответ</h3>
+                                    <p class="text-sm text-gray-400">Расчет любой сложности за секунды</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card p-6 rounded-xl hover:scale-105 transition-all duration-300">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center">
+                                    <i class="fas fa-brain text-xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold mb-1">Умный анализ</h3>
+                                    <p class="text-sm text-gray-400">Подбор оптимальной схемы налогообложения</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Comparison Section -->
+    <section class="relative py-20 section-gradient-blue section-transition">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <h2 class="text-3xl font-bold text-center mb-4 font-display" data-aos="fade-up">
+                В 3 раза точнее других ИИ-сервисов
+            </h2>
+            <p class="text-xl text-center text-gray-300 mb-20 max-w-3xl mx-auto" data-aos="fade-up">
+                Специально обученная модель анализирует миллионы налоговых документов, выдавая максимально точные расчёты
+            </p>
+
+            <div class="grid lg:grid-cols-2 gap-8 items-center max-w-6xl mx-auto">
+                <!-- Content Side -->
+                <div class="space-y-8" data-aos="fade-right">
+                    <!-- Точность -->
+                    <div class="glass-card p-8 rounded-2xl relative overflow-hidden">
+                        <h3 class="text-2xl font-bold mb-6">Сравнение точности расчётов</h3>
+                        <div class="space-y-4">
+                            <div class="relative pt-1">
+                                <div class="flex justify-between items-center mb-2">
+                                    <div class="text-sm">Налоговый Эксперт Онлайн</div>
+                                    <div class="text-sm text-green-400">99%</div>
+                                </div>
+                                <div class="flex h-3 mb-6">
+                                    <div class="w-full bg-green-500 rounded-full"></div>
+                                </div>
+
+                                <div class="flex justify-between items-center mb-2">
+                                    <div class="text-sm">YandexGPT 4</div>
+                                    <div class="text-sm text-blue-400">35%</div>
+                                </div>
+                                <div class="flex h-3 mb-6">
+                                    <div style="width: 35%" class="bg-blue-400 rounded-full"></div>
+                                </div>
+
+                                <div class="flex justify-between items-center mb-2">
+                                    <div class="text-sm">ГигаЧат Max</div>
+                                    <div class="text-sm text-blue-400">27%</div>
+                                </div>
+                                <div class="flex h-3 mb-4">
+                                    <div style="width: 27%" class="bg-blue-400 rounded-full"></div>
+                                </div>
+
+                                <div class="text-xs text-gray-400 italic mt-4">
+                                    * По результатам тестирования на реальных налоговых кейсах 2024 года
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Преимущества -->
+                    <div class="glass-card p-8 rounded-2xl relative overflow-hidden">
+                        <h3 class="text-2xl font-bold mb-6">Главные преимущества</h3>
+                        <ul class="space-y-4">
+                            <li class="flex items-start">
+                                <svg class="w-6 h-6 text-green-500 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span class="ml-3">Углублённый анализ налоговой практики и актуальных ставок</span>
+                            </li>
+                            <li class="flex items-start">
+                                <svg class="w-6 h-6 text-green-500 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span class="ml-3">Пошаговые инструкции по заполнению деклараций</span>
+                            </li>
+                            <li class="flex items-start">
+                                <svg class="w-6 h-6 text-green-500 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                </svg>
+                                <span class="ml-3">Учёт особенностей налогообложения регионов</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Image Side -->
+                <div class="relative" data-aos="fade-left">
+                    <div class="floating overflow-hidden">
+                        <img src="./static/images/freepik-3d-model-octane-render-volumetric-highly-detailed-65190.png" alt="AI Comparison" class="w-full h-auto scale-x-[-1]" style="transform: scaleX(-1);" loading="lazy" decoding="async">
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Pricing Section -->
+    <section id="pricing" class="relative py-20 section-gradient-blue">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl font-bold text-center mb-4 font-display" data-aos="fade-up">
+                Тарифные планы
+            </h2>
+            <p class="text-gray-300 text-center mb-16 max-w-2xl mx-auto" data-aos="fade-up" data-aos-delay="100">
+                Выберите оптимальный тариф — в каждом есть доступ к самой точной налоговой нейросети в России
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Basic Plan -->
+                <div class="glass-card p-8 rounded-2xl relative hover:scale-105 transition-all duration-300" data-aos="fade-up">
+                    <h3 class="text-xl font-bold mb-4">Базовый</h3>
+                    <div class="flex items-baseline mb-8">
+                        <span class="text-4xl font-bold">0₽</span>
+                        <span class="text-gray-400 ml-2">/месяц</span>
+                    </div>
+
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>15 ответов с источниками в день</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-green-500 mr-3 mt-1.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Расчёт налогов для самозанятых и физлиц</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Базовые консультации</span>
+                        </li>
+                    </ul>
+
+                    <div class="flex space-x-4">
+                        <a href="{% url 'users:login' %}" class="btn-outline">Войти</a>
+                        <a href="{% url 'users:login' %}" class="btn-primary">Попробовать бесплатно</a>
+                    </div>
+                </div>
+
+                <!-- Pro Plan -->
+                <div class="glass-card p-8 rounded-2xl relative hover:scale-105 transition-all duration-300 transform scale-105 border-2 border-blue-500" data-aos="fade-up" data-aos-delay="100">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                        <span class="bg-blue-500 text-sm px-4 py-1 rounded-full">Популярный</span>
+                    </div>
+
+                    <h3 class="text-xl font-bold mb-4">Бизнес</h3>
+                    <div class="flex items-baseline mb-8">
+                        <span class="text-4xl font-bold">890₽</span>
+                        <span class="text-gray-400 ml-2">/месяц</span>
+                    </div>
+
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Безлимит на запросы</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Все виды налогов</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Заполнение деклараций</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Приоритетная поддержка</span>
+                        </li>
+                    </ul>
+
+                    <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                        <a href="{% url 'users:login' %}" class="btn-primary text-center">Попробовать бесплатно</a>
+                        <a href="#how-it-works" class="glass-card text-white font-semibold py-3 px-6 rounded-lg text-center">Узнать больше</a>
+                    </div>
+                </div>
+
+                <!-- Enterprise Plan -->
+                <div class="glass-card p-8 rounded-2xl relative hover:scale-105 transition-all duration-300" data-aos="fade-up" data-aos-delay="200">
+                    <h3 class="text-xl font-bold mb-4">Корпоративный</h3>
+                    <div class="flex items-baseline mb-8">
+                        <span class="text-4xl font-bold">2490₽</span>
+                        <span class="text-gray-400 ml-2">/месяц</span>
+                    </div>
+
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Возможности тарифа "Бизнес"</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Анализ налоговых рисков</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Интеграция с 1С</span>
+                        </li>
+                        <li class="flex items-center">
+                            <svg class="w-5 h-5 text-green-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Собственная база документов</span>
+                        </li>
+                    </ul>
+
+                    <a href="{% url 'users:login' %}" class="btn-primary block text-center">Попробовать бесплатно</a>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- CTA Section -->
+    <section class="relative py-20 section-gradient-purple">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold mb-6 font-display" data-aos="fade-up">
+                    Начните экономить на налогах прямо сейчас
+                </h2>
+                <p class="text-xl text-gray-300 mb-12 max-w-2xl mx-auto" data-aos="fade-up" data-aos-delay="100">
+                    Получите доступ к самому умному налоговому помощнику. Используйте 15 бесплатных запросов каждый день!
+                </p>
+                <div class="flex flex-wrap justify-center gap-6" data-aos="fade-up" data-aos-delay="200">
+                    <button class="registration-btn px-8 py-4 bg-white text-purple-900 rounded-xl font-semibold transition transform hover:scale-105">
+                        Начать бесплатно
+                    </button>
+                    <button class="registration-btn px-8 py-4 border-2 border-white hover:bg-white/10 rounded-xl font-semibold transition">
+                        Демо-версия
+                    </button>
+                </div>
+                <div class="mt-12 flex flex-wrap justify-center gap-8 text-sm">
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span>Без привязки карты</span>
+                    </div>
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span>Отмена в любой момент</span>
+                    </div>
+                    <div class="flex items-center">
+                        <svg class="w-5 h-5 text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span>Поддержка 24/7</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 py-16 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-12">
+                <div>
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div class="text-2xl font-bold gradient-text font-display">НЭО</div>
+                        <span class="px-2 py-1 text-xs text-blue-300 bg-blue-500/20 rounded-full">beta</span>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        Налоговый Эксперт Онлайн - умный налоговый помощник с нейросетью и проверкой расчётов
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-blue-400 transition">
+                            <i class="fab fa-telegram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-blue-400 transition">
+                            <i class="fab fa-vk text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-blue-400 transition">
+                            <i class="fab fa-youtube text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">Продукт</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#features" class="text-gray-400 hover:text-white transition">Возможности</a></li>
+                        <li><a href="#pricing" class="text-gray-400 hover:text-white transition">Тарифы</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Для бизнеса</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">API</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">Поддержка</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">База знаний</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Инструкции</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Сообщество</a></li>
+                        <li><a href="#" data-status class="text-gray-400 hover:text-white transition">Статус сервиса</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-lg font-semibold mb-6">Контакты</h4>
+                    <div class="space-y-4">
+                        <div class="company-info-group">
+                            <p class="text-gray-400">
+                                <span class="company-info-label">ООО "ЦФУ"</span><br> 690048, Приморский край, г. Владивосток,<br> ул. Волховская, д. 25, помещ.5
+                            </p>
+                        </div>
+                        <div class="company-info-group">
+                            <p class="text-gray-400">
+                                <span class="company-info-label">Управляющий:</span><br> Репчинская Марина Валерьевна
+                            </p>
+                        </div>
+                        <div class="company-info-group">
+                            <a href="tel:+79344773280" class="text-gray-400 hover:text-white transition flex items-center">
+                                <i class="fas fa-phone mr-2"></i> +7 (934) 477-32-80
+                            </a>
+                        </div>
+                        <div class="company-info-group">
+                            <a href="mailto:consult@cfunalog.ru" class="text-gray-400 hover:text-white transition flex items-center">
+                                <i class="fas fa-envelope mr-2"></i> consult@cfunalog.ru
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 mt-12 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-400 text-sm">© 2024 НЭО (Налоговый Эксперт Онлайн). Все права защищены.</p>
+                    <div class="company-info text-sm mt-8 md:mt-0">
+                        <p>ОГРН 1112536021762 ИНН 2536249177 КПП 254301001</p>
+                        <p>р/с 40702810640000094949 в ПАО «СБЕРБАНК», г. Москва</p>
+                        <p>БИК 044525225 к/с 30101810400000000225</p>
+                    </div>
+                    <div class="mt-4 md:mt-0 space-x-4">
+                        <a href="./privacy" class="text-gray-400 hover:text-white transition text-sm">Политика конфиденциальности</a>
+                        <a href="./offer" class="text-gray-400 hover:text-white transition text-sm">Публичная оферта</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            easing: 'ease-out-cubic',
+            once: true,
+            offset: 50
+        });
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Получаем базовый URL из текущего пути
+            const baseUrl = window.location.pathname.includes('/legal_ai') ? '/legal_ai/' : '/';
+
+            const registrationButtons = document.querySelectorAll('.registration-btn');
+            console.log('Found registration buttons:', registrationButtons.length); // Выведем количество найденных кнопок
+
+            registrationButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    console.log('Sending Metrika event: registration_click');
+                    ym(99139090, 'reachGoal', 'registration_click');
+                    console.log('Event sent, redirecting...');
+                    window.location.href = baseUrl + 'users/login/';
+                });
+            });
+        });
+
+        // Обработчик для логотипа
+        const logo = document.querySelector('.gradient-text');
+        if (logo) {
+            logo.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                const startPosition = window.pageYOffset;
+                const duration = 1500;
+                let start = null;
+
+                function animation(currentTime) {
+                    if (start === null) start = currentTime;
+                    const timeElapsed = currentTime - start;
+                    const run = ease(timeElapsed, startPosition, -startPosition, duration);
+                    window.scrollTo(0, run);
+                    if (timeElapsed < duration) requestAnimationFrame(animation);
+                }
+
+                function ease(t, b, c, d) {
+                    t /= d / 2;
+                    if (t < 1) return c / 2 * t * t + b;
+                    t--;
+                    return -c / 2 * (t * (t - 2) - 1) + b;
+                }
+
+                requestAnimationFrame(animation);
+            });
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+
+                    if (!targetElement) return;
+
+                    const targetPosition = targetElement.offsetTop;
+                    const startPosition = window.pageYOffset;
+                    const distance = targetPosition - startPosition;
+                    const duration = 1500;
+                    let start = null;
+
+                    function animation(currentTime) {
+                        if (start === null) start = currentTime;
+                        const timeElapsed = currentTime - start;
+                        const run = ease(timeElapsed, startPosition, distance, duration);
+                        window.scrollTo(0, run);
+                        if (timeElapsed < duration) requestAnimationFrame(animation);
+                    }
+
+                    function ease(t, b, c, d) {
+                        t /= d / 2;
+                        if (t < 1) return c / 2 * t * t + b;
+                        t--;
+                        return -c / 2 * (t * (t - 2) - 1) + b;
+                    }
+
+                    requestAnimationFrame(animation);
+                });
+            });
+        });
+    </script>
+    <!-- Scripts -->
+
+    <script>
+        function showTooltip(message) {
+            const existingTooltip = document.querySelector('.tooltip');
+            if (existingTooltip) {
+                existingTooltip.remove();
+            }
+
+            const tooltip = document.createElement('div');
+            tooltip.className = 'tooltip';
+            tooltip.textContent = message;
+            document.body.appendChild(tooltip);
+
+            // Force reflow
+            tooltip.offsetHeight;
+            tooltip.classList.add('show');
+
+            setTimeout(() => {
+                tooltip.classList.remove('show');
+                setTimeout(() => tooltip.remove(), 300);
+            }, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Добавляем обработчики для ссылок "в разработке"
+            const devLinks = [
+                'a[href="#"]:not([data-special])', // Все ссылки без специального атрибута
+            ];
+
+            devLinks.forEach(selector => {
+                document.querySelectorAll(selector).forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        showTooltip('В разработке. Пожалуйста, ожидайте.');
+                    });
+                });
+            });
+
+            // Специальный обработчик для "Статус сервиса"
+            const statusLink = document.querySelector('a[href="#"][data-status]');
+            if (statusLink) {
+                statusLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showTooltip('Сервис работает в обычном режиме');
+                });
+            }
+        });
+    </script>
+
+</body>
+
+</html>

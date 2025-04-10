@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Статистика сервиса</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: #1A1B26;
+            color: #E2E8F0;
+            padding: 20px;
+        }
+        h1 {
+            color: #6366F1;
+        }
+        .stats-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            background-color: #1E1F2E;
+        }
+        .stats-section-title {
+            color: #94A3B8;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .stat-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #3B3D4D;
+        }
+        .stat-label {
+            font-weight: bold;
+            color: #94A3B8;
+        }
+        .stat-value {
+            font-size: 1.1em;
+            margin-left: 10px;
+        }
+        .date-filter-form {
+            margin-top: 20px;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 12px;
+            background-color: #1E1F2E;
+            display: flex;
+            align-items: center;
+        }
+        .date-filter-form label {
+            color: #94A3B8;
+            margin-right: 5px;
+            margin-bottom: 0;
+            display: inline-block;
+        }
+        .date-filter-form input[type="date"],
+        .date-filter-form select,
+        .date-filter-form input[type="email"] {
+            background-color: #3B3D4D;
+            color: #E2E8F0;
+            border: 1px solid #6366F1;
+            border-radius: 5px;
+            padding: 8px;
+            box-sizing: border-box;
+            width: 150px;
+            margin-right: 15px;
+            margin-bottom: 0;
+        }
+        .date-filter-form button {
+            background-color: #6366F1;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            margin-top: 0;
+            margin-left: 15px;
+        }
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .stats-title {
+            color: #6366F1;
+            margin: 0;
+        }
+        .stats-tabs {
+            display: flex;
+        }
+        .stats-tab {
+            background-color: #1E1F2E;
+            color: #94A3B8;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+            font-weight: bold;
+        }
+        .stats-tab:hover {
+            background-color: #3B3D4D;
+            color: #E2E8F0;
+        }
+        .stats-tab.active {
+            background-color: #6366F1;
+            color: white;
+        }
+
+        .dialogue-item {
+            margin-bottom: 30px;
+            padding: 15px;
+            border-radius: 12px;
+            background-color: #1E1F2E;
+        }
+
+        .dialogue-user {
+            color: #E2E8F0;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dialogue-time {
+            font-size: 0.9em;
+            color: #94A3B8;
+        }
+
+        .dialogue-messages {
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #2A2B3B;
+        }
+
+        .dialogue-question,
+        .dialogue-answer {
+            margin-bottom: 15px;
+            color: #E2E8F0;
+        }
+
+        .dialogue-question b,
+        .dialogue-answer b {
+            font-weight: bold;
+            color: #94A3B8;
+        }
+
+        .dialogue-answer {
+            border-top: 1px solid #3B3D4D;
+            padding-top: 10px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            background-color: #6366F1;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 5px;
+            transition: background-color 0.3s;
+        }
+
+        .pagination button:hover {
+            background-color: #4F46E5;
+        }
+
+        .pagination button.page-number {
+            background-color: #3B3D4D;
+            color: #E2E8F0;
+        }
+
+        .pagination button.page-number:hover {
+            background-color: #4F46E5;
+        }
+
+        .pagination button.page-number.active {
+            background-color: #6366F1;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Измененные стили для функционала оценок */
+        .rate-button {
+            background-color: #6366F1;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 0.9em;
+        }
+
+        .rate-button:hover {
+            background-color: #4F46E5;
+        }
+
+        .feedback-status {
+            margin-top: 10px;
+            font-size: 0.9em;
+            font-style: italic;
+            color: #94A3B8;
+        }
+
+        .feedback-controls {
+            margin-top: 15px;
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .feedback-controls.active {
+            display: flex;
+        }
+
+        .feedback-controls select,
+        .feedback-controls textarea {
+            border-radius: 5px;
+            border: 1px solid #4F46E5;
+            background-color: #3B3D4D;
+            color: #E2E8F0;
+            padding: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        .feedback-controls textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .feedback-controls button {
+            background-color: #6366F1;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            align-self: flex-start;
+        }
+
+        .feedback-controls button:hover {
+            background-color: #4F46E5;
+        }
+
+        /* Rating color indicators */
+        .dialogue-answer.rating-totally_wrong {
+            background-color: rgba(239, 68, 68, 0.15); /* Light red */
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+            margin: -10px; /* Compensate for .dialogue-messages padding */
+            margin-top: 5px; /* Add a little top margin */
+        }
+
+        .dialogue-answer.rating-partially_wrong {
+            background-color: rgba(251, 146, 60, 0.15); /* Light orange */
+            border: 1px solid rgba(251, 146, 60, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+            margin: -10px;
+            margin-top: 5px;
+        }
+
+        .dialogue-answer.rating-mostly_correct {
+            background-color: rgba(139, 195, 74, 0.15); /* Light green */
+            border: 1px solid rgba(139, 195, 74, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+            margin: -10px;
+            margin-top: 5px;
+        }
+
+        .dialogue-answer.rating-fully_correct {
+            background-color: rgba(16, 185, 129, 0.15); /* Medium green */
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+            margin: -10px;
+            margin-top: 5px;
+        }
+
+        .dialogue-answer.rating-not_related {
+            background-color: rgba(156, 163, 175, 0.15); /* Light gray */
+            border: 1px solid rgba(156, 163, 175, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+            margin: -10px;
+            margin-top: 5px;
+        }
+
+        /* Улучшенная более компактная статистика */
+        .feedback-stats-section {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            background-color: #1E1F2E;
+        }
+
+        .feedback-stats-section h3 {
+            margin-top: 0;
+            margin-bottom: 10px;
+            color: #6366F1;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .feedback-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .feedback-stats-item {
+            background-color: #2A2B3B;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+            border-left: 4px solid #3B3D4D;
+        }
+
+        .feedback-stats-item .stats-label {
+            color: #94A3B8;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        .feedback-stats-item .stats-value {
+            color: #E2E8F0;
+            font-size: 18px;
+            font-weight: bold;
+            margin-left: 0;
+        }
+
+        /* Цветовая схема для каждого типа оценки */
+        .feedback-stats-item.fully-correct {
+            border-left-color: #10B981;
+        }
+
+        .feedback-stats-item.mostly-correct {
+            border-left-color: #4ADE80;
+        }
+
+        .feedback-stats-item.partially-wrong {
+            border-left-color: #FB923C;
+        }
+
+        .feedback-stats-item.totally-wrong {
+            border-left-color: #EF4444;
+        }
+
+        .feedback-stats-item.not-related {
+            border-left-color: #94A3B8;
+        }
+
+        .feedback-stats-item.total {
+            background-color: #4F46E5;
+            border-left-color: #6366F1;
+        }
+
+        .feedback-stats-item.total .stats-label {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .feedback-stats-item.total .stats-value {
+            color: white;
+        }
+
+        .feedback-stats-item.not-rated {
+            background-color: #3B3D4D;
+            border-left-color: #6B7280;
+        }
+
+        /* Улучшенные стили для объединенных фильтров */
+        .unified-filter-section {
+            margin-bottom: 20px;
+            padding: 15px 15px 5px 15px;
+            border-radius: 12px;
+            background-color: #1E1F2E;
+        }
+
+        .unified-filter-section h3 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            color: #6366F1;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: flex-end;
+            margin-bottom: 10px;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 120px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .filter-group label {
+            color: #94A3B8;
+            font-size: 12px;
+        }
+
+        .filter-group input, 
+        .filter-group select {
+            background-color: #3B3D4D;
+            color: #E2E8F0;
+            border: 1px solid #6366F1;
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .filter-button {
+            background-color: #6366F1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 14px;
+        }
+
+        .filter-button:hover {
+            background-color: #4F46E5;
+        }
+
+        .filter-reset-button {
+            background-color: #3B3D4D;
+            color: #E2E8F0;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 15px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 14px;
+        }
+
+        /* Стили для информационных сообщений */
+        .filter-info {
+            background-color: #3B3D4D;
+            color: #E2E8F0;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            border-left: 4px solid #6366F1;
+        }
+
+        .no-results {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #E2E8F0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        /* Стили для отладочной информации */
+        .debug-info {
+            background-color: rgba(66, 66, 77, 0.5);
+            color: #94A3B8;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        /* Стили для комментариев к оценкам */
+        .feedback-comment {
+            margin-top: 8px;
+            padding: 8px;
+            background-color: rgba(66, 66, 77, 0.3);
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        /* Стили для кнопки просмотра оценок */
+        .view-ratings-button {
+            background-color: #6366F1;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 14px;
+            margin: 10px auto;
+            display: block;
+            width: auto;
+        }
+        
+        .view-ratings-button:hover {
+            background-color: #4F46E5;
+            transform: translateY(-2px);
+        }
+        
+        /* Стиль для полного ответа (нефильтрованного) */
+        .answer-full-content {
+            max-height: none;
+            overflow: visible;
+            white-space: pre-wrap;
+        }
+        
+        /* Стиль для редактирования оценок */
+        .edit-rating-button {
+            background-color: #4F46E5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 0.8em;
+        }
+        
+        .edit-rating-button:hover {
+            background-color: #3730A3;
+        }
+        
+        /* Стиль для всех оцененных ответов */
+        .rated-dialogues-container .dialogue-answer {
+            max-height: none !important;
+            overflow: visible !important;
+        }
+        
+        /* Стиль для оцененного ответа (полный текст) */
+        .rated-dialogue .dialogue-answer {
+            max-height: none;
+            overflow: visible;
+        }
+    </style>
+
+    <script>
+        // Определяем базовый URL из текущего пути
+        const basePath = window.location.pathname.split('/').filter(Boolean);
+        const baseUrl = basePath.includes('legal_ai') ? '/legal_ai/' : '/';
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set a very wide date range (5 years) by default to see all data
+            const today = new Date();
+            const fiveYearsAgo = new Date(today);
+            fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
+            
+            // Format for history page filters
+            document.getElementById('start_date').value = fiveYearsAgo.toISOString().split('T')[0];
+            document.getElementById('end_date').value = today.toISOString().split('T')[0];
+            
+            // Setting a wide date range for filters on the history tab
+            document.getElementById('filter_start_date').value = fiveYearsAgo.toISOString().split('T')[0];
+            document.getElementById('filter_end_date').value = today.toISOString().split('T')[0];
+        });
+
+        function showStatsTab(tabName) {
+            const tabs = document.querySelectorAll('.stats-tab');
+            const tabTitles = document.getElementById('stats-tab-title');
+            const statsSection = document.querySelector('.stats-section-wrapper[data-tab="stats"]');
+            const historySection = document.querySelector('.stats-section-wrapper[data-tab="history"]');
+
+            tabs.forEach(tab => tab.classList.remove('active'));
+            if (tabName === 'stats') {
+                tabTitles.textContent = 'Статистика сервиса';
+                tabs[0].classList.add('active');
+                statsSection.style.display = 'block';
+                historySection.style.display = 'none';
+            } else if (tabName === 'history') {
+                tabTitles.textContent = 'История диалогов';
+                tabs[1].classList.add('active');
+                statsSection.style.display = 'none';
+                historySection.style.display = 'block';
+                populateUserEmails();
+                loadFeedbackStats(); // Загружаем статистику по оценкам
+                loadAllFeedback(); // Сначала загружаем ВСЕ оценки
+                loadDialogueHistory(1, true); // Загружаем историю диалогов с широким временным интервалом
+            }
+        }
+
+        // Глобальная переменная для хранения всех оценок
+        let allFeedbackData = [];
+        
+        // Глобальная переменная для признака "просмотр всех оцененных ответов"
+        let viewingRatedOnly = false;
+
+        // Функция загрузки истории диалогов
+        function loadDialogueHistory(page = 1, fullLoad = false) {
+            // Сбрасываем признак "просмотр всех оцененных ответов"
+            viewingRatedOnly = false;
+            
+            // Для полной загрузки используем широкий временной интервал (5 лет)
+            let startDate, endDate, userEmail;
+            
+            if (fullLoad) {
+                const today = new Date();
+                const fiveYearsAgo = new Date(today);
+                fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
+                
+                startDate = fiveYearsAgo.toISOString().split('T')[0];
+                endDate = today.toISOString().split('T')[0];
+                userEmail = '';
+                
+                // Обновляем поля фильтра для соответствия
+                document.getElementById('filter_start_date').value = startDate;
+                document.getElementById('filter_end_date').value = endDate;
+                document.getElementById('filter_user_email').value = '';
+                document.getElementById('filter_rating_type').value = '';
+            } else {
+                startDate = document.getElementById('filter_start_date').value;
+                endDate = document.getElementById('filter_end_date').value;
+                userEmail = document.getElementById('filter_user_email').value;
+            }
+            
+            // Очищаем отладочную информацию
+            const debugDiv = document.getElementById('debug-info');
+            if (debugDiv) debugDiv.innerHTML = '';
+
+            // Показываем, что идет загрузка
+            document.getElementById('dialogue-history-content').innerHTML = '<p style="text-align:center">Загрузка данных...</p>';
+            
+            addDebugInfo(`Загрузка диалогов: startDate=${startDate}, endDate=${endDate}, userEmail=${userEmail}, page=${page}`);
+
+            fetch(`${baseUrl}stats/history?start_date=${startDate}&end_date=${endDate}&user_email=${userEmail}&page=${page}`)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('dialogue-history-content').innerHTML = data;
+                    
+                    // Получаем все диалоги для подсчета
+                    const dialogueItems = document.querySelectorAll('.dialogue-item');
+                    addDebugInfo(`Загружено диалогов: ${dialogueItems.length}`);
+                    
+                    // Инициализация UI элементов для оценок
+                    prepareFeedbackElements();
+                    
+                    // Применяем уже загруженные оценки к загруженным диалогам
+                    applyFeedbackToDialogues();
+                    
+                    // Применяем текущий фильтр по типу оценки, если он задан
+                    const ratingType = document.getElementById('filter_rating_type').value;
+                    if (ratingType) {
+                        filterByRatingType(ratingType);
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки истории:', error);
+                    document.getElementById('dialogue-history-content').innerHTML = '<p>Ошибка загрузки истории диалогов.</p>';
+                    addDebugInfo(`Ошибка: ${error.message}`);
+                });
+        }
+
+        function populateUserEmails() {
+            const selectElement = document.getElementById('filter_user_email');
+            // Don't repopulate if already populated
+            if (selectElement.options.length > 1) return;
+            
+            addDebugInfo('Загрузка списка пользователей...');
+            
+            fetch(baseUrl + 'stats/users')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.emails) {
+                        addDebugInfo(`Загружено email пользователей: ${data.emails.length}`);
+                        data.emails.forEach(email => {
+                            const option = document.createElement('option');
+                            option.value = email;
+                            option.textContent = email;
+                            selectElement.appendChild(option);
+                        });
+                    } else if (data.error) {
+                        console.error('Ошибка загрузки списка пользователей:', data.error);
+                        addDebugInfo(`Ошибка загрузки списка пользователей: ${data.error}`);
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка запроса списка пользователей:', error);
+                    addDebugInfo(`Ошибка запроса списка пользователей: ${error.message}`);
+                });
+        }
+
+        function loadFeedbackStats() {
+            addDebugInfo('Загрузка статистики оценок...');
+            
+            fetch(baseUrl + 'stats/feedback/stats')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.stats) {
+                        document.getElementById('feedback-stats-fully_correct').textContent = data.stats.ratings.fully_correct || 0;
+                        document.getElementById('feedback-stats-mostly_correct').textContent = data.stats.ratings.mostly_correct || 0;
+                        document.getElementById('feedback-stats-partially_wrong').textContent = data.stats.ratings.partially_wrong || 0;
+                        document.getElementById('feedback-stats-totally_wrong').textContent = data.stats.ratings.totally_wrong || 0;
+                        document.getElementById('feedback-stats-not_related').textContent = data.stats.ratings.not_related || 0;
+                        document.getElementById('feedback-stats-total').textContent = data.stats.total_rated;
+                        
+                        addDebugInfo(`Загружена статистика оценок: всего ${data.stats.total_rated}`);
+                        
+                        // Обновляем счетчик неоцененных ответов
+                        countNotRatedAnswers();
+                    } else if (data.error) {
+                        console.error('Ошибка загрузки статистики оценок:', data.error);
+                        addDebugInfo(`Ошибка загрузки статистики оценок: ${data.error}`);
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка запроса статистики оценок:', error);
+                    addDebugInfo(`Ошибка запроса статистики оценок: ${error.message}`);
+                });
+        }
+
+        // Функция для подсчета неоцененных ответов
+        function countNotRatedAnswers() {
+            // Получаем все диалоги, которые видимы (не отфильтрованы)
+            const dialogueItems = document.querySelectorAll('.dialogue-item');
+            let totalAnswers = 0;
+            let ratedAnswers = 0;
+            
+            dialogueItems.forEach(item => {
+                const answers = item.querySelectorAll('.dialogue-answer');
+                totalAnswers += answers.length;
+                
+                // Считаем ответы, которые имеют классы оценок
+                answers.forEach(answer => {
+                    if (answer.classList.contains('rating-fully_correct') || 
+                        answer.classList.contains('rating-mostly_correct') || 
+                        answer.classList.contains('rating-partially_wrong') || 
+                        answer.classList.contains('rating-totally_wrong') || 
+                        answer.classList.contains('rating-not_related')) {
+                        ratedAnswers++;
+                    }
+                });
+            });
+            
+            // Обновляем счетчик неоцененных ответов
+            document.getElementById('feedback-stats-not_rated').textContent = totalAnswers - ratedAnswers;
+            
+            addDebugInfo(`Подсчет ответов: всего ${totalAnswers}, оценено ${ratedAnswers}, не оценено ${totalAnswers - ratedAnswers}`);
+            
+            return {
+                total: totalAnswers,
+                rated: ratedAnswers,
+                notRated: totalAnswers - ratedAnswers
+            };
+        }
+
+        function prepareFeedbackElements() {
+            // Find all answer elements that don't have feedback controls yet
+            document.querySelectorAll('.dialogue-answer').forEach((answerElement, answerIndex) => {
+                const dialogueItem = answerElement.closest('.dialogue-item');
+                const dialogueTimestamp = dialogueItem.dataset.timestamp || new Date().toISOString();
+                
+                // Make sure dialogue timestamp is set
+                dialogueItem.dataset.timestamp = dialogueTimestamp;
+                
+                // If this answer already has feedback controls, skip it
+                if (answerElement.querySelector('.feedback-controls')) {
+                    return;
+                }
+                
+                // Create feedback status element
+                const feedbackStatus = document.createElement('div');
+                feedbackStatus.className = 'feedback-status';
+                feedbackStatus.textContent = 'Оценка не проставлена';
+                
+                // Create rate button
+                const rateButton = document.createElement('button');
+                rateButton.className = 'rate-button';
+                rateButton.textContent = 'Оценить';
+                rateButton.dataset.answerIndex = answerIndex;
+                rateButton.dataset.dialogueTimestamp = dialogueTimestamp;
+                
+                // Create feedback controls container
+                const feedbackControls = document.createElement('div');
+                feedbackControls.className = 'feedback-controls';
+                
+                // Create rating select
+                const ratingSelect = document.createElement('select');
+                ratingSelect.className = 'rating-select';
+                ratingSelect.dataset.answerIndex = answerIndex;
+                ratingSelect.dataset.dialogueTimestamp = dialogueTimestamp;
+                
+                // Add rating options
+                const ratingOptions = [
+                    { value: '', text: 'Выберите оценку...' },
+                    { value: 'fully_correct', text: 'Полностью верно' },
+                    { value: 'mostly_correct', text: 'Преимущественно верно' },
+                    { value: 'partially_wrong', text: 'Отчасти неверно' },
+                    { value: 'totally_wrong', text: 'Совсем неверно' },
+                    { value: 'not_related', text: 'Вопрос не по теме' }
+                ];
+                
+                ratingOptions.forEach(option => {
+                    const optionElement = document.createElement('option');
+                    optionElement.value = option.value;
+                    optionElement.textContent = option.text;
+                    ratingSelect.appendChild(optionElement);
+                });
+                
+                // Create comment textarea
+                const commentTextarea = document.createElement('textarea');
+                commentTextarea.className = 'feedback-comment';
+                commentTextarea.placeholder = 'Ваш комментарий...';
+                commentTextarea.dataset.answerIndex = answerIndex;
+                commentTextarea.dataset.dialogueTimestamp = dialogueTimestamp;
+                
+                // Create save button
+                const saveButton = document.createElement('button');
+                saveButton.className = 'save-feedback-button';
+                saveButton.textContent = 'Сохранить';
+                saveButton.dataset.answerIndex = answerIndex;
+                saveButton.dataset.dialogueTimestamp = dialogueTimestamp;
+                
+                // Append elements to feedback controls
+                feedbackControls.appendChild(ratingSelect);
+                feedbackControls.appendChild(commentTextarea);
+                feedbackControls.appendChild(saveButton);
+                
+                // Append feedback elements to answer
+                answerElement.appendChild(feedbackStatus);
+                answerElement.appendChild(rateButton);
+                answerElement.appendChild(feedbackControls);
+                
+                // Убедимся, что весь текст ответа виден
+                const answerContentElements = answerElement.querySelectorAll('p, div:not(.feedback-status):not(.feedback-controls)');
+                if (answerContentElements.length > 0) {
+                    answerContentElements.forEach(el => {
+                        el.classList.add('answer-full-content');
+                    });
+                }
+            });
+            
+            // Attach handlers
+            attachFeedbackHandlers();
+        }
+
+        // Функция для загрузки ВСЕХ оценок сразу
+        function loadAllFeedback() {
+            addDebugInfo('Загрузка всех данных оценок...');
+            
+            fetch(baseUrl + 'stats/feedback/stats')
+                .then(response => response.json())
+                .then(statsData => {
+                    if (!statsData.stats || !statsData.stats.total_rated) {
+                        addDebugInfo('Нет данных оценок');
+                        return;
+                    }
+                    
+                    // Найдено оценок, загружаем их
+                    fetch(baseUrl + 'stats/feedback/get', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ timestamps: [] }) // Пустой массив для получения всех оценок
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.feedback && data.feedback.length > 0) {
+                            allFeedbackData = data.feedback;
+                            addDebugInfo(`Загружено оценок: ${data.feedback.length}`);
+                            
+                            // Теперь применяем оценки к видимым диалогам, если они уже загружены
+                            const dialogueItems = document.querySelectorAll('.dialogue-item');
+                            if (dialogueItems.length > 0) {
+                                applyFeedbackToDialogues();
+                                
+                                // Применяем текущий фильтр по типу оценки, если он задан
+                                const ratingType = document.getElementById('filter_rating_type').value;
+                                if (ratingType) {
+                                    filterByRatingType(ratingType);
+                                }
+                            }
+                        } else {
+                            addDebugInfo('Нет данных оценок в ответе');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Ошибка загрузки данных оценок:', error);
+                        addDebugInfo(`Ошибка загрузки данных оценок: ${error.message}`);
+                    });
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки статистики оценок:', error);
+                    addDebugInfo(`Ошибка запроса статистики оценок: ${error.message}`);
+                });
+        }
+        
+        // Применяем загруженные оценки к видимым диалогам
+        function applyFeedbackToDialogues() {
+            if (!allFeedbackData.length) {
+                addDebugInfo('Нет данных оценок для применения');
+                return;
+            }
+            
+            // Получаем все видимые диалоги
+            const dialogueItems = document.querySelectorAll('.dialogue-item');
+            addDebugInfo(`Применение оценок: диалогов ${dialogueItems.length}, оценок ${allFeedbackData.length}`);
+            
+            // Для каждого диалога проверяем, есть ли к нему оценки
+            dialogueItems.forEach(dialogue => {
+                const timestamp = dialogue.dataset.timestamp;
+                if (!timestamp) return;
+                
+                // Находим все оценки для этого диалога
+                const feedbackForDialogue = allFeedbackData.filter(
+                    feedback => feedback.timestamp === timestamp
+                );
+                
+                if (feedbackForDialogue.length) {
+                    addDebugInfo(`Диалог ${timestamp}: найдено оценок ${feedbackForDialogue.length}`);
+                    
+                    // Для каждого ответа в диалоге пытаемся найти оценку
+                    dialogue.querySelectorAll('.dialogue-answer').forEach((answer, idx) => {
+                        // Пропускаем ответы, которые уже имеют рейтинг
+                        if (answer.querySelector('.feedback-status') && 
+                            answer.querySelector('.feedback-status').textContent.startsWith('Оценка:')) {
+                            return;
+                        }
+                        
+                        try {
+                            // Получаем текст ответа
+                            let answerText = '';
+                            const answerContent = answer.innerHTML;
+                            
+                            // Извлекаем текст ответа, исключая элементы UI для оценок
+                            const tempDiv = document.createElement('div');
+                            tempDiv.innerHTML = answerContent;
+                            
+                            // Удаляем элементы UI для оценок
+                            const elementsToRemove = tempDiv.querySelectorAll('.feedback-status, .rate-button, .feedback-controls');
+                            elementsToRemove.forEach(el => el.remove());
+                            
+                            // Получаем текст без тега "Ответ нейросети:"
+                            answerText = tempDiv.textContent.replace('Ответ нейросети:', '').trim();
+                            
+                            // Ищем оценку для этого ответа
+                            for (const feedback of feedbackForDialogue) {
+                                const feedbackAnswer = feedback.answer.trim();
+                                
+                                // Проверяем соответствие ответов
+                                // Сначала пробуем по первым 100 символам
+                                if (answerText.substring(0, 100).includes(feedbackAnswer.substring(0, 100)) ||
+                                    feedbackAnswer.substring(0, 100).includes(answerText.substring(0, 100))) {
+                                    
+                                    addDebugInfo(`Ответ #${idx}: найдена оценка "${feedback.rating}"`);
+                                    
+                                    // Устанавливаем оценку в UI
+                                    const ratingSelect = answer.querySelector('.rating-select');
+                                    const commentTextarea = answer.querySelector('.feedback-comment');
+                                    const feedbackStatus = answer.querySelector('.feedback-status');
+                                    
+                                    if (ratingSelect) ratingSelect.value = feedback.rating;
+                                    if (commentTextarea) commentTextarea.value = feedback.comment || '';
+                                    
+                                    // Обновляем статус оценки
+                                    if (feedbackStatus) {
+                                        let ratingText = '';
+                                        switch (feedback.rating) {
+                                            case 'fully_correct': ratingText = 'Полностью верно'; break;
+                                            case 'mostly_correct': ratingText = 'Преимущественно верно'; break;
+                                            case 'partially_wrong': ratingText = 'Отчасти неверно'; break;
+                                            case 'totally_wrong': ratingText = 'Совсем неверно'; break;
+                                            case 'not_related': ratingText = 'Вопрос не по теме'; break;
+                                            default: ratingText = feedback.rating;
+                                        }
+                                        feedbackStatus.textContent = `Оценка: ${ratingText}`;
+                                        
+                                        // Добавляем кнопку редактирования
+                                        if (!feedbackStatus.nextElementSibling || !feedbackStatus.nextElementSibling.classList.contains('edit-rating-button')) {
+                                            const editButton = document.createElement('button');
+                                            editButton.className = 'edit-rating-button';
+                                            editButton.textContent = 'Изменить';
+                                            editButton.onclick = function() {
+                                                const feedbackControls = answer.querySelector('.feedback-controls');
+                                                if (feedbackControls) {
+                                                    feedbackControls.classList.add('active');
+                                                    const rateButton = answer.querySelector('.rate-button');
+                                                    if (rateButton) rateButton.textContent = 'Скрыть';
+                                                }
+                                            };
+                                            feedbackStatus.after(editButton);
+                                        }
+                                    }
+                                    
+                                    // Обновляем классы для стилизации
+                                    updateAnswerRatingDisplay(answer, feedback.rating);
+                                    break;
+                                }
+                            }
+                        } catch (e) {
+                            console.error(`Ошибка при обработке ответа #${idx}:`, e);
+                            addDebugInfo(`Ошибка при обработке ответа #${idx}: ${e.message}`);
+                        }
+                    });
+                }
+            });
+            
+            // Обновляем счетчик неоцененных ответов
+            countNotRatedAnswers();
+        }
+
+        function attachFeedbackHandlers() {
+            // Attach click handlers to rate buttons
+            document.querySelectorAll('.rate-button').forEach(button => {
+                button.onclick = function() {
+                    const feedbackControls = this.nextElementSibling;
+                    feedbackControls.classList.toggle('active');
+                    this.textContent = feedbackControls.classList.contains('active') ? 'Скрыть' : 'Оценить';
+                };
+            });
+            
+            // Attach click handlers to save buttons
+            document.querySelectorAll('.save-feedback-button').forEach(button => {
+                button.onclick = function() {
+                    const answerElement = this.closest('.dialogue-answer');
+                    const dialogueItem = this.closest('.dialogue-item');
+                    const answerIndex = this.dataset.answerIndex;
+                    const dialogueTimestamp = this.dataset.dialogueTimestamp;
+                    const ratingSelect = answerElement.querySelector('.rating-select');
+                    const commentTextarea = answerElement.querySelector('.feedback-comment');
+                    
+                    if (!ratingSelect.value) {
+                        alert('Пожалуйста, выберите оценку');
+                        return;
+                    }
+                    
+                    const rating = ratingSelect.value;
+                    const comment = commentTextarea.value;
+                    const questionElement = dialogueItem.querySelector('.dialogue-question');
+                    
+                    // Получаем текст ответа, для которого сохраняем оценку
+                    const answerTempDiv = document.createElement('div');
+                    answerTempDiv.innerHTML = answerElement.innerHTML;
+                    
+                    // Удаляем элементы UI для оценок
+                    const elementsToRemove = answerTempDiv.querySelectorAll('.feedback-status, .rate-button, .feedback-controls, .edit-rating-button');
+                    elementsToRemove.forEach(el => el.remove());
+                    
+                    // Получаем текст без тега "Ответ нейросети:"
+                    const answerText = answerTempDiv.textContent.replace('Ответ нейросети:', '').trim();
+                    
+                    // Получаем текст вопроса
+                    let questionText = 'Нет вопроса';
+                    if (questionElement) {
+                        const questionTempDiv = document.createElement('div');
+                        questionTempDiv.innerHTML = questionElement.innerHTML;
+                        questionText = questionTempDiv.textContent.replace('Вопрос пользователя:', '').trim();
+                    }
+                    
+                    const userEmail = dialogueItem.querySelector('.dialogue-user b') ? 
+                        dialogueItem.querySelector('.dialogue-user b').textContent.trim() : 
+                        'Неизвестный пользователь';
+                    
+                    const feedbackData = {
+                        timestamp: dialogueTimestamp,
+                        user_email: userEmail,
+                        question: questionText,
+                        answer: answerText,
+                        rating: rating,
+                        comment: comment,
+                        feedback_timestamp: new Date().toISOString()
+                    };
+                    
+                    addDebugInfo(`Сохранение оценки "${rating}" для ответа в диалоге ${dialogueTimestamp}`);
+                    
+                    fetch(baseUrl + 'stats/feedback/save', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(feedbackData)
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            addDebugInfo('Оценка сохранена успешно');
+                            
+                            // Перезагрузка всех оценок после успешного сохранения
+                            fetch(baseUrl + 'stats/feedback/get', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ timestamps: [] }) // Пустой массив для получения всех оценок
+                            })
+                            .then(response => response.json())
+                            .then(feedbackData => {
+                                if (feedbackData.feedback && feedbackData.feedback.length > 0) {
+                                    // Полностью обновляем глобальный массив оценок
+                                    allFeedbackData = feedbackData.feedback;
+                                    addDebugInfo(`Обновлены все оценки. Всего ${allFeedbackData.length} оценок.`);
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Ошибка при обновлении всех оценок:', error);
+                            });
+                            
+                            // Update feedback status
+                            const feedbackStatus = answerElement.querySelector('.feedback-status');
+                            const ratingText = ratingSelect.options[ratingSelect.selectedIndex].textContent;
+                            if (feedbackStatus) feedbackStatus.textContent = `Оценка: ${ratingText}`;
+                            
+                            // Добавляем кнопку редактирования, если её нет
+                            if (!feedbackStatus.nextElementSibling || !feedbackStatus.nextElementSibling.classList.contains('edit-rating-button')) {
+                                const editButton = document.createElement('button');
+                                editButton.className = 'edit-rating-button';
+                                editButton.textContent = 'Изменить';
+                                editButton.onclick = function() {
+                                    const feedbackControls = answerElement.querySelector('.feedback-controls');
+                                    if (feedbackControls) {
+                                        feedbackControls.classList.add('active');
+                                        const rateButton = answerElement.querySelector('.rate-button');
+                                        if (rateButton) rateButton.textContent = 'Скрыть';
+                                    }
+                                };
+                                feedbackStatus.after(editButton);
+                            }
+                            
+                            // Update answer appearance
+                            updateAnswerRatingDisplay(answerElement, rating);
+                            
+                            // Hide feedback controls
+                            const feedbackControls = answerElement.querySelector('.feedback-controls');
+                            if (feedbackControls) feedbackControls.classList.remove('active');
+                            
+                            // Update rate button text
+                            const rateButton = answerElement.querySelector('.rate-button');
+                            if (rateButton) rateButton.textContent = 'Оценить';
+                            
+                            // Reload feedback stats
+                            loadFeedbackStats();
+                            
+                            // Если есть активный фильтр, перезапускаем его
+                            const currentRatingFilter = document.getElementById('filter_rating_type').value;
+                            if (currentRatingFilter) {
+                                filterByRatingType(currentRatingFilter);
+                            }
+                            
+                            // Если мы в режиме просмотра всех оцененных ответов, обновляем их
+                            if (viewingRatedOnly) {
+                                loadRatedDialogues();
+                            }
+                        } else {
+                            alert('Ошибка сохранения оценки');
+                            addDebugInfo(`Ошибка сохранения оценки: ${data.message || 'неизвестная ошибка'}`);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Ошибка при сохранении оценки:', error);
+                        alert('Ошибка при сохранении оценки');
+                        addDebugInfo(`Ошибка при сохранении оценки: ${error.message}`);
+                    });
+                };
+            });
+        }
+
+        function updateAnswerRatingDisplay(answerElement, rating) {
+            // Reset all rating classes
+            answerElement.classList.remove(
+                'rating-totally_wrong', 
+                'rating-partially_wrong', 
+                'rating-mostly_correct', 
+                'rating-fully_correct',
+                'rating-not_related'
+            );
+            
+            // Add appropriate rating class
+            answerElement.classList.add(`rating-${rating}`);
+        }
+
+        // Применение фильтров и перезагрузка диалогов
+        function applyFilters() {
+            const startDate = document.getElementById('filter_start_date').value;
+            const endDate = document.getElementById('filter_end_date').value;
+            const userEmail = document.getElementById('filter_user_email').value;
+            const ratingType = document.getElementById('filter_rating_type').value;
+            
+            addDebugInfo(`Применение фильтров: startDate=${startDate}, endDate=${endDate}, userEmail=${userEmail}, ratingType=${ratingType}`);
+            
+            // Сбрасываем признак "просмотр всех оцененных ответов"
+            viewingRatedOnly = false;
+            
+            // Загружаем диалоги по датам и email
+            fetch(`${baseUrl}stats/history?start_date=${startDate}&end_date=${endDate}&user_email=${userEmail}&page=1`)
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('dialogue-history-content').innerHTML = data;
+                    
+                    // Инициализация UI элементов для оценок
+                    prepareFeedbackElements();
+                    
+                    // Применение всех оценок к диалогам
+                    applyFeedbackToDialogues();
+                    
+                    // Фильтрация по типу оценки, если указан
+                    if (ratingType) {
+                        filterByRatingType(ratingType);
+                    } else {
+                        // Показываем все диалоги и обновляем счетчик
+                        document.querySelectorAll('.dialogue-item').forEach(item => {
+                            item.style.display = 'block';
+                        });
+                        updateFilterResults(document.querySelectorAll('.dialogue-item').length);
+                    }
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки истории:', error);
+                    document.getElementById('dialogue-history-content').innerHTML = '<p>Ошибка загрузки истории диалогов.</p>';
+                    addDebugInfo(`Ошибка: ${error.message}`);
+                });
+        }
+        
+        // Функция для фильтрации уже загруженных диалогов по типу оценки
+        function filterByRatingType(ratingType) {
+            addDebugInfo(`Фильтрация по типу оценки: ${ratingType}`);
+            
+            // Получаем все диалоги
+            const dialogueItems = document.querySelectorAll('.dialogue-item');
+            let visibleCount = 0;
+            
+            // Если тип не указан - показываем все
+            if (!ratingType) {
+                dialogueItems.forEach(item => {
+                    item.style.display = 'block';
+                });
+                updateFilterResults(dialogueItems.length);
+                return;
+            }
+            
+            // Фильтруем диалоги в зависимости от типа оценки
+            dialogueItems.forEach(item => {
+                const answers = item.querySelectorAll('.dialogue-answer');
+                let hasMatchingRating = false;
+                
+                answers.forEach(answer => {
+                    if (ratingType === 'not_rated') {
+                        // Проверяем, что ответ не имеет никаких классов рейтинга
+                        if (!answer.classList.contains('rating-fully_correct') && 
+                            !answer.classList.contains('rating-mostly_correct') && 
+                            !answer.classList.contains('rating-partially_wrong') && 
+                            !answer.classList.contains('rating-totally_wrong') && 
+                            !answer.classList.contains('rating-not_related')) {
+                            hasMatchingRating = true;
+                        }
+                    } else if (answer.classList.contains(`rating-${ratingType}`)) {
+                        hasMatchingRating = true;
+                    }
+                });
+                
+                // Показываем или скрываем диалог
+                item.style.display = hasMatchingRating ? 'block' : 'none';
+                if (hasMatchingRating) visibleCount++;
+            });
+            
+            // Обновляем информацию о результатах фильтрации
+            updateFilterResults(visibleCount);
+        }
+        
+        // Обновление информации о результатах фильтрации
+        function updateFilterResults(visibleCount) {
+            const historyContent = document.getElementById('dialogue-history-content');
+            
+            // Удаляем предыдущие сообщения фильтрации
+            const prevFilterInfo = document.querySelector('.filter-info');
+            if (prevFilterInfo) {
+                prevFilterInfo.remove();
+            }
+            
+            const prevNoResults = document.querySelector('.no-results');
+            if (prevNoResults) {
+                prevNoResults.remove();
+            }
+            
+            // Добавляем новое сообщение
+            const infoMessage = document.createElement('p');
+            infoMessage.classList.add('filter-info');
+            infoMessage.textContent = `Найдено диалогов: ${visibleCount}`;
+            historyContent.insertBefore(infoMessage, historyContent.firstChild);
+            
+            // Если нет результатов, показываем сообщение
+            if (visibleCount === 0) {
+                const noResultsMessage = document.createElement('p');
+                noResultsMessage.classList.add('no-results');
+                noResultsMessage.textContent = 'Нет диалогов, соответствующих критериям фильтрации.';
+                historyContent.appendChild(noResultsMessage);
+            }
+            
+            addDebugInfo(`Результаты фильтрации: показано диалогов ${visibleCount}`);
+        }
+
+        // Функция для сброса фильтров
+        function resetFilters() {
+            // Устанавливаем широкий временной диапазон
+            const today = new Date();
+            const fiveYearsAgo = new Date(today);
+            fiveYearsAgo.setFullYear(fiveYearsAgo.getFullYear() - 5);
+            
+            document.getElementById('filter_start_date').value = fiveYearsAgo.toISOString().split('T')[0];
+            document.getElementById('filter_end_date').value = today.toISOString().split('T')[0];
+            document.getElementById('filter_user_email').value = '';
+            document.getElementById('filter_rating_type').value = '';
+            
+            addDebugInfo('Сброс фильтров');
+            
+            // Сбрасываем признак "просмотр всех оцененных ответов"
+            viewingRatedOnly = false;
+            
+            // Загружаем все диалоги
+            loadDialogueHistory(1, true);
+        }
+        
+        // Функция для добавления отладочной информации
+        function addDebugInfo(message) {
+            console.log('[Debug]', message);
+            
+            // Создаем div для отладочной информации, если его нет
+            let debugDiv = document.getElementById('debug-info');
+            if (!debugDiv) {
+                debugDiv = document.createElement('div');
+                debugDiv.id = 'debug-info';
+                debugDiv.className = 'debug-info';
+                
+                // Находим контейнер истории диалогов для вставки
+                const dialogueContent = document.getElementById('dialogue-history-content');
+                if (dialogueContent) {
+                    dialogueContent.parentNode.appendChild(debugDiv);
+                }
+            }
+            
+            // Добавляем время и сообщение
+            const timestamp = new Date().toLocaleTimeString();
+            debugDiv.innerHTML += `[${timestamp}] ${message}\n`;
+            
+            // Прокручиваем к последнему сообщению
+            debugDiv.scrollTop = debugDiv.scrollHeight;
+        }
+        
+        // Функция для загрузки оцененных ответов напрямую
+        function loadRatedDialogues() {
+            // Устанавливаем признак "просмотр всех оцененных ответов"
+            viewingRatedOnly = true;
+            
+            document.getElementById('dialogue-history-content').innerHTML = '<p style="text-align:center">Загрузка оцененных ответов...</p>';
+            
+            fetch(baseUrl + 'stats/feedback/view')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('dialogue-history-content').innerHTML = 
+                        '<div class="rated-dialogues-container">' + data + '</div>';
+                    
+                    // Обновляем информацию о результатах
+                    const ratedDialogues = document.querySelectorAll('.rated-dialogue');
+                    updateFilterResults(ratedDialogues.length);
+                    addDebugInfo(`Загружено оцененных ответов: ${ratedDialogues.length}`);
+                    
+                    // Добавляем возможность редактирования оценок
+                    ratedDialogues.forEach(dialogue => {
+                        const answer = dialogue.querySelector('.dialogue-answer');
+                        const ratingClass = Array.from(answer.classList).find(cls => cls.startsWith('rating-'));
+                        
+                        if (ratingClass) {
+                            const rating = ratingClass.replace('rating-', '');
+                            let ratingText = '';
+                            
+                            switch (rating) {
+                                case 'fully_correct': ratingText = 'Полностью верно'; break;
+                                case 'mostly_correct': ratingText = 'Преимущественно верно'; break;
+                                case 'partially_wrong': ratingText = 'Отчасти неверно'; break;
+                                case 'totally_wrong': ratingText = 'Совсем неверно'; break;
+                                case 'not_related': ratingText = 'Вопрос не по теме'; break;
+                                default: ratingText = rating;
+                            }
+                            
+                            // Добавляем кнопку для редактирования
+                            const feedbackStatus = answer.querySelector('.feedback-status');
+
+                            // Сначала удалим существующую кнопку, если она есть
+                            const existingEditButton = answer.querySelector('.edit-rating-button');
+                            if (existingEditButton) {
+                                existingEditButton.remove();
+                            }
+
+                            // Теперь добавим новую кнопку редактирования
+                            const editButton = document.createElement('button');
+                            editButton.className = 'edit-rating-button';
+                            editButton.textContent = 'Изменить оценку';
+                            editButton.style.display = 'inline-block'; // Явно указываем отображение
+                            editButton.onclick = function() {
+                                // Создаем элементы для редактирования
+                                const feedbackControls = document.createElement('div');
+                                feedbackControls.className = 'feedback-controls active';
+                                
+                                // Создаем рейтинг селект
+                                const ratingSelect = document.createElement('select');
+                                ratingSelect.className = 'rating-select';
+                                
+                                // Добавляем опции рейтинга
+                                const ratingOptions = [
+                                    { value: '', text: 'Выберите оценку...' },
+                                    { value: 'fully_correct', text: 'Полностью верно' },
+                                    { value: 'mostly_correct', text: 'Преимущественно верно' },
+                                    { value: 'partially_wrong', text: 'Отчасти неверно' },
+                                    { value: 'totally_wrong', text: 'Совсем неверно' },
+                                    { value: 'not_related', text: 'Вопрос не по теме' }
+                                ];
+                                
+                                ratingOptions.forEach(option => {
+                                    const optionElement = document.createElement('option');
+                                    optionElement.value = option.value;
+                                    optionElement.textContent = option.text;
+                                    if (option.value === rating) {
+                                        optionElement.selected = true;
+                                    }
+                                    ratingSelect.appendChild(optionElement);
+                                });
+                                
+                                // Создаем текстовое поле для комментария
+                                const commentTextarea = document.createElement('textarea');
+                                commentTextarea.className = 'feedback-comment';
+                                commentTextarea.placeholder = 'Ваш комментарий...';
+                                
+                                // Устанавливаем текущий комментарий
+                                const commentElement = answer.querySelector('.feedback-comment');
+                                if (commentElement) {
+                                    commentTextarea.value = commentElement.textContent.replace('Комментарий:', '').trim();
+                                }
+                                
+                                // Создаем кнопку сохранения
+                                const saveButton = document.createElement('button');
+                                saveButton.className = 'save-feedback-button';
+                                saveButton.textContent = 'Сохранить изменения';
+                                saveButton.onclick = function() {
+                                    const newRating = ratingSelect.value;
+                                    const comment = commentTextarea.value;
+                                    
+                                    if (!newRating) {
+                                        alert('Пожалуйста, выберите оценку');
+                                        return;
+                                    }
+                                    
+                                    // Получаем данные диалога
+                                    const timestamp = dialogue.dataset.timestamp;
+                                    const userEmail = dialogue.querySelector('.dialogue-user b').textContent.trim();
+                                    let questionText = 'Нет вопроса';
+                                    const questionElement = dialogue.querySelector('.dialogue-question');
+                                    if (questionElement) {
+                                        const tempDiv = document.createElement('div');
+                                        tempDiv.innerHTML = questionElement.innerHTML;
+                                        questionText = tempDiv.textContent.replace('Вопрос пользователя:', '').trim();
+                                    }
+                                    
+                                    // Создаем временную копию для извлечения только текста ответа
+                                    const answerTempDiv = document.createElement('div');
+                                    answerTempDiv.innerHTML = answer.innerHTML;
+
+                                    // Удаляем все UI элементы из временного дива
+                                    const elementsToRemove = answerTempDiv.querySelectorAll('.feedback-status, .edit-rating-button, .feedback-controls, .feedback-comment');
+                                    elementsToRemove.forEach(el => el.remove());
+
+                                    // Получаем .answer-full-content если он есть, иначе используем очищенный текст
+                                    const answerFullContent = answer.querySelector('.answer-full-content');
+                                    const answerText = answerFullContent ? 
+                                        answerFullContent.textContent : 
+                                        answerTempDiv.textContent.replace('Ответ нейросети:', '').replace('Оценка:', '').replace(ratingText, '').trim();
+
+                                    const feedbackData = {
+                                        timestamp: timestamp,
+                                        user_email: userEmail,
+                                        question: questionText,
+                                        answer: answerText,
+                                        rating: newRating,
+                                        comment: comment,
+                                        feedback_timestamp: new Date().toISOString()
+                                    };
+                                    
+                                    // Сохраняем изменения
+                                    fetch(baseUrl + 'stats/feedback/save', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json'
+                                        },
+                                        body: JSON.stringify(feedbackData)
+                                    })
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        if (data.status === 'success') {
+                                            // Перезагрузка всех оценок после успешного сохранения
+                                            fetch(baseUrl + 'stats/feedback/get', {
+                                                method: 'POST',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({ timestamps: [] }) // Пустой массив для получения всех оценок
+                                            })
+                                            .then(response => response.json())
+                                            .then(feedbackData => {
+                                                if (feedbackData.feedback && feedbackData.feedback.length > 0) {
+                                                    // Полностью обновляем глобальный массив оценок
+                                                    allFeedbackData = feedbackData.feedback;
+                                                    addDebugInfo(`Обновлены все оценки. Всего ${allFeedbackData.length} оценок.`);
+                                                    
+                                                    // Обновляем отображение и статистику
+                                                    loadRatedDialogues();
+                                                    loadFeedbackStats();
+                                                }
+                                            })
+                                            .catch(error => {
+                                                console.error('Ошибка при обновлении всех оценок:', error);
+                                            });
+                                            
+                                            alert('Оценка обновлена успешно');
+                                        } else {
+                                            alert('Ошибка сохранения изменений: ' + (data.message || 'неизвестная ошибка'));
+                                        }
+                                    })
+                                    .catch(error => {
+                                        console.error('Ошибка при сохранении изменений:', error);
+                                        alert('Ошибка при сохранении изменений');
+                                    });
+                                };
+                                
+                                // Добавляем элементы в контейнер
+                                feedbackControls.appendChild(ratingSelect);
+                                feedbackControls.appendChild(commentTextarea);
+                                feedbackControls.appendChild(saveButton);
+                                
+                                // Удаляем предыдущие элементы controls, если они есть
+                                const oldControls = answer.querySelector('.feedback-controls');
+                                if (oldControls) {
+                                    oldControls.remove();
+                                }
+                                
+                                // Добавляем контейнер к ответу
+                                answer.appendChild(feedbackControls);
+                                
+                                // Скрываем кнопку редактирования
+                                this.style.display = 'none';
+                            };
+
+                            // Добавляем кнопку после статуса оценки
+                            if (feedbackStatus) {
+                                feedbackStatus.after(editButton);
+                            } else {
+                                // Если статуса нет, добавляем в конец ответа
+                                answer.appendChild(editButton);
+                            }
+                        }
+                    });
+                })
+                .catch(error => {
+                    console.error('Ошибка загрузки оцененных ответов:', error);
+                    document.getElementById('dialogue-history-content').innerHTML = 
+                        '<p>Ошибка загрузки оцененных ответов</p>';
+                    addDebugInfo(`Ошибка загрузки оцененных ответов: ${error.message}`);
+                });
+        }
+    </script>
+</head>
+<body>
+    <div class="stats-header">
+        <h1 class="stats-title" id="stats-tab-title">Статистика сервиса</h1>
+        <div class="stats-tabs">
+            <button class="stats-tab active" onclick="showStatsTab('stats')">Статистика сервиса</button>
+            <button class="stats-tab" onclick="showStatsTab('history')">История диалогов</button>
+        </div>
+    </div>
+
+    <div class="stats-section-wrapper" data-tab="stats" style="display: block;">
+        <div class="stats-section">
+            <div class="stats-section-title">Общая статистика (за все время)</div>
+            <div class="stat-item">
+                <span class="stat-label">Всего уникальных пользователей:</span>
+                <span class="stat-value">{{ total_users }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Пользователей с промокодом:</span>
+                <span class="stat-value">{{ promo_users_count }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Всего запросов к нейросети:</span>
+                <span class="stat-value">{{ total_requests }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Запросов с интервалом > 3 часов (за все время):</span>
+                <span class="stat-value">{{ total_long_interval_requests_3h }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Запросов с интервалом > 24 часов (за все время):</span>
+                <span class="stat-value">{{ total_long_interval_requests_24h }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Уникальных пользователей с интервалом > 3 часов (за все время):</span>
+                <span class="stat-value">{{ total_unique_users_repeat_3h_count }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Уникальных пользователей с интервалом > 24 часов (за все время):</span>
+                <span class="stat-value">{{ total_unique_users_repeat_24h_count }}</span>
+            </div>
+        </div>
+
+        <form class="date-filter-form" action="" id="stats-filter-form">
+            <input type="hidden" name="key" value="CFUSTAT">
+            <label for="start_date">Начальная дата (ГГГГ-ММ-ДД):</label>
+            <input type="date" id="start_date" name="start_date" value="{{ start_date }}">
+            <label for="end_date">Конечная дата (ГГГГ-ММ-ДД):</label>
+            <input type="date" id="end_date" name="end_date" value="{{ end_date }}">
+            <button type="submit">Применить фильтр</button>
+        </form>
+        <script>
+            // Обработчик для формы фильтра статистики
+            document.getElementById('stats-filter-form').onsubmit = function(e) {
+                e.preventDefault();
+                const startDate = document.getElementById('start_date').value;
+                const endDate = document.getElementById('end_date').value;
+                window.location.href = baseUrl + 'stats?start_date=' + startDate + '&end_date=' + endDate + '&key=CFUSTAT';
+            };
+        </script>
+
+        <div class="stats-section">
+            <div class="stats-section-title">Статистика за период</div>
+            <div class="stat-item">
+                <span class="stat-label">Уникальных пользователей за период:</span>
+                <span class="stat-value">{{ period_users_count }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Пользователей с промокодом за период:</span>
+                <span class="stat-value">{{ period_promo_users_count }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Запросов к нейросети за период:</span>
+                <span class="stat-value">{{ filtered_requests }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Запросов с интервалом > 3 часов:</span>
+                <span class="stat-value">{{ long_interval_requests_3h }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Запросов с интервалом > 24 часов:</span>
+                <span class="stat-value">{{ long_interval_requests_24h }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Уникальных пользователей с интервалом > 3 часов (за все время):</span>
+                <span class="stat-value">{{ unique_users_repeat_3h_count }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Уникальных пользователей с интервалом > 24 часов (за все время):</span>
+                <span class="stat-value">{{ unique_users_repeat_24h_count }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="stats-section-wrapper" data-tab="history" style="display: none;">
+        <!-- Улучшенная более компактная статистика -->
+        <div class="feedback-stats-section">
+            <h3>Статистика оценок ответов</h3>
+            <div class="feedback-stats-grid">
+                <div class="feedback-stats-item fully-correct">
+                    <div class="stats-label">Полностью верно:</div>
+                    <div class="stats-value" id="feedback-stats-fully_correct">0</div>
+                </div>
+                <div class="feedback-stats-item mostly-correct">
+                    <div class="stats-label">Преимущественно верно:</div>
+                    <div class="stats-value" id="feedback-stats-mostly_correct">0</div>
+                </div>
+                <div class="feedback-stats-item partially-wrong">
+                    <div class="stats-label">Отчасти неверно:</div>
+                    <div class="stats-value" id="feedback-stats-partially_wrong">0</div>
+                </div>
+                <div class="feedback-stats-item totally-wrong">
+                    <div class="stats-label">Совсем неверно:</div>
+                    <div class="stats-value" id="feedback-stats-totally_wrong">0</div>
+                </div>
+                <div class="feedback-stats-item not-related">
+                    <div class="stats-label">Вопрос не по теме:</div>
+                    <div class="stats-value" id="feedback-stats-not_related">0</div>
+                </div>
+                <div class="feedback-stats-item total">
+                    <div class="stats-label">Всего оценено:</div>
+                    <div class="stats-value" id="feedback-stats-total">0</div>
+                </div>
+                <div class="feedback-stats-item not-rated">
+                    <div class="stats-label">Не оценено ответов:</div>
+                    <div class="stats-value" id="feedback-stats-not_rated">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Кнопка для просмотра оцененных ответов -->
+        <button class="view-ratings-button" onclick="loadRatedDialogues()">Показать все оцененные ответы</button>
+
+        <!-- Объединенные фильтры для диалогов и оценок -->
+        <div class="unified-filter-section">
+            <h3>История диалогов</h3>
+            <div class="filter-form">
+                <div class="filter-group">
+                    <label for="filter_start_date">Начальная дата:</label>
+                    <input type="date" id="filter_start_date" name="filter_start_date">
+                </div>
+                <div class="filter-group">
+                    <label for="filter_end_date">Конечная дата:</label>
+                    <input type="date" id="filter_end_date" name="filter_end_date">
+                </div>
+                <div class="filter-group">
+                    <label for="filter_user_email">Email пользователя:</label>
+                    <select id="filter_user_email" name="filter_user_email">
+                        <option value="">Все пользователи</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter_rating_type">Фильтр по оценке:</label>
+                    <select id="filter_rating_type" name="filter_rating_type">
+                        <option value="">Все ответы</option>
+                        <option value="fully_correct">Полностью верно</option>
+                        <option value="mostly_correct">Преимущественно верно</option>
+                        <option value="partially_wrong">Отчасти неверно</option>
+                        <option value="totally_wrong">Совсем неверно</option>
+                        <option value="not_related">Вопрос не по теме</option>
+                        <option value="not_rated">Не оценено</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-button" onclick="applyFilters()">Применить фильтры</button>
+                <button class="filter-reset-button" onclick="resetFilters()">Сбросить</button>
+            </div>
+        </div>
+
+        <div class="stats-section">
+            <div class="stats-section-title">История диалогов</div>
+            <div id="dialogue-history-content">
+                <p>Загрузка диалогов...</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
