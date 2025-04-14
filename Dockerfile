@@ -1,5 +1,5 @@
 # Используем официальный образ Python
-FROM python:3.10-slim
+FROM python:3.12-slim
 
 # Устанавливаем зависимости для PostgreSQL и других необходимых пакетов
 RUN apt-get update && apt-get install -y \
@@ -19,6 +19,7 @@ WORKDIR /app
 COPY requirements.txt /app/
 
 # Устанавливаем зависимости Python
+RUN pip install --upgrade pip
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Копируем проект в контейнер
