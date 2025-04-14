@@ -1,4 +1,5 @@
 import os
+import environ
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -63,10 +64,31 @@ TEMPLATES = [
 WSGI_APPLICATION = 'legal_ai.wsgi.application'
 
 # Database
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': BASE_DIR / 'db.sqlite3',
+#     }
+# }
+
+env = environ.Env(
+    # set casting, default value
+    DEBUG=(bool),     # Для переменной DEBUG указываем тип данных, когда достаём из .env
+    POSTGRES_DB=(str),
+    POSTGRES_USER=(str),
+    POSTGRES_PASSWORD=(str),
+    DATABASE_HOST=(str),
+    DATABASE_PORT=(int),
+)
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql_psycopg2',
+        'NAME': env('POSTGRES_DB'),
+        'USER': env('POSTGRES_USER'),
+        'PASSWORD': env('POSTGRES_PASSWORD'),
+        'HOST': env('DATABASE_HOST'),
+        'PORT': 5432,
     }
 }
 

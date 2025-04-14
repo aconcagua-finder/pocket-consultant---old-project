@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:13
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    networks:
+      - backend
+
+  web:
+    build: .
+    env_file:
+      - .env
+    command: >
+      sh -c "./wait-for-it.sh db:5432 --timeout=30 -- python manage.py migrate &&
+             python manage.py collectstatic --noinput &&
+             gunicorn legal_ai.wsgi:application --bind 0.0.0.0:80 --workers 1"
+    volumes:
+      - .:/app
+    ports:
+      - "80:80"  # Проброс порта для доступа через веб
+      - "443:443"  # Проброс порта для доступа через веб
+    depends_on:
+      - db
+    environment:
+      - DJANGO_SETTINGS_MODULE=legal_ai.settings
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_HOST=${DATABASE_HOST}
+      - POSTGRES_PORT=${DATABASE_PORT}
+      - PROD=${PROD}
+    networks:
+      - backend
+
+  migrate:
+    build: .
+    command: python manage.py migrate
+    depends_on:
+      - web
+    networks:
+      - backend
+
+  collectstatic:
+    build: .
+    command: python manage.py collectstatic --noinput
+    depends_on:
+      - web
+    networks:
+      - backend
+
+volumes:
+  postgres_data:
+
+networks:
+  backend:

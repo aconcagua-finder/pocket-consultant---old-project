@@ -1,4 +1,5 @@
 from django.shortcuts import render
+print("Submit feedback view called")
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.db.models import Avg, Count
@@ -55,4 +56,4 @@ def view_feedback(request):
         return JsonResponse({'error': 'Permission denied'}, status=403)
 
     feedbacks = Feedback.objects.select_related('user', 'conversation').all()
-    return render(request, 'feedback/view.html', {'feedbacks': feedbacks}) 
+    return render(request, 'feedback/view.html', {'feedbacks': feedbacks})

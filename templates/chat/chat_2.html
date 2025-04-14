@@ -932,9 +932,9 @@
     <script src="{% static 'app.js' %}?v=1.1"></script>
     <script>
         // Определение базового URL из текущего пути
-        const basePath = window.location.pathname.split('/').filter(Boolean);
+        // const basePath = window.location.pathname.split('/').filter(Boolean);
         // Если путь содержит legal_ai, используем /legal_ai/, иначе корневой путь
-        const baseUrl = basePath.includes('legal_ai') ? '/legal_ai/' : '/';
+        // const baseUrl = basePath.includes('legal_ai') ? '/legal_ai/' : '/';
 
         function showFeedbackModal() {
             document.getElementById('feedback-modal').style.display = 'block';
@@ -956,10 +956,11 @@
             }
 
             try {
-                const response = await fetch(baseUrl + 'feedback', {
+                const response = await fetch(baseUrl + 'feedback/submit/', {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+
                     },
                     body: JSON.stringify({
                         email: email,
