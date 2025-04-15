@@ -1,6 +1,7 @@
 # Используем официальный образ Python
 FROM python:3.12-slim
 
+
 # Устанавливаем зависимости для PostgreSQL и других необходимых пакетов
 RUN apt-get update && apt-get install -y \
     libcairo2 \
