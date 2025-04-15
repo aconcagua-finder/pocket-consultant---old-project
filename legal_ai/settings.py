@@ -79,6 +79,7 @@ env = environ.Env(
     POSTGRES_PASSWORD=(str),
     DATABASE_HOST=(str),
     DATABASE_PORT=(int),
+    BASE_URL=(str),
 )
 
 DATABASES = {
@@ -167,3 +168,7 @@ LOGGING = {
         },
     },
 } 
+
+CSRF_TRUSTED_ORIGINS = [
+    env('BASE_URL'),
+]
