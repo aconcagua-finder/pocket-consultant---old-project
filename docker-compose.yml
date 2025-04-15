@@ -51,7 +51,7 @@ services:
       - ./nginx/conf.d:/etc/nginx/conf.d
       - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
-      - app
+      - web
 
   migrate:
     build: .
