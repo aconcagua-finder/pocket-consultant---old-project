@@ -13,7 +13,7 @@ class CustomUserAdmin(UserAdmin):
         (None, {'fields': ('email', 'username', 'password')}),
         ('Персональная информация', {'fields': ('first_name', 'last_name')}),
         ('Права доступа', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
-        ('Дополнительная информация', {'fields': ('promo_code', 'last_login', 'date_joined')}),
+        ('Дополнительная информация', {'fields': ('promo_code', 'date_joined')}),
     )
     
     add_fieldsets = (

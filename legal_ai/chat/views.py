@@ -7,11 +7,15 @@ from django.http import JsonResponse
 from django.utils.safestring import mark_safe
 from django.conf import settings
 from .models import Conversation, Message
+from legal_ai.settings import LOGGING
+
 
 
 @login_required
 def chat_view(request):
-    conversations = Conversation.objects.filter(user=request.user).order_by('-created_at')[:30]
+
+    user = request.user
+    conversations = Conversation.objects.filter(user=user).order_by('-created_at')[:30]
 
     conversations_html = ""
     for conv in conversations:
@@ -33,12 +37,19 @@ def chat_view(request):
             <div class="conversation-title">{title}</div>
         </div>
         """
-    logging.debug(f'***************{conversations}****************')
-    return render(request, 'chat/chat_2.html', {'conversations_html': conversations_html})
+    LOGGING.debug(f'***************{conversations}****************')
+
+    context = {
+        'conversations_html': conversations_html,
+        'user_email': user.email
+        
+        }
+
+    return render(request, 'chat/chat_2.html', context)
 
 @login_required
 def send_message(request):
-    logging.debug(f'*****************************{request.body}****************')
+    LOGGING.debug(f'*****************************{request.body}****************')
     if request.method == 'POST':
         data = json.loads(request.body)
         messages = data.get('messages', [])
@@ -46,17 +57,17 @@ def send_message(request):
             return JsonResponse({'error': 'Message is required'}, status=400)
 
         message_content = messages[-1].get('content')
-        logging.debug(f'*****************************{message_content}****************')
+        LOGGING.debug(f'*****************************{message_content}****************')
         
         # Логируем массив сообщений
-        logging.debug(f'***************************** Messages: {messages} ****************')
+        LOGGING.debug(f'***************************** Messages: {messages} ****************')
         
         # Создаем или получаем текущую беседу
         conversation = Conversation.objects.filter(user=request.user).first()
         if not conversation:
             conversation = Conversation.objects.create(user=request.user)
 
-        logging.debug(f'***************{conversation}****************')
+        LOGGING.debug(f'***************{conversation}****************')
         # Сохраняем сообщение пользователя
         Message.objects.create(
             conversation=conversation,
