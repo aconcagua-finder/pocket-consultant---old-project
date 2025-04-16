@@ -1,5 +1,6 @@
 import os
 import environ
+import logging
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -139,6 +140,7 @@ AUTH_USER_MODEL = 'users.User'
 PERPLEXITY_API_KEY = os.getenv('PERPLEXITY_API_KEY')
 
 # Logging
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
@@ -168,6 +170,8 @@ LOGGING = {
         },
     },
 } 
+
+LOGGER = logging.getLogger('django')
 
 CSRF_TRUSTED_ORIGINS = [
     env('BASE_URL'),

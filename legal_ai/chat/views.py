@@ -7,7 +7,7 @@ from django.http import JsonResponse
 from django.utils.safestring import mark_safe
 from django.conf import settings
 from .models import Conversation, Message
-from legal_ai.settings import LOGGING
+from legal_ai.settings import LOGGER
 
 
 
@@ -37,7 +37,7 @@ def chat_view(request):
             <div class="conversation-title">{title}</div>
         </div>
         """
-    LOGGING.debug(f'***************{conversations}****************')
+    LOGGER.debug(f'***************{conversations}****************')
 
     context = {
         'conversations_html': conversations_html,
@@ -49,7 +49,7 @@ def chat_view(request):
 
 @login_required
 def send_message(request):
-    LOGGING.debug(f'*****************************{request.body}****************')
+    LOGGER.debug(f'*****************************{request.body}****************')
     if request.method == 'POST':
         data = json.loads(request.body)
         messages = data.get('messages', [])
@@ -57,17 +57,17 @@ def send_message(request):
             return JsonResponse({'error': 'Message is required'}, status=400)
 
         message_content = messages[-1].get('content')
-        LOGGING.debug(f'*****************************{message_content}****************')
+        LOGGER.debug(f'*****************************{message_content}****************')
         
         # Логируем массив сообщений
-        LOGGING.debug(f'***************************** Messages: {messages} ****************')
+        LOGGER.debug(f'***************************** Messages: {messages} ****************')
         
         # Создаем или получаем текущую беседу
         conversation = Conversation.objects.filter(user=request.user).first()
         if not conversation:
             conversation = Conversation.objects.create(user=request.user)
 
-        LOGGING.debug(f'***************{conversation}****************')
+        LOGGER.debug(f'***************{conversation}****************')
         # Сохраняем сообщение пользователя
         Message.objects.create(
             conversation=conversation,
@@ -109,7 +109,7 @@ def send_message(request):
         }
 
         # Логируем payload для Perplexity API
-        logging.debug(f'***************************** Payload: {payload} ****************')
+        LOGGER.debug(f'***************************** Payload: {payload} ****************')
 
         try:
             response = requests.post(
@@ -140,7 +140,7 @@ def send_message(request):
             })
 
         except requests.exceptions.RequestException as e:
-            logging.error(f'***************************** Error: {str(e)} ****************')
+            LOGGER.error(f'***************************** Error: {str(e)} ****************')
             return JsonResponse({'error': str(e)}, status=500)
 
     return JsonResponse({'error': 'Invalid request method'}, status=405)
