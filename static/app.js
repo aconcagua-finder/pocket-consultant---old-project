@@ -1,7 +1,7 @@
 // Определяем базовый URL из текущего пути
 const basePath = window.location.pathname.split('/').filter(Boolean);
 // const baseUrl = basePath.includes('legal_ai') ? '/legal_ai/' : '/';
-const baseUrl = 'http://127.0.0.1:8000';
+const baseUrl = window.location.origin;
 
 let currentMessages = [];
 
@@ -261,7 +261,7 @@ async function sendMessage() {
     console.log('CSRF Token:', csrfToken);
     try {
         console.log('Отправляем запрос на отправку сообщения');
-        const response = await fetch('http://127.0.0.1:8000' + '/chat/send/', {
+        const response = await fetch(baseUrl + '/chat/send/', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
