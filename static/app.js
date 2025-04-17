@@ -681,7 +681,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     window.logout = function() {
-        window.location.href = baseUrl + 'logout';
+        window.location.href = baseUrl + '/users/logout';
     }
 
     // Функции для работы с промокодом
