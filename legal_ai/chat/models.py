@@ -16,4 +16,16 @@ class Message(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ['created_at'] 
+        ordering = ['created_at']
+
+class LLMmodelSettinge(models.Model):
+    api_key = models.CharField(max_length=255)
+    system_prompt = models.TextField()
+    url = models.URLField()
+    model_name = models.CharField(max_length=100)
+    temp = models.FloatField(default=0.5)
+    top_p = models.FloatField(default=1)
+    output_length = models.IntegerField(default=5000)
+
+    class Meta:
+        verbose_name = 'Настройки LLM'

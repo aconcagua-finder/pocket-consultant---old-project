@@ -8,6 +8,7 @@ from django.utils.safestring import mark_safe
 from django.conf import settings
 from .models import Conversation, Message
 from legal_ai.settings import LOGGER
+from legal_ai.chat.services.llm_service import PerplexityService
 
 
 
@@ -57,11 +58,7 @@ def send_message(request):
             return JsonResponse({'error': 'Message is required'}, status=400)
 
         message_content = messages[-1].get('content')
-        LOGGER.debug(f'*****************************{message_content}****************')
-        
-        # Логируем массив сообщений
-        LOGGER.debug(f'***************************** Messages: {messages} ****************')
-        
+
         # Создаем или получаем текущую беседу
         conversation = Conversation.objects.filter(user=request.user).first()
         if not conversation:
@@ -93,7 +90,7 @@ def send_message(request):
             Используйте ТОЛЬКО метки [ANSWER], [REFUSAL] в начале ответа.
             Никаких других слов или фраз перед метками быть не должно.
             """
-
+        # response = PerplexityService.send_request(messages)
         # Отправляем запрос к Perplexity API
         headers = {
             'Authorization': f'Bearer {settings.PERPLEXITY_API_KEY}',

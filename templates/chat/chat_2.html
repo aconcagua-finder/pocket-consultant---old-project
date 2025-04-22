@@ -919,12 +919,14 @@
     <div class="modal-overlay" id="modal-overlay"></div>
     <div id="feedback-modal">
         <h3>Обратная связь</h3>
-        <input type="email" id="feedback-email" placeholder="Ваш email">
-        <textarea id="feedback-text" placeholder="Опишите ваши впечатления..."></textarea>
-        <div class="modal-buttons">
-            <button onclick="submitFeedback()">Отправить</button>
-            <button onclick="hideFeedback()" class="secondary-button">Закрыть</button>
-        </div>
+        <form>
+            <input type="email" id="feedback-email" placeholder="Ваш email">
+            <textarea id="feedback-text" placeholder="Опишите ваши впечатления..."></textarea>
+            <div class="modal-buttons">
+                <button onclick="submitFeedback()">Отправить</button>
+                <button onclick="hideFeedback()" class="secondary-button">Закрыть</button>
+            </div>
+        </form>
     </div>
 
     <div class="feedback-success">Спасибо за вашу обратную связь!</div>
@@ -956,7 +958,7 @@
             }
 
             try {
-                const response = await fetch(baseUrl + 'feedback/submit/', {
+                const response = await fetch(baseUrl + '/feedback/submit/', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -1015,7 +1017,7 @@
         // Удалено: больше не используем эти функции из HTML, теперь они в app.js
 
         function logout() {
-            window.location.href = baseUrl + 'logout';
+            window.location.href = baseUrl + '/users/logout';
         }
 
         function enterPromo() {
