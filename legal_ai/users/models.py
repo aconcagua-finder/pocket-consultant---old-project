@@ -18,6 +18,36 @@ class User(AbstractUser):
     last_login = models.DateTimeField(auto_now=True)
     uuid = models.UUIDField(default=uuid.uuid4, editable=False)  # Уникальный UUID для пользователя
 
+    # Связь с моделью Tariff из приложения payments
+    tariff = models.ForeignKey(
+        'payments.Tariff',  # Используем строковое представление для связи между приложениями
+        on_delete=models.SET_NULL,
+        blank=True,
+        null=True,
+        verbose_name=_('Текущий тариф')
+    )
+
+    # Поле для хранения срока действия тарифа
+    tariff_expiration_date = models.DateTimeField(
+        blank=True,
+        null=True,
+        verbose_name=_('Срок действия тарифа')
+    )
+
+    # Дата начала действия текущего тарифа
+    tariff_start_date = models.DateTimeField(
+        blank=True,
+        null=True,
+        verbose_name=_('Дата начала тарифа')
+    )
+
+    # Дата последней смены тарифа
+    tariff_change_date = models.DateTimeField(
+        blank=True,
+        null=True,
+        verbose_name=_('Дата смены тарифа')
+    )
+
     def __str__(self):
         return self.email
 
