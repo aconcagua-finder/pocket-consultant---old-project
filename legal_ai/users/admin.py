@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User
+from .models import User, BonusHistory
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
@@ -13,7 +13,7 @@ class CustomUserAdmin(UserAdmin):
         (None, {'fields': ('email', 'username', 'password')}),
         ('Персональная информация', {'fields': ('first_name', 'last_name')}),
         ('Права доступа', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
-        ('Дополнительная информация', {'fields': ('promo_code', 'date_joined')}),
+        ('Дополнительная информация', {'fields': ('promo_code', 'referral_link', 'referrer', 'referrer_query_quantity', 'date_joined')}),
     )
     
     add_fieldsets = (
@@ -21,4 +21,11 @@ class CustomUserAdmin(UserAdmin):
             'classes': ('wide',),
             'fields': ('email', 'username', 'password1', 'password2'),
         }),
-    ) 
+    )
+
+
+@admin.register(BonusHistory)
+class BonusHistoryAdmin(admin.ModelAdmin):
+    list_display = ('user', 'get_bonus_type_display', 'amount', 'created_at')
+    list_filter = ('bonus_type', 'created_at')
+    search_fields = ('user__email',)

@@ -1,3 +1,4 @@
+import logging
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
@@ -5,18 +6,49 @@ from django.contrib import messages
 from django.views.generic import CreateView
 from django.urls import reverse_lazy
 from .forms import UserRegistrationForm, UserLoginForm
-from .models import User
+
+from .models import User, BonusHistory
 
 def register(request):
+    referrer_uuid = request.GET.get('ref')  # Извлекаем UUID реферера из URL
     if request.method == 'POST':
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
-            user = form.save()
+            user = form.save(commit=False)  # Не сохраняем пользователя сразу
+            referrer_uuid = form.cleaned_data.get('referrer_uuid')  # Получаем UUID реферера из формы
+
+            logging.debug(f"User registration with referrer_uuid: {referrer_uuid}")
+            if referrer_uuid:
+                try:
+                    referrer = User.objects.get(uuid=referrer_uuid)  # Находим реферера
+                    user.referrer = referrer  # Привязываем реферера к пользователю
+                    user.referrer_query_quantity += 5
+                    user.save()  # Сохраняем пользователя
+                    # Создаём запись в истории начислений
+                    user_bonus = BonusHistory.objects.create(
+                        user=user,
+                        bonus_type='referral_bonus',
+                        amount=5
+                    )
+                    user_bonus.save()
+                    referrer.referrer_query_quantity += 10
+                    referrer.save()
+                    referrer_bonus = BonusHistory.objects.create(
+                        user=referrer,
+                        bonus_type='referrer_bonus',
+                        amount=10
+                    )
+                    referrer_bonus.save()
+                except User.DoesNotExist:
+                    pass  # Если реферер не найден, оставляем поле пустым
             login(request, user)
             return redirect('chat:chat')
     else:
-        form = UserRegistrationForm()
+        # Передаём UUID реферера в форму через начальные данные
+        initial_data = {'referrer_uuid': referrer_uuid} if referrer_uuid else {}
+        form = UserRegistrationForm(initial=initial_data)
     return render(request, 'users/register.html', {'form': form})
+
 
 def login_view(request):
     if request.method == 'POST':
@@ -37,7 +69,7 @@ def login_view(request):
 @login_required
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    return redirect('users:login')
 
 @login_required
 def apply_promo(request):

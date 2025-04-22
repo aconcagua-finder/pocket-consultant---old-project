@@ -81,18 +81,32 @@ env = environ.Env(
     DATABASE_HOST=(str),
     DATABASE_PORT=(int),
     BASE_URL=(str),
+    EVIRONMENT=(str),
 )
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': env('POSTGRES_DB'),
-        'USER': env('POSTGRES_USER'),
-        'PASSWORD': env('POSTGRES_PASSWORD'),
-        'HOST': env('DATABASE_HOST'),
-        'PORT': 5432,
+ENVIRONMENT = env('ENVIRONMENT')
+
+BASE_URL = env('BASE_URL')
+
+
+if ENVIRONMENT == 'local':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',  # Путь к файлу базы данных
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql_psycopg2',
+            'NAME': env('POSTGRES_DB'),
+            'USER': env('POSTGRES_USER'),
+            'PASSWORD': env('POSTGRES_PASSWORD'),
+            'HOST': env('DATABASE_HOST'),
+            'PORT': 5432,
+        }
+    }
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -175,4 +189,5 @@ LOGGER = logging.getLogger('django')
 
 CSRF_TRUSTED_ORIGINS = [
     env('BASE_URL'),
+    'https://peaceful-severely-quail.ngrok-free.app'
 ]
