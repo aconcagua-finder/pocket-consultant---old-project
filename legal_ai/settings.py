@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     'legal_ai.users',
     'legal_ai.chat',
     'legal_ai.feedback',
+    'legal_ai.payments',
 ]
 
 MIDDLEWARE = [

@@ -5,7 +5,7 @@ from django.db import models
 
 class Tariff(models.Model):
 
-    name = models.CharField(verbose_name="Название тарифа")
+    name = models.CharField(verbose_name="Название тарифа", max_length=255)
     description = models.TextField(verbose_name='Описание тарифа')
     price_per_month = models.DecimalField(verbose_name='Стоимость тарифа за месяц',
                                           default=0, max_digits=18, decimal_places=6)
