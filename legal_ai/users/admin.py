@@ -2,20 +2,65 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .models import User, BonusHistory
 
+from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
+from .models import User
+
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
-    list_display = ('email', 'username', 'is_staff', 'is_active', 'created_at', 'last_login')
-    list_filter = ('is_staff', 'is_active', 'created_at')
+    # Поля, отображаемые в списке пользователей
+    list_display = (
+        'email',
+        'username',
+        'is_staff',
+        'is_active',
+        'created_at',
+        'last_login',
+        'tariff',  # Текущий тариф
+        'tariff_start_date',  # Дата начала тарифа
+        'tariff_expiration_date',  # Срок действия тарифа
+    )
+
+    # Фильтры для списка пользователей
+    list_filter = (
+        'is_staff',
+        'is_active',
+        'created_at',
+        'tariff',  # Фильтр по тарифу
+        'tariff_expiration_date',  # Фильтр по сроку действия тарифа
+    )
+
+    # Поля для поиска
     search_fields = ('email', 'username')
+
+    # Сортировка по умолчанию
     ordering = ('-created_at',)
-    
+
+    # Группировка полей в форме редактирования
     fieldsets = (
         (None, {'fields': ('email', 'username', 'password')}),
         ('Персональная информация', {'fields': ('first_name', 'last_name')}),
         ('Права доступа', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
-        ('Дополнительная информация', {'fields': ('promo_code', 'referral_link', 'referrer', 'referrer_query_quantity', 'date_joined')}),
+        ('Реферальная система', {
+            'fields': (
+                'promo_code',
+                'referral_link',
+                'referrer',
+                'referrer_query_quantity',
+            )
+        }),
+        ('Тарифы', {  # Новый раздел для тарифов
+            'fields': (
+                'tariff',  # Текущий тариф
+                'tariff_start_date',  # Дата начала тарифа
+                'tariff_expiration_date',  # Срок действия тарифа
+                'tariff_change_date',  # Дата смены тарифа
+            )
+        }),
+        ('Дополнительная информация', {'fields': ('date_joined',)}),
     )
-    
+
+    # Поля для формы создания нового пользователя
     add_fieldsets = (
         (None, {
             'classes': ('wide',),
