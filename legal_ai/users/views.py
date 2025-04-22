@@ -1,10 +1,12 @@
 import logging
+import json
 import datetime
 import pytz
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.http import JsonResponse
 from .forms import UserRegistrationForm, UserLoginForm
 from .models import User, BonusHistory
 from legal_ai.payments.models import Tariff
@@ -78,14 +80,45 @@ def logout_view(request):
     logout(request)
     return redirect('users:login')
 
+from django.http import JsonResponse
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+import logging
+
+LOGGER = logging.getLogger(__name__)
+
 @login_required
+@require_POST  # Убедитесь, что метод принимает только POST-запросы
 def apply_promo(request):
-    if request.method == 'POST':
-        promo_code = request.POST.get('promo_code')
-        if promo_code:
-            request.user.promo_code = promo_code
-            request.user.save()
-            messages.success(request, 'Промокод успешно применен')
-        else:
-            messages.error(request, 'Пожалуйста, введите промокод')
-    return redirect('core:home') 
+    """
+    Применяет промокод к пользователю.
+    """
+    data = json.loads(request.body)
+    promo_code = data.get('promo_code')
+    LOGGER.warning(f'*****************************{request.body}****************')
+
+    # Проверяем, передан ли промокод
+    if not promo_code:
+        LOGGER.warning("Промокод не был предоставлен")
+        return JsonResponse({'status': 'error', 'message': 'Пожалуйста, введите промокод'}, status=400)
+
+    # Проверяем, существует ли промокод (добавьте свою логику проверки)
+    # Например, предположим, что у вас есть модель PromoCode
+    try:
+        # Замените эту часть на вашу логику проверки промокода/ пока проверка только на фронте
+        # valid_promo = PromoCode.objects.get(code=promo_code, is_active=True)
+        pass
+    except Exception as e:
+        LOGGER.warning(f"Недействительный промокод: {promo_code}")
+        return JsonResponse({'status': 'error', 'message': 'Недействительный промокод'}, status=400)
+
+    # Применяем промокод к пользователю
+    request.user.promo_code = promo_code
+    request.user.save()
+
+    # Логируем успешное применение
+    LOGGER.info(f"Промокод {promo_code} успешно применен для пользователя {request.user.email}")
+
+    # Возвращаем успешный ответ
+    return JsonResponse({'status': 'success', 'message': f'Промокод {promo_code} успешно применен'})

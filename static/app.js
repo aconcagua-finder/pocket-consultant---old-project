@@ -365,6 +365,7 @@ document.getElementById('modal-overlay').addEventListener('click', hideFeedbackM
 
 window.applyPromoInProfile = function() {
     const promoCode = document.getElementById('profile-promo-code-input').value.trim();
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
     if (!promoCode) {
         showPromoErrorInProfile('Введите промокод');
         return;
@@ -375,10 +376,11 @@ window.applyPromoInProfile = function() {
     }
 
     try {
-        fetch(baseUrl + 'apply_promo', {
+        fetch(baseUrl + '/users/apply_promo/', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
                 },
                 body: JSON.stringify({ promo_code: promoCode })
             })
@@ -721,6 +723,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     window.applyPromo = async function() {
         const promoCode = document.getElementById('promo-code').value.trim();
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
         if (!promoCode) {
             showPromoError('Введите промокод');
             return;
@@ -731,16 +734,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         try {
-            const response = await fetch(baseUrl + 'apply_promo', {
+            const response = await fetch(baseUrl + '/users/apply_promo/', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
                 },
                 body: JSON.stringify({ promo_code: promoCode })
             });
 
             const data = await response.json();
-
+            console.log(data);
             if (response.ok && data.status === 'success') {
                 showPromoError('Промокод активирован!', true);
                 sessionStorage.setItem('promoCode', promoCode);
