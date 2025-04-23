@@ -50,6 +50,8 @@ def register(request):
                     referrer_bonus.save()
                 except User.DoesNotExist:
                     pass  # Если реферер не найден, оставляем поле пустым
+            user.tariff = tariff
+            user.save()
             login(request, user)
             return redirect('chat:chat')
     else:
