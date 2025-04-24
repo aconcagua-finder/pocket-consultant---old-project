@@ -1,6 +1,7 @@
 import os
 import environ
-import logging
+import sys
+import loguru
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -28,6 +29,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'crispy_forms',
     'crispy_bootstrap5',
+    'corsheaders',
     'legal_ai.core',
     'legal_ai.users',
     'legal_ai.chat',
@@ -36,6 +38,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -83,6 +86,8 @@ env = environ.Env(
     DATABASE_PORT=(int),
     BASE_URL=(str),
     EVIRONMENT=(str),
+    YOOKASSA_SECRET_KEY=str,
+    YOOKASSA_SHOP_ID=str,
 )
 
 ENVIRONMENT = env('ENVIRONMENT')
@@ -105,7 +110,7 @@ else:
             'USER': env('POSTGRES_USER'),
             'PASSWORD': env('POSTGRES_PASSWORD'),
             'HOST': env('DATABASE_HOST'),
-            'PORT': 5432,
+            'PORT': env('DATABASE_PORT'),
         }
     }
 
@@ -156,39 +161,62 @@ PERPLEXITY_API_KEY = os.getenv('PERPLEXITY_API_KEY')
 
 # Logging
 
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'json': {
-            '()': 'pythonjsonlogger.jsonlogger.JsonFormatter',
-        },
-    },
-    'handlers': {
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'logs' / 'legal_ai.log',
-            'formatter': 'json',
-        },
-        'console': {
-            'level': 'DEBUG',
-            'class': 'logging.StreamHandler',
-            'formatter': 'json',
-        },
-    },
-    'loggers': {
-        'django': {
-            'handlers': ['file', 'console'],
-            'level': 'DEBUG',
-            'propagate': True,
-        },
-    },
-} 
+# LOGGING = {
+#     'version': 1,
+#     'disable_existing_loggers': False,
+#     'formatters': {
+#         'json': {
+#             '()': 'pythonjsonlogger.jsonlogger.JsonFormatter',
+#         },
+#     },
+#     'handlers': {
+#         'file': {
+#             'level': 'INFO',
+#             'class': 'logging.FileHandler',
+#             'filename': BASE_DIR / 'logs' / 'legal_ai.log',
+#             'formatter': 'json',
+#         },
+#         'console': {
+#             'level': 'DEBUG',
+#             'class': 'logging.StreamHandler',
+#             'formatter': 'json',
+#         },
+#     },
+#     'loggers': {
+#         'django': {
+#             'handlers': ['file', 'console'],
+#             'level': 'DEBUG',
+#             'propagate': True,
+#         },
+#     },
+# }
+#
+# LOGGER = logging.getLogger('django')
 
-LOGGER = logging.getLogger('django')
+LOGGER = loguru.logger
+LOGGER.remove()  # Удаляем все предыдущие обработчики логов
+LOGGER.add(sink=sys.stdout, level='DEBUG')  # Все логи от DEBUG и выше в stdout
+LOGGER.add(  # системные логи в файл
+    sink=f'{BASE_DIR}/logs/logs.json',
+    format="{time} {level} {message}",
+    serialize=True,
+    level='DEBUG',
+    rotation='2 MB',
+    compression="zip",
+    enqueue=True,
+    backtrace=True,
+    diagnose=True
+)
 
 CSRF_TRUSTED_ORIGINS = [
     env('BASE_URL'),
     'https://peaceful-severely-quail.ngrok-free.app'
 ]
+
+CORS_ALLOWED_ORIGINS = [
+    env('BASE_URL'),
+    "https://peaceful-severely-quail.ngrok-free.app",
+]
+
+YOOKASSA_SHOP_ID = env('YOOKASSA_SHOP_ID')
+YOOKASSA_SECRET_KEY = env('YOOKASSA_SECRET_KEY')
