@@ -15,6 +15,17 @@ from legal_ai.chat.services.llm_service import PerplexityService
 def chat_view(request):
 
     user = request.user
+    user_tariff = user.tariff
+
+    tariff_query_limit = user_tariff.query_limit
+    tariff_start_date = user.tariff_start_date
+    tariff_expiration_date = user.tariff_expiration_date
+    referrer_query_quantity = user.referrer_query_quantity
+    auto_subscription = user.save_payment_method
+    promo_code = user.promo_code
+    referral_link = user.referral_link
+
+
     conversations = Conversation.objects.filter(user=user).order_by('-created_at')[:30]
 
     conversations_html = ""
@@ -40,9 +51,16 @@ def chat_view(request):
     LOGGER.debug(f'***************{conversations}****************')
 
     context = {
+        'tariff_name': user_tariff.name,
+        'tariff_query_limit': tariff_query_limit,
+        'tariff_start_date': tariff_start_date,
+        'tariff_expiration_date':tariff_expiration_date,
+        'referrer_query_quantity': referrer_query_quantity,
+        'auto_subscription': auto_subscription,
+        'promo_code': promo_code,
+        'referral_link': referral_link,
         'conversations_html': conversations_html,
         'user_email': user.email
-        
         }
 
     return render(request, 'chat/chat_2.html', context)
@@ -55,6 +73,16 @@ def send_message(request):
     try:
         data = json.loads(request.body)
         messages = data.get('messages', [])
+        user = request.user
+        user_tariff = user.tariff
+
+        tariff_query_limit = user_tariff.query_limit
+        tariff_start_date = user_tariff.start_date
+        tariff_expiration_date = user_tariff.expiration_date
+        referrer_query_quantity = user.referrer_query_quantity
+        auto_subscription = user.save_payment_method
+
+
         if not messages or not messages[-1].get('content'):
             return JsonResponse({'error': 'Message is required'}, status=400)
 

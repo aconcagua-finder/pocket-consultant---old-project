@@ -1151,51 +1151,90 @@
 <!--            }-->
 <!--        }-->
 <!--    </script>-->
-    <div id="profile-modal" class="modal-window" style="display: none;">
-        <div class="modal-content">
-            <h3>Личный кабинет</h3>
-            <div class="profile-info">
-                <div class="info-row">
-                    <span class="label">Email:</span>
-                    <span class="value">{{ user_email }}</span>
-                </div>
-                <div class="info-row">
-                    <span class="label">Действующий тариф:</span>
-                    <span class="value">Базовый</span>
-                </div>
-                <div class="info-row">
-                    <span class="label">Промокод:</span>
-                    <span class="value" id="profile-promo-code"></span>
-                </div>
+<div id="profile-modal" class="modal-window" style="display: none;">
+    <div class="modal-content">
+        <h3>Личный кабинет</h3>
+        <div class="profile-info">
+            <!-- Email -->
+            <div class="info-row">
+                <span class="label">Email:</span>
+                <span class="value">{{ user_email }}</span>
             </div>
 
-            <div class="promo-input-container">
-                <h4>Активировать промокод</h4>
-                <input type="text" id="profile-promo-code-input" placeholder="Введите промокод" class="modal-input" maxlength="20">
-                <div id="profile-promo-error" class="modal-error" style="display: none;"></div>
+            <!-- Текущий тариф -->
+            <div class="info-row">
+                <span class="label">Действующий тариф:</span>
+                <span class="value">{{ tariff_name }}</span>
             </div>
 
-            <div class="modal-buttons">
-                <button onclick="applyPromoInProfile()" class="primary-button">Активировать</button>
-                <button onclick="logout()" class="secondary-button">Выйти</button>
-                <button onclick="hideProfile()" class="secondary-button">Закрыть</button>
+            <!-- Лимит запросов -->
+            <div class="info-row">
+                <span class="label">Лимит запросов:</span>
+                <span class="value">{{ tariff_query_limit }} запросов в месяц</span>
+            </div>
+
+            <!-- Дата начала действия тарифа -->
+            <div class="info-row">
+                <span class="label">Дата начала:</span>
+                <span class="value">{{ tariff_start_date }}</span>
+            </div>
+
+            <!-- Дата истечения тарифа -->
+            <div class="info-row">
+                <span class="label">Дата окончания:</span>
+                <span class="value">{{ tariff_expiration_date }}</span>
+            </div>
+
+            <!-- Количество запросов реферера -->
+            <div class="info-row">
+                <span class="label">Реферальные запросы:</span>
+                <span class="value">{{ referrer_query_quantity }}</span>
+            </div>
+
+            <!-- Промокод -->
+            <div class="info-row">
+                <span class="label">Промокод:</span>
+                <span class="value" id="profile-promo-code">{{ promo_code|default:"Нет" }}</span>
+            </div>
+
+            <!-- Реферальная ссылка -->
+            <div class="info-col" style="display: flex; flex-direction: column;">
+                <span class="label">Реферальная ссылка:</span>
+                <span class="value">
+                    <a href="{{ referral_link }}" target="_blank" style="text-decoration: underline; color: white;">{{ referral_link }}</a>
+                </span>
             </div>
         </div>
-    </div>
+        <!-- Форма управления автопродлением подписки -->
+        <div class="auto-subscription-container">
+            <h4>Автопродление подписки</h4>
+            <form id="auto-subscription-form" class="tariff-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">
+                <button type="submit" class="btn btn-secondary">
+                    {% if auto_subscription %}
+                        Отключить автопродление
+                    {% else %}
+                        Включить автопродление
+                    {% endif %}
+                </button>
+            </form>
+        </div>
+        <!-- Форма активации промокода -->
+        <div class="promo-input-container">
+            <h4>Активировать промокод</h4>
+            <input type="text" id="profile-promo-code-input" placeholder="Введите промокод" class="modal-input" maxlength="20">
+            <div id="profile-promo-error" class="modal-error" style="display: none;"></div>
+        </div>
 
-    <div id="promo-modal" class="modal-window" style="display: none;">
-        <div class="modal-content">
-            <h3>Ввести промокод</h3>
-            <div class="promo-input-container">
-                <input type="text" id="promo-code" placeholder="Введите промокод" class="modal-input" maxlength="20">
-                <div id="promo-error" class="modal-error" style="display: none;"></div>
-            </div>
-            <div class="modal-buttons">
-                <button onclick="applyPromo()" class="primary-button">Активировать</button>
-                <button onclick="hidePromo()" class="secondary-button">Закрыть</button>
-            </div>
+        <!-- Кнопки управления -->
+        <div class="modal-buttons">
+            <button onclick="applyPromoInProfile()" class="primary-button">Активировать промокод</button>
+            <button onclick="logout()" class="secondary-button">Выйти</button>
+            <button onclick="hideProfile()" class="secondary-button">Закрыть</button>
         </div>
     </div>
+</div>
 
     <div id="pro-modal" class="modal-window" style="display: none;">
         <div class="modal-content">
@@ -1234,48 +1273,7 @@
         <div class="coming-soon">Скоро</div>
     </div>
 </div>
-<!--            <div class="tariff-container">-->
-<!--                <div class="tariff-card current">-->
-<!--                    <div class="tariff-header">-->
-<!--                        <h4>Базовый</h4>-->
-<!--                        <div class="tariff-price">0 ₽/мес</div>-->
-<!--                    </div>-->
-<!--                    <div class="tariff-features">-->
-<!--                        <div class="feature">✓ 5 запросов в день</div>-->
-<!--                        <div class="feature">✓ Модель Sonar Huge с точностью в 3 раза выше YandexGPT и ГигаСбер</div>-->
-<!--                        <div class="feature">✓ Базовые консультации</div>-->
-<!--                    </div>-->
-<!--                    <div class="current-plan-badge">Ваш тариф</div>-->
-<!--                </div>-->
 
-<!--                <div class="tariff-card">-->
-<!--                    <div class="tariff-header">-->
-<!--                        <h4>PRO</h4>-->
-<!--                        <div class="tariff-price">890 ₽/мес</div>-->
-<!--                    </div>-->
-<!--                    <div class="tariff-features">-->
-<!--                        <div class="feature">✓ 800 запросов в месяц</div>-->
-<!--                        <div class="feature">✓ Без лимита в день</div>-->
-<!--                        <div class="feature">✓ Расширенные консультации</div>-->
-<!--                        <div class="feature">✓ Приоритетная поддержка</div>-->
-<!--                    </div>-->
-<!--                    <div class="coming-soon">Скоро</div>-->
-<!--                </div>-->
-<!--            </div>-->
-<!--                <div class="tariff-card">-->
-<!--                    <div class="tariff-header">-->
-<!--                        <h4>Бизнес</h4>-->
-<!--                        <div class="tariff-price">2490 ₽/мес</div>-->
-<!--                    </div>-->
-<!--                    <div class="tariff-features">-->
-<!--                        <div class="feature">✓ Все функции PRO</div>-->
-<!--                        <div class="feature">✓ Анализ документов</div>-->
-<!--                        <div class="feature">✓ Собственная правовая база</div>-->
-<!--                        <div class="feature">✓ Модель на реальных делах</div>-->
-<!--                    </div>-->
-<!--                    <div class="coming-soon">Скоро</div>-->
-<!--                </div>-->
-<!--            </div>-->
             <div class="modal-actions">
                 <button onclick="hidePro()" class="modal-button">Закрыть</button>
             </div>
@@ -1381,6 +1379,50 @@ document.addEventListener('DOMContentLoaded', () => {
             alert('Произошла ошибка при подключении тарифа.');
         }
     });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const autoSubscriptionForm = document.getElementById('auto-subscription-form');
+    if (autoSubscriptionForm) {
+        autoSubscriptionForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            // Получаем CSRF-токен из формы
+            const csrfToken = autoSubscriptionForm.querySelector('[name="csrfmiddlewaretoken"]').value;
+            // Получаем действие (включение/отключение)
+            const action = autoSubscriptionForm.querySelector('[name="action"]').value;
+            try {
+                // Отправляем POST-запрос на сервер
+                console.log('Отправляем запрос на сервер');
+                const response = await fetch('/users/manage_auto_subscription/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        action: action
+                    })
+                });
+                if (!response.ok) {
+                    throw new Error('Ошибка при обработке запроса');
+                }
+                const data = await response.json();
+                alert(data.message || 'Настройки автопродления успешно обновлены.');
+                // Обновляем текст кнопки
+                const button = autoSubscriptionForm.querySelector('button');
+                if (action === 'disable_auto_subscription') {
+                    button.textContent = 'Включить автопродление';
+                    autoSubscriptionForm.querySelector('[name="action"]').value = 'enable_auto_subscription';
+                } else {
+                    button.textContent = 'Отключить автопродление';
+                    autoSubscriptionForm.querySelector('[name="action"]').value = 'disable_auto_subscription';
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert('Произошла ошибка при обновлении настроек автопродления.');
+            }
+        });
+    }
 });
 </script>
 

@@ -48,6 +48,9 @@ class User(AbstractUser):
         verbose_name=_('Дата смены тарифа')
     )
 
+    save_payment_method = models.BooleanField(default=False)
+    payment_method = models.CharField(max_length=100, blank=True, null=True)
+
     def __str__(self):
         return self.email
 

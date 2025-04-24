@@ -124,3 +124,34 @@ def apply_promo(request):
 
     # Возвращаем успешный ответ
     return JsonResponse({'status': 'success', 'message': f'Промокод {promo_code} успешно применен'})
+
+
+from django.http import JsonResponse
+
+@login_required
+@require_POST
+def manage_auto_subscription(request):
+    """
+    Управляет автоматической подпиской пользователя.
+    """
+    data = json.loads(request.body)
+    action = data.get('action')
+    user = request.user
+
+    if action == 'enable_auto_subscription':
+        if not user.save_payment_method:
+            user.save_payment_method = True
+            user.save()  # Не забудьте сохранить изменения в базе данных!
+            return JsonResponse({'status': 'success', 'message': 'Автоматическая оплата успешно включена'})
+        else:
+            return JsonResponse({'status': 'error', 'message': 'Автоматическая оплата уже включена'})
+    elif action == 'disable_auto_subscription':
+        if user.save_payment_method:
+            user.save_payment_method = False
+            user.save()  # Сохраняем изменения
+            return JsonResponse({'status': 'success', 'message': 'Автоматическая оплата успешно отключена'})
+        else:
+            return JsonResponse({'status': 'error', 'message': 'Автоматическая оплата уже отключена'})
+    else:
+        return JsonResponse({'status': 'error', 'message': 'Неверное действие'})
+

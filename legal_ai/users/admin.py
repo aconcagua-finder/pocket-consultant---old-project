@@ -1,10 +1,8 @@
-from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
 from .models import User, BonusHistory
 
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from .models import User
+
 
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
@@ -12,6 +10,8 @@ class CustomUserAdmin(UserAdmin):
     list_display = (
         'email',
         'username',
+        'save_payment_method',
+        'payment_method',
         'is_staff',
         'is_active',
         'created_at',
@@ -57,7 +57,11 @@ class CustomUserAdmin(UserAdmin):
                 'tariff_change_date',  # Дата смены тарифа
             )
         }),
-        ('Дополнительная информация', {'fields': ('date_joined',)}),
+        ('Дополнительная информация', {'fields': (
+            'date_joined',
+            'save_payment_method',
+            'payment_method',
+        )}),
     )
 
     # Поля для формы создания нового пользователя
