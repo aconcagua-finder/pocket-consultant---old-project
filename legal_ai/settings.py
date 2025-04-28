@@ -156,8 +156,9 @@ LOGOUT_REDIRECT_URL = 'core:landing'
 # Custom user model
 AUTH_USER_MODEL = 'users.User'
 
-# Perplexity API
+# Perplexity API/OpenAI API
 PERPLEXITY_API_KEY = os.getenv('PERPLEXITY_API_KEY')
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 
 # Logging
 

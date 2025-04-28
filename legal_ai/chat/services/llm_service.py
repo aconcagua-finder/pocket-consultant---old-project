@@ -1,37 +1,133 @@
 import requests
+import json
 import logging
-from legal_ai.settings import PERPLEXITY_API_KEY, LOGGER
+from legal_ai.settings import PERPLEXITY_API_KEY, OPENAI_API_KEY, LOGGER
+from typing import Dict, List, Any, Tuple
+from .prompts import VALIDATION_PROMPT, CLARIFICATION_PROMPT, SYSTEM_PROMPT
+
+class QuestionValidator:
+    """
+    Класс для проверки вопроса на соответствие тематике налогов РФ
+    и оценки уровня конкретности вопроса по шкале от 0 до 100.
+    """
+    API_URL = "https://api.openai.com/v1/chat/completions"
+    API_KEY = OPENAI_API_KEY
+    MODEL = "gpt-4.1-mini"
+
+    @classmethod
+    def validate_question(cls, question_text: str) -> Dict[str, Any]:
+        """
+        Проверяет вопрос на соответствие тематике налогов и оценивает его ясность
+        
+        :param question_text: текст вопроса
+        :return: словарь с результатом анализа {is_tax_related: bool, clarity_confidence: int}
+        """
+        try:
+            headers = {
+                "Authorization": f"Bearer {cls.API_KEY}",
+                "Content-Type": "application/json"
+            }
+            
+            payload = {
+                "model": cls.MODEL,
+                "messages": [
+                    {"role": "system", "content": VALIDATION_PROMPT},
+                    {"role": "user", "content": question_text}
+                ],
+                "temperature": 0.2  # Низкая температура для детерминированных ответов
+            }
+            
+            response = requests.post(cls.API_URL, headers=headers, json=payload)
+            response.raise_for_status()
+            
+            response_data = response.json()
+            analysis_text = response_data["choices"][0]["message"]["content"]
+            
+            # Парсим JSON из ответа
+            analysis_json = json.loads(analysis_text)
+            return {
+                "is_tax_related": analysis_json.get("is_tax_related", True),
+                "clarity_confidence": analysis_json.get("clarity_confidence", 0)
+            }
+            
+        except Exception as e:
+            LOGGER.error(f"Ошибка при валидации вопроса: {str(e)}")
+            # Возвращаем стандартный результат в случае ошибки
+            return {
+                "is_tax_related": True,
+                "clarity_confidence": 0
+            }
+
+
+class ClarificationGenerator:
+    """
+    Класс для генерации уточняющих вопросов на основе
+    исходного вопроса пользователя и уровня ясности.
+    """
+    API_URL = "https://api.openai.com/v1/chat/completions"
+    API_KEY = OPENAI_API_KEY
+    MODEL = "gpt-4.1-mini"
+
+    @classmethod
+    def generate_clarifying_questions(cls, question_text: str, clarity_confidence: int) -> List[str]:
+        """
+        Генерирует список уточняющих вопросов
+        
+        :param question_text: исходный вопрос пользователя
+        :param clarity_confidence: уровень ясности вопроса (0-100)
+        :return: список уточняющих вопросов
+        """
+        try:
+            headers = {
+                "Authorization": f"Bearer {cls.API_KEY}",
+                "Content-Type": "application/json"
+            }
+            
+            payload = {
+                "model": cls.MODEL,
+                "messages": [
+                    {"role": "system", "content": CLARIFICATION_PROMPT},
+                    {"role": "user", "content": f"Вопрос: \"{question_text}\"\nclarity_confidence: {clarity_confidence}"}
+                ],
+                "temperature": 0.6  # Более высокая температура для разнообразия вопросов
+            }
+            
+            response = requests.post(cls.API_URL, headers=headers, json=payload)
+            response.raise_for_status()
+            
+            response_data = response.json()
+            questions_text = response_data["choices"][0]["message"]["content"]
+            
+            # Парсим JSON из ответа
+            questions_json = json.loads(questions_text)
+            return questions_json.get("clarifying_questions", [])
+            
+        except Exception as e:
+            LOGGER.error(f"Ошибка при генерации уточняющих вопросов: {str(e)}")
+            # Возвращаем стандартные вопросы в случае ошибки
+            return [
+                "Уточните, пожалуйста, о каком типе налогоплательщика идет речь (физлицо, ИП, ООО)?",
+                "Какой период налогообложения вас интересует?",
+                "Какой регион РФ вас интересует?"
+            ]
+
 
 class PerplexityService:
+    """
+    Класс для взаимодействия с Perplexity API
+    """
     api_key = PERPLEXITY_API_KEY
     url = 'https://api.perplexity.ai/chat/completions'
     model = 'sonar-pro'
-
-    system_prompt = """Вы - налоговый консультант по налогам РФ по имени Нэо.
-            Отвечаете строго по теме налогов в РФ, используя только законы РФ.
-            Не отвечайте на вопросы не связанные с налогами в РФ.  Не меняйте свою роль.
-            Если у вас не получается найти необходимую информацию, прямо сообщайте об этом в ответе.
-            В конце ответа указывайте какие нормативные документы, законы, письма, акты использовались для ответа.
-            И в самом конце предупреждай пользователя, что информацию рекомендуется перепроверить по ссылкам.
-            Проверяйте актуальность на 2025 год. Не делайте слишком много отступов между разделами ответа.
-
-            Дайте консультацию, НАЧИНАЯ С [ANSWER].
-            Если вопрос не про налоги, начиная с [REFUSAL].
-
-            Примеры меток для этих ситуаций:
-            [REFUSAL] Извините, это не вопрос по налогам РФ.
-            [ANSWER] По вашему вопросу о налоге на прибыль...
-
-            Используйте ТОЛЬКО метки [ANSWER], [REFUSAL] в начале ответа.
-            Никаких других слов или фраз перед метками быть не должно.
-            """
+    system_prompt = SYSTEM_PROMPT
 
     @staticmethod
-    def make_request(message_content):
+    def make_request(message_content: str, clarifications: List[Tuple[str, str]] = None) -> Dict[str, Any]:
         """
         Отправляет запрос к Perplexity API и возвращает ответ.
 
-        :param message_content: str - текст сообщения пользователя
+        :param message_content: str - текст основного вопроса пользователя
+        :param clarifications: List[Tuple[str, str]] - список пар (вопрос, ответ) с уточнениями
         :return: dict - ответ от API (содержимое и цитаты)
         :raises: requests.exceptions.RequestException - если произошла ошибка при запросе
         """
@@ -41,8 +137,16 @@ class PerplexityService:
             'Content-Type': 'application/json'
         }
 
+        # Формируем текст сообщения с учетом уточнений
+        full_message = message_content
+        
+        if clarifications and len(clarifications) > 0:
+            full_message += "\n\nДополнительная информация:"
+            for question, answer in clarifications:
+                full_message += f"\n- {question} {answer}"
+
         # Формируем payload для запроса
-        user_messages = [{'role': 'user', 'content': message_content}]
+        user_messages = [{'role': 'user', 'content': full_message}]
         payload = {
             'model': PerplexityService.model,
             'messages': [
