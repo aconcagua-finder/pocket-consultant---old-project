@@ -23,8 +23,8 @@ class YookassaService:
         LOGGER.info("Yookassa Service initialized")
 
 
-    def create_payment(self, amount, description, return_url, currency, idempotence_key, user_email=None,
-                       metadata=None):
+    def create_payment(self, amount, description, return_url, currency, idempotence_key, receipt=None, user_email=None,
+                       save_payment_method=False, payment_method_id=False, metadata=None):
         """
         Create a payment in Yookassa
 
@@ -36,6 +36,8 @@ class YookassaService:
             user_email: User's email (optional)
             idempotence_key: Unique key for preventing duplicate requests
             metadata: Additional payment metadata (optional)
+            save_payment_method: Flag to save payment method for future payments
+            payment_method_id: Payment method ID
 
         Returns:
             dict: Payment information or error object
@@ -60,29 +62,17 @@ class YookassaService:
                     "return_url": return_url
                 },
                 "capture": True,
+                'save_payment_method': save_payment_method,
+                'idempotence_key': idempotence_key,
                 "metadata": metadata or {}
             }
 
-            # Add email receipt if provided
-            if user_email:
-                payment_data["receipt"] = {
-                    "customer": {
-                        "email": user_email
-                    },
-                    "items": [
-                        {
-                            "description": description,
-                            "quantity": "1",
-                            "amount": {
-                                "value": str(amount),
-                                "currency": "RUB"
-                            },
-                            "vat_code": "1",
-                            "payment_subject": "service",
-                            "payment_mode": "full_payment"
-                        }
-                    ]
-                }
+            if save_payment_method and payment_method_id:
+                payment_data["payment_method_id"] = payment_method_id
+
+
+            payment_data["receipt"] = receipt
+
             LOGGER.debug(f"Payment Data: {payment_data}")
             payment = YookassaPayment.create(payment_data, idempotence_key)
             LOGGER.debug(f"Payment ID: {payment.id}")
@@ -115,13 +105,22 @@ class YookassaService:
         """
         try:
             payment = YookassaPayment.find_one(payment_id)
+            LOGGER.debug(f"Payment: {payment}")
+            payment_method_saved = None
+            payment_method_id = None
+            if payment.payment_method:
+                payment_method_saved = payment.payment_method.saved
+                payment_method_id = payment.payment_method.id
+
             return {
                 "id": payment.id,
                 "status": payment.status,
                 "paid": payment.paid,
                 "amount": payment.amount.value,
                 "currency": payment.amount.currency,
-                "created_at": payment.created_at
+                "created_at": payment.created_at,
+                "payment_method_saved": payment_method_saved,
+                "payment_method_id": payment_method_id
             }
         except Exception as e:
             raise ValueError(f"Ошибка при получении статуса платежа: {str(e)}") from e

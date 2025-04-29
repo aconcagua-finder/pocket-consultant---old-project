@@ -30,6 +30,8 @@ class TariffAdded(APIView):
         yookassa_service = YookassaService()
         idempotence_key = str(uuid.uuid4())
         LOGGER.debug('Создание платежа у нас в базе')
+        save_payment_method = user.save_payment_method
+        payment_method_id = user.payment_method_id if user.payment_method_id and save_payment_method else None
         payment = Payment(
             internal_id=idempotence_key,
             user=user,
@@ -41,6 +43,24 @@ class TariffAdded(APIView):
         )
         return_url = f'{BASE_URL}/payments/success_payment/?user_id={user.id}&payment_id={payment.internal_id}&payment_period={payment_period}'
 
+        receipt = {
+            "customer": {
+                "email": user.email,
+            },
+            "items": [
+                {
+                    "description": "Подписка на сервис Карманный консультант",  # // Наименование товара или услуги
+                    "quantity": "1.00",  # // Количество (всегда строка с двумя знаками после запятой)
+                    "amount": {
+                        "value": amount,  # // Стоимость единицы товара (всегда строка с двумя знаками после запятой)
+                        "currency": "RUB"  # // Валюта (например, RUB, USD, EUR)
+                    },
+                    "tax_system_code": "1",
+                    "vat_code": "4",
+                }
+            ]
+        }
+
         # Создаем платеж в YooKassa
         LOGGER.debug('Создание платежа в YooKassa')
         payment_data = yookassa_service.create_payment(
@@ -49,7 +69,10 @@ class TariffAdded(APIView):
             idempotence_key=idempotence_key,
             description=f'Оплата за месячную подписку на сервис Карманный консультант, тариф: {tariff_name}',
             return_url=return_url,
+            receipt=receipt,
             user_email=user.email,
+            save_payment_method=save_payment_method,
+            payment_method_id=payment_method_id,
         )
         # Сохраняем платеж в базе данных
         payment.yookassa_payment_id = payment_data['payment_id']
@@ -75,6 +98,12 @@ class SuccessPaymentPageView(View):
             payment.save()
 
         if payment_data['status'] == 'succeeded':
+            if payment_data.get("payment_method_saved"):
+                user = payment.user
+                user.payment_method = payment_data["payment_method_id"]
+                user.save_payment_method = True
+                user.save()
+
             return render(request, 'payment_completed.html')
         else:
             return render(request, 'payment_error.html')
