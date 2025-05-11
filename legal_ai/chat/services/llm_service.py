@@ -20,7 +20,7 @@ class QuestionValidator:
         Проверяет вопрос на соответствие тематике налогов и оценивает его ясность
         
         :param question_text: текст вопроса
-        :return: словарь с результатом анализа {is_tax_related: bool, clarity_confidence: int}
+        :return: словарь с результатом анализа {should_answer: bool, clarity_confidence: int}
         """
         try:
             headers = {
@@ -46,7 +46,7 @@ class QuestionValidator:
             # Парсим JSON из ответа
             analysis_json = json.loads(analysis_text)
             return {
-                "is_tax_related": analysis_json.get("is_tax_related", True),
+                "should_answer": analysis_json.get("should_answer", True),
                 "clarity_confidence": analysis_json.get("clarity_confidence", 0)
             }
             
@@ -54,7 +54,7 @@ class QuestionValidator:
             LOGGER.error(f"Ошибка при валидации вопроса: {str(e)}")
             # Возвращаем стандартный результат в случае ошибки
             return {
-                "is_tax_related": True,
+                "should_answer": True,
                 "clarity_confidence": 0
             }
 

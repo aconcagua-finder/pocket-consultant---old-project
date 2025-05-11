@@ -14,6 +14,7 @@ conversations
 
 flask_sessions
 .venv
+venv
 auth_templates.py
 db.sqlite3
 index_templates.py

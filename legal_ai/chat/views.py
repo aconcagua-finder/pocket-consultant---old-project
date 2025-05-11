@@ -127,11 +127,11 @@ def send_message(request):
         # Если это новый вопрос (не ответ на уточнение), проводим валидацию
         # Шаг 1: Проверяем, относится ли вопрос к налогам и насколько он ясен
         validation_result = QuestionValidator.validate_question(message_content)
-        is_tax_related = validation_result.get('is_tax_related', True)
+        should_answer = validation_result.get('should_answer', True)
         clarity_confidence = validation_result.get('clarity_confidence', 0)
         
         # Если вопрос не относится к налогам, сообщаем пользователю
-        if not is_tax_related:
+        if not should_answer:
             refusal_message = "[REFUSAL] Извините, я специализируюсь только на вопросах налогообложения в РФ. Этот вопрос выходит за рамки моей экспертизы."
             
             Message.objects.create(
