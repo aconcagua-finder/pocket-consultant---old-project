@@ -9,6 +9,16 @@ class Conversation(models.Model):
     class Meta:
         ordering = ['-updated_at']
 
+
+# class Citation(models.Model):
+#     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='citations')
+#     content = models.TextField()
+#     created_at = models.DateTimeField(auto_now_add=True)
+#
+#     class Meta:
+#         ordering = ['-created_at']
+
+
 class Message(models.Model):
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='messages')
     content = models.TextField()
@@ -17,6 +27,19 @@ class Message(models.Model):
 
     class Meta:
         ordering = ['created_at']
+
+class Feedback(models.Model):
+    RATING_CHOICES = (
+        ('good', 'Хорошо'),
+        ('bad', 'Плохо'),
+    )
+    message = models.ForeignKey(Message, related_name='feedbacks', on_delete=models.CASCADE)
+    rating = models.CharField(max_length=4, choices=RATING_CHOICES)
+    comment = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Feedback {self.id} for Message {self.message.id}: {self.rating}"
 
 class LLMmodelSettinge(models.Model):
     api_key = models.CharField(max_length=255)

@@ -141,3 +141,21 @@ class BonusHistory(models.Model):
 
     def __str__(self):
         return f"{self.user.email} - {self.get_bonus_type_display()} (+{self.amount})"
+
+
+class Feedback(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='feedbacks',
+        verbose_name=_('Пользователь')
+    )
+    feedback_text = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Отзыв от {self.user}"
+
+    class Meta:
+        verbose_name = _('Отзыв о сервисе')
+        verbose_name_plural = _('Отзывы о сервисе')
