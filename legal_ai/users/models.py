@@ -14,6 +14,7 @@ class User(AbstractUser):
     referral_link = models.CharField(max_length=200, blank=True, null=True)  # Реферальная ссылка
     referrer = models.ForeignKey('self', on_delete=models.SET_NULL, blank=True, null=True)  # Реферер
     referrer_query_quantity = models.IntegerField(default=0)  # Количество бонусных запросов
+    base_query_quantity = models.IntegerField(default=0)  # Количество базовых запросов
     created_at = models.DateTimeField(auto_now_add=True)
     last_login = models.DateTimeField(auto_now=True)
     uuid = models.UUIDField(default=uuid.uuid4, editable=False)  # Уникальный UUID для пользователя
