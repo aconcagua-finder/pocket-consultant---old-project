@@ -32,6 +32,7 @@ def register(request):
                     now = datetime.datetime.now(tz=pytz.timezone(TIME_ZONE))
                     user.tariff_change_date = now
                     user.tariff_start_date = now
+                    user.base_query_quantity = tariff.query_limit
                     user.save()  # Сохраняем пользователя
                     # Создаём запись в истории начислений
                     user_bonus = BonusHistory.objects.create(
@@ -51,9 +52,10 @@ def register(request):
                 except User.DoesNotExist:
                     pass  # Если реферер не найден, оставляем поле пустым
             user.tariff = tariff
+            user.base_query_quantity = tariff.query_limit
             user.save()
             login(request, user)
-            return redirect('chat:chat')
+            return redirect('chat:chat_view')
     else:
         # Передаём UUID реферера в форму через начальные данные
         initial_data = {'referrer_uuid': referrer_uuid} if referrer_uuid else {}
@@ -70,7 +72,7 @@ def login_view(request):
             user = User.objects.filter(email=email).first()
             if user and user.check_password(password):
                 login(request, user)
-                return redirect('chat:chat')
+                return redirect('chat:chat_view')
             else:
                 messages.error(request, 'Неверный email или пароль')
     else:

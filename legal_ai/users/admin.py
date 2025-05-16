@@ -47,6 +47,7 @@ class CustomUserAdmin(UserAdmin):
                 'referral_link',
                 'referrer',
                 'referrer_query_quantity',
+                'base_query_quantity',
             )
         }),
         ('Тарифы', {  # Новый раздел для тарифов

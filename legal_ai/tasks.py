@@ -80,6 +80,7 @@ def set_freemium_tariff_for_user_with_expiring_tariff(user):
     """
     try:
         tariff = Tariff.objects.get(name="Freemium")
+        user.base_query_quantity = tariff.query_limit
         user.tariff = tariff
         user.save()
     except Exception as e:
@@ -124,6 +125,7 @@ def set_user_tariff(new_tariff, payment, user):
     # Обновляем данные пользователя
     user.tariff_start_date = timezone.now()
     user.tariff = new_tariff
+    user.base_query_quantity = new_tariff.query_limit
     user.tariff_change_date = timezone.now()
     days_count = 365 if payment.payment_period == 'yearly' else 30
     user.tariff_expiration_date = user.tariff_start_date + timedelta(days=days_count)
