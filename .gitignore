@@ -22,6 +22,10 @@ legal_templates.py
 users.json
 nohup.out
 
+
+templates/core/landing_old.html
+templates/chat/chat_2_old.html
+
 project_commands.txt
 
 
