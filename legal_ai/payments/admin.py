@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Tariff
+from .models import Tariff, Payment
 
 
 @admin.register(Tariff)
@@ -33,3 +33,60 @@ class TariffAdmin(admin.ModelAdmin):
     # Поля только для чтения
     readonly_fields = ('created_at', 'updated_at')
 
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = (
+        'internal_id',
+        'user',
+        'tariff',
+        'amount',
+        'status',
+        'payment_period',
+        'created_at',
+        'updated_at',
+        'yookassa_payment_id',
+        'confirmation_url'
+    )
+    list_filter = (
+        'status',
+        'payment_period',
+        'created_at',
+        'updated_at'
+    )
+    search_fields = (
+        'internal_id',
+        'user__email',  # Поиск по email пользователя
+        'yookassa_payment_id'
+    )
+    readonly_fields = (
+        'internal_id',
+        'created_at',
+        'updated_at',
+        'yookassa_payment_id',
+        'confirmation_url'
+    )
+    fieldsets = (
+        ('Основная информация', {
+            'fields': (
+                'internal_id',
+                'user',
+                'tariff',
+                'amount',
+                'status',
+                'payment_period'
+            )
+        }),
+        ('Данные YooKassa', {
+            'fields': (
+                'yookassa_payment_id',
+                'confirmation_url'
+            )
+        }),
+        ('Временные метки', {
+            'fields': (
+                'created_at',
+                'updated_at'
+            )
+        }),
+    )

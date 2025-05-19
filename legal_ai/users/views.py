@@ -32,6 +32,7 @@ def register(request):
                     now = datetime.datetime.now(tz=pytz.timezone(TIME_ZONE))
                     user.tariff_change_date = now
                     user.tariff_start_date = now
+                    user.base_query_quantity = tariff.query_limit
                     user.save()  # Сохраняем пользователя
                     # Создаём запись в истории начислений
                     user_bonus = BonusHistory.objects.create(
@@ -51,9 +52,10 @@ def register(request):
                 except User.DoesNotExist:
                     pass  # Если реферер не найден, оставляем поле пустым
             user.tariff = tariff
+            user.base_query_quantity = tariff.query_limit
             user.save()
             login(request, user)
-            return redirect('chat:chat')
+            return redirect('chat:chat_view')
     else:
         # Передаём UUID реферера в форму через начальные данные
         initial_data = {'referrer_uuid': referrer_uuid} if referrer_uuid else {}
@@ -70,7 +72,7 @@ def login_view(request):
             user = User.objects.filter(email=email).first()
             if user and user.check_password(password):
                 login(request, user)
-                return redirect('chat:chat')
+                return redirect('chat:chat_view')
             else:
                 messages.error(request, 'Неверный email или пароль')
     else:
@@ -124,3 +126,34 @@ def apply_promo(request):
 
     # Возвращаем успешный ответ
     return JsonResponse({'status': 'success', 'message': f'Промокод {promo_code} успешно применен'})
+
+
+from django.http import JsonResponse
+
+@login_required
+@require_POST
+def manage_auto_subscription(request):
+    """
+    Управляет автоматической подпиской пользователя.
+    """
+    data = json.loads(request.body)
+    action = data.get('action')
+    user = request.user
+
+    if action == 'enable_auto_subscription':
+        if not user.save_payment_method:
+            user.save_payment_method = True
+            user.save()  # Не забудьте сохранить изменения в базе данных!
+            return JsonResponse({'status': 'success', 'message': 'Автоматическая оплата успешно включена'})
+        else:
+            return JsonResponse({'status': 'error', 'message': 'Автоматическая оплата уже включена'})
+    elif action == 'disable_auto_subscription':
+        if user.save_payment_method:
+            user.save_payment_method = False
+            user.save()  # Сохраняем изменения
+            return JsonResponse({'status': 'success', 'message': 'Автоматическая оплата успешно отключена'})
+        else:
+            return JsonResponse({'status': 'error', 'message': 'Автоматическая оплата уже отключена'})
+    else:
+        return JsonResponse({'status': 'error', 'message': 'Неверное действие'})
+

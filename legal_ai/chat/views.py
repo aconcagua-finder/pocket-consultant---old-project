@@ -9,30 +9,42 @@ from .models import Conversation, Message
 from legal_ai.settings import LOGGER
 from legal_ai.chat.services.llm_service import PerplexityService
 
-
-
 @login_required
 def chat_view(request):
-
     user = request.user
+    user_tariff = user.tariff
+
+    tariff_query_limit = user_tariff.query_limit
+    tariff_start_date = user.tariff_start_date
+    tariff_expiration_date = user.tariff_expiration_date
+    referrer_query_quantity = user.referrer_query_quantity
+    auto_subscription = user.save_payment_method
+    promo_code = user.promo_code
+    referral_link = user.referral_link
+
     conversations = Conversation.objects.filter(user=user).order_by('-created_at')[:30]
 
     conversations_html = ""
     for conv in conversations:
         first_message = conv.messages.all().first()
-        title = first_message.content[:50]
+        title = first_message.content[:50] if first_message else "Новый диалог"
         messages_data = []
 
         for msg in conv.messages.all():
-            role = 'User' if msg.is_user else 'Asisstant'
+            role = 'User' if msg.is_user else 'Assistant'
             message_data = {
                 'role': role,
                 'content': msg.content
             }
             messages_data.append(message_data)
         messages_json = mark_safe(json.dumps(messages_data))
+        conv_data = {
+            'messages_json': messages_data,
+            'chatId': conv.pk,
+        }
+        conv_data_json = mark_safe(json.dumps(conv_data))
         conversations_html += f"""
-        <div class="conversation-item" onclick='loadConversation({messages_json})'>
+        <div id="{conv.pk}" class="conversation-item" onclick='loadConversation({conv.pk})'>
             <div class="conversation-time">{conv.created_at.strftime('%Y-%m-%d')}</div>
             <div class="conversation-title">{title}</div>
         </div>
@@ -40,13 +52,30 @@ def chat_view(request):
     LOGGER.debug(f'***************{conversations}****************')
 
     context = {
+        'tariff_name': user_tariff.name,
+        'tariff_query_limit': tariff_query_limit,
+        'tariff_start_date': tariff_start_date,
+        'tariff_expiration_date': tariff_expiration_date,
+        'referrer_query_quantity': referrer_query_quantity,
+        'auto_subscription': auto_subscription,
+        'promo_code': promo_code,
+        'referral_link': referral_link,
         'conversations_html': conversations_html,
         'user_email': user.email
-        
-        }
+    }
 
     return render(request, 'chat/chat_2.html', context)
 
+@login_required
+@require_POST
+def create_new_chat(request):
+    try:
+        user = request.user
+        conversation = Conversation.objects.create(user=user)
+        return JsonResponse({'success': True, 'chat_id': conversation.id})
+    except Exception as e:
+        LOGGER.error(f'Error creating new chat: {str(e)}')
+        return JsonResponse({'success': False}, status=500)
 
 @login_required
 @require_POST
@@ -54,44 +83,68 @@ def send_message(request):
     LOGGER.debug(f'*****************************{request.body}****************')
     try:
         data = json.loads(request.body)
-        messages = data.get('messages', [])
-        if not messages or not messages[-1].get('content'):
-            return JsonResponse({'error': 'Message is required'}, status=400)
+        chat_id = data.get('chat_id')
+        message_text = data.get('messages')
 
-        message_content = messages[-1].get('content')
+        if not chat_id or not message_text:
+            return JsonResponse({'error': 'Chat ID and message are required'}, status=400)
 
-        # Создаем или получаем текущую беседу
-        conversation = Conversation.objects.filter(user=request.user).first()
+        user = request.user
+
+        # Получаем или создаем диалог
+        conversation = Conversation.objects.filter(id=chat_id, user=user).first()
         if not conversation:
-            conversation = Conversation.objects.create(user=request.user)
+            conversation = Conversation.objects.create(user=user)
 
         LOGGER.debug(f'***************{conversation}****************')
 
         # Сохраняем сообщение пользователя
-        Message.objects.create(
+        user_message = Message.objects.create(
             conversation=conversation,
-            content=message_content,
+            content=message_text[0].get('content'),
             is_user=True
         )
+        # Проверяем лимиты запросов
+        base_query_limit = user.base_query_quantity
+        referrer_query_quantity = user.referrer_query_quantity
+        # TODO добавить в сущность пользователя количество базовых запросов соответственно тарифу
+        if base_query_limit > 0:
+            base_query_limit -= 1
+        elif referrer_query_quantity > 0:
+            referrer_query_quantity -= 1
+        else:
+            return JsonResponse({'error': 'Request limit exceeded'}, status=400)
+
+        # Обновляем лимиты запросов
+        user.base_query_quantity = base_query_limit
+        user.referrer_query_quantity = referrer_query_quantity
+        user.save()
 
         # Отправляем запрос к Perplexity API через сервис
         try:
-            ai_response = PerplexityService.make_request(message_content)
+            ai_response = PerplexityService.make_request(message_text)
         except Exception as e:
             LOGGER.error(f'Error in PerplexityService: {str(e)}')
             return JsonResponse({'error': 'Internal server error'}, status=500)
 
+        citations = ai_response.get('citations', [])
+        citation_links = "\n".join([f"[{cite}]({cite})" for cite in citations])
+        assistant_message_content = ai_response['content']
+        if citations:
+            assistant_message_content += f"\n\nСсылки на источники:\n{citation_links}"
+
         # Сохраняем ответ AI
-        Message.objects.create(
+        assistant_message = Message.objects.create(
             conversation=conversation,
-            content=ai_response['content'],
+            content=assistant_message_content,
             is_user=False
         )
 
         return JsonResponse({
-            'content': ai_response['content'],
-            'conversation_id': conversation.id,
-            'citations': ai_response['citations']
+            'success': True,
+            'message': user_message.content,
+            'citations': citations,
+            'assistant_message': assistant_message.content
         })
 
     except json.JSONDecodeError:
@@ -99,8 +152,6 @@ def send_message(request):
     except Exception as e:
         LOGGER.error(f'Unexpected error: {str(e)}')
         return JsonResponse({'error': 'Internal server error'}, status=500)
-
-
 
 @login_required
 def get_conversation_history(request, conversation_id):

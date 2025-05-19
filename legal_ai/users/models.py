@@ -14,6 +14,7 @@ class User(AbstractUser):
     referral_link = models.CharField(max_length=200, blank=True, null=True)  # Реферальная ссылка
     referrer = models.ForeignKey('self', on_delete=models.SET_NULL, blank=True, null=True)  # Реферер
     referrer_query_quantity = models.IntegerField(default=0)  # Количество бонусных запросов
+    base_query_quantity = models.IntegerField(default=0)  # Количество базовых запросов
     created_at = models.DateTimeField(auto_now_add=True)
     last_login = models.DateTimeField(auto_now=True)
     uuid = models.UUIDField(default=uuid.uuid4, editable=False)  # Уникальный UUID для пользователя
@@ -47,6 +48,9 @@ class User(AbstractUser):
         null=True,
         verbose_name=_('Дата смены тарифа')
     )
+
+    save_payment_method = models.BooleanField(default=False)
+    payment_method = models.CharField(max_length=100, blank=True, null=True)
 
     def __str__(self):
         return self.email
@@ -138,3 +142,21 @@ class BonusHistory(models.Model):
 
     def __str__(self):
         return f"{self.user.email} - {self.get_bonus_type_display()} (+{self.amount})"
+
+
+class Feedback(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='feedbacks',
+        verbose_name=_('Пользователь')
+    )
+    feedback_text = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Отзыв от {self.user}"
+
+    class Meta:
+        verbose_name = _('Отзыв о сервисе')
+        verbose_name_plural = _('Отзывы о сервисе')
