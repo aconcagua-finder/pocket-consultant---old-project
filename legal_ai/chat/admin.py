@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Conversation, Message
+from .models import Conversation, Message, Feedback
 
 class MessageInline(admin.TabularInline):
     model = Message
@@ -21,4 +21,11 @@ class ConversationAdmin(admin.ModelAdmin):
     
     def message_count(self, obj):
         return obj.messages.count()
-    message_count.short_description = 'Количество сообщений' 
+    message_count.short_description = 'Количество сообщений'
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    list_display = ('message', 'rating', 'comment', 'created_at')
+    list_filter = ('rating', 'created_at')
+    search_fields = ('rating',)
