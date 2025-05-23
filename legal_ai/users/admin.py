@@ -1,4 +1,4 @@
-from .models import User, BonusHistory
+from .models import User, BonusHistory, Feedback
 
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
@@ -10,6 +10,8 @@ class CustomUserAdmin(UserAdmin):
     list_display = (
         'email',
         'username',
+        'privacy_policy_accepted',
+        'public_offer_accepted',
         'save_payment_method',
         'payment_method',
         'is_staff',
@@ -38,7 +40,7 @@ class CustomUserAdmin(UserAdmin):
 
     # Группировка полей в форме редактирования
     fieldsets = (
-        (None, {'fields': ('email', 'username', 'password')}),
+        (None, {'fields': ('email', 'username', 'password', 'privacy_policy_accepted', 'public_offer_accepted')}),
         ('Персональная информация', {'fields': ('first_name', 'last_name')}),
         ('Права доступа', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
         ('Реферальная система', {
@@ -79,3 +81,10 @@ class BonusHistoryAdmin(admin.ModelAdmin):
     list_display = ('user', 'get_bonus_type_display', 'amount', 'created_at')
     list_filter = ('bonus_type', 'created_at')
     search_fields = ('user__email',)
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    list_display = ('user', 'feedback_text', 'created_at')
+    list_filter = ('user', 'created_at')
+    search_fields = ('user',)
