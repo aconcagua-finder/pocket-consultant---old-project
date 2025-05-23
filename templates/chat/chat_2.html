@@ -253,6 +253,11 @@
     // const baseUrl = basePath.includes('legal_ai') ? '/legal_ai/' : '/';
     const baseUrl = window.location.origin;
 
+    window.logout = function() {
+        window.location.href = baseUrl + '/users/logout/';
+    }
+
+
     // Функции для открытия и закрытия модальных окон
     function showProfile() {
         document.getElementById('profile-modal').style.display = 'block';
