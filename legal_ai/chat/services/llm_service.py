@@ -3,7 +3,7 @@ import json
 import logging
 from legal_ai.settings import PERPLEXITY_API_KEY, OPENAI_API_KEY, LOGGER
 from typing import Dict, List, Any, Tuple
-from .prompts import VALIDATION_PROMPT, CLARIFICATION_PROMPT, SYSTEM_PROMPT
+from .prompts import VALIDATION_PROMPT, CLARIFICATION_PROMPT, SYSTEM_PROMPT, PROMPT_COMPRESSION
 
 class QuestionValidator:
     """
@@ -185,3 +185,46 @@ class PerplexityService:
             # Логируем ошибку и выбрасываем исключение
             LOGGER.error(f'Error while making request to Perplexity API: {str(e)}')
             raise
+        
+class LLMService:
+    """
+    Сервис для выполнения вспомогательных операций с языковыми моделями,
+    таких как сжатие текста, обобщение и т.д.
+    """
+    API_URL = "https://api.openai.com/v1/chat/completions"
+    API_KEY = OPENAI_API_KEY
+    MODEL = "gpt-4.1-nano"
+
+    @classmethod
+    def compress_message(cls, text: str) -> str:
+        """
+        Сжимает сообщение, сохраняя ключевую информацию, но удаляя детали, форматирование и источники.
+        """
+        try:
+            headers = {
+                "Authorization": f"Bearer {cls.API_KEY}",
+                "Content-Type": "application/json"
+            }
+            
+            # Создаем запрос к API с промптом для сжатия
+            payload = {
+                "model": cls.MODEL,
+                "messages": [
+                    {"role": "system", "content": PROMPT_COMPRESSION},
+                    {"role": "user", "content": text}
+                ],
+                "temperature": 0.4,
+                "max_tokens": 1024
+            }
+            
+            # Отправляем запрос к API
+            response = requests.post(cls.API_URL, headers=headers, json=payload)
+            response.raise_for_status()
+            compressed_text = response.json()["choices"][0]["message"]["content"]
+            LOGGER.debug(f"Original size: {len(text)} chars, Compressed size: {len(compressed_text)} chars")
+            
+            return compressed_text
+            
+        except Exception as e:
+            LOGGER.error(f"Error compressing message: {str(e)}")
+            return f"[СЖАТИЕ НЕ УДАЛОСЬ] {text}"

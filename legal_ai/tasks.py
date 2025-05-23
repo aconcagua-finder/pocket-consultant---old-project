@@ -13,6 +13,8 @@ from setuptools.extern import names
 from legal_ai.payments.services.yookassa_service import YookassaService
 from legal_ai.payments.models import Payment, Tariff
 from django.utils import timezone
+from legal_ai.chat.services.llm_service import LLMService
+from legal_ai.chat.models import Message
 
 from legal_ai.settings import LOGGER
 from legal_ai.users.models import User
@@ -148,3 +150,31 @@ def check_recent_payments():
 def cleanup_expired_unpaid_payments():
     yookassa_service = YookassaService()
     yookassa_service.cleanup_expired_unpaid_payments()
+
+@shared_task(name='compress_ai_message', queue='low_priority')
+def compress_ai_message(message_id):
+    """
+    Асинхронное сжатие сообщения AI и обновление записи в базе данных.
+    """
+    try:
+        # Получаем сообщение из БД
+        message = Message.objects.get(id=message_id)
+        
+        # Проверяем, что это сообщение от AI и еще не было сжато
+        if not message.is_user and message.content_compressed is None:
+            LOGGER.info(f"Compressing message {message_id}")
+            
+            # Сжимаем содержимое
+            compressed_content = LLMService.compress_message(message.content)
+            
+            # Обновляем запись в БД
+            message.content_compressed = compressed_content
+            message.save(update_fields=['content_compressed'])
+            
+            LOGGER.info(f"Message {message_id} compressed successfully: original {len(message.content)} chars, compressed {len(compressed_content)} chars")
+            return True
+        
+        return False
+    except Exception as e:
+        LOGGER.error(f"Error in compress_ai_message task for message {message_id}: {str(e)}")
+        return False

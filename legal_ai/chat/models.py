@@ -8,10 +8,59 @@ class Conversation(models.Model):
 
     class Meta:
         ordering = ['-updated_at']
+    
+    def get_message_history(self, limit=15):
+        """
+        Получает историю сообщений в виде пар вопрос-ответ.
+        """
+        messages = self.messages.order_by('created_at')
+        pairs = []
+        user_message = None
+        
+        for message in messages:
+            if message.is_user:
+                user_message = message
+            elif user_message is not None:
+                ai_content = message.content_compressed if message.content_compressed else message.content
+                pairs.append((user_message.content, ai_content))
+                user_message = None
+        
+        if user_message is not None:
+            pairs.append((user_message.content, None))
+        
+        return pairs[-limit:] if limit else pairs
+    
+    def format_message_history_for_api(self, current_user_message: str, limit=15):
+        """
+        Форматирует историю сообщений для отправки в API языковых моделей.
+        """
+        history_pairs = self.get_message_history(limit=limit)
+        
+        formatted_messages = []
+        
+        for user_content, ai_content in history_pairs:
+            formatted_messages.append({
+                "role": "user",
+                "content": user_content
+            })
+            
+            if ai_content:
+                formatted_messages.append({
+                    "role": "assistant", 
+                    "content": ai_content  
+                })
+        
+        formatted_messages.append({
+            "role": "user",
+            "content": current_user_message
+        })
+        
+        return formatted_messages
 
 class Message(models.Model):
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='messages')
     content = models.TextField()
+    content_compressed = models.TextField(null=True, blank=True)
     is_user = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
