@@ -3,7 +3,7 @@ from django.contrib.auth.decorators import login_required
 
 def landing(request):
     if request.user.is_authenticated:
-        return redirect('chat:chat')
+        return redirect('chat:chat_view')
     return render(request, 'core/landing.html')
 
 @login_required
@@ -14,4 +14,4 @@ def privacy_policy(request):
     return render(request, 'core/privacy.html')
 
 def offer(request):
-    return render(request, 'core/offer.html') 
+    return render(request, 'core/offer.html')
