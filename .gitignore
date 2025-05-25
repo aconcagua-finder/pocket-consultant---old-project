@@ -10,7 +10,7 @@ media
 
 project_commands
 conversations
-
+staticfiles/
 
 flask_sessions
 .venv

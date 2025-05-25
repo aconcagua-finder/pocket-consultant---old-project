@@ -2,13 +2,12 @@ import requests
 import json
 import logging
 from legal_ai.settings import PERPLEXITY_API_KEY, OPENAI_API_KEY, LOGGER
-from typing import Dict, List, Any, Tuple
-from .prompts import VALIDATION_PROMPT, CLARIFICATION_PROMPT, SYSTEM_PROMPT, PROMPT_COMPRESSION
+from typing import Dict, List, Any
+from .prompts import VALIDATION_PROMPT, SYSTEM_PROMPT, FIRST_MESSAGE_SYSTEM_PROMPT, PROMPT_COMPRESSION
 
 class QuestionValidator:
     """
-    Класс для проверки вопроса на соответствие тематике налогов РФ
-    и оценки уровня конкретности вопроса по шкале от 0 до 100.
+    Класс для проверки вопроса на соответствие тематике (правовые/административные вопросы РФ)
     """
     API_URL = "https://api.openai.com/v1/chat/completions"
     API_KEY = OPENAI_API_KEY
@@ -17,10 +16,7 @@ class QuestionValidator:
     @classmethod
     def validate_question(cls, question_text: str) -> Dict[str, Any]:
         """
-        Проверяет вопрос на соответствие тематике налогов и оценивает его ясность
-        
-        :param question_text: текст вопроса
-        :return: словарь с результатом анализа {should_answer: bool, clarity_confidence: int}
+        Проверяет вопрос на соответствие тематике
         """
         try:
             headers = {
@@ -43,74 +39,16 @@ class QuestionValidator:
             response_data = response.json()
             analysis_text = response_data["choices"][0]["message"]["content"]
             
-            # Парсим JSON из ответа
             analysis_json = json.loads(analysis_text)
             return {
-                "should_answer": analysis_json.get("should_answer", True),
-                "clarity_confidence": analysis_json.get("clarity_confidence", 0)
+                "should_answer": analysis_json.get("should_answer", True)
             }
             
         except Exception as e:
             LOGGER.error(f"Ошибка при валидации вопроса: {str(e)}")
-            # Возвращаем стандартный результат в случае ошибки
             return {
-                "should_answer": True,
-                "clarity_confidence": 0
+                "should_answer": True
             }
-
-
-class ClarificationGenerator:
-    """
-    Класс для генерации уточняющих вопросов на основе
-    исходного вопроса пользователя и уровня ясности.
-    """
-    API_URL = "https://api.openai.com/v1/chat/completions"
-    API_KEY = OPENAI_API_KEY
-    MODEL = "gpt-4.1-mini"
-
-    @classmethod
-    def generate_clarifying_questions(cls, question_text: str, clarity_confidence: int) -> List[str]:
-        """
-        Генерирует список уточняющих вопросов
-        
-        :param question_text: исходный вопрос пользователя
-        :param clarity_confidence: уровень ясности вопроса (0-100)
-        :return: список уточняющих вопросов
-        """
-        try:
-            headers = {
-                "Authorization": f"Bearer {cls.API_KEY}",
-                "Content-Type": "application/json"
-            }
-            
-            payload = {
-                "model": cls.MODEL,
-                "messages": [
-                    {"role": "system", "content": CLARIFICATION_PROMPT},
-                    {"role": "user", "content": f"Вопрос: \"{question_text}\"\nclarity_confidence: {clarity_confidence}"}
-                ],
-                "temperature": 0.6  # Более высокая температура для разнообразия вопросов
-            }
-            
-            response = requests.post(cls.API_URL, headers=headers, json=payload)
-            response.raise_for_status()
-            
-            response_data = response.json()
-            questions_text = response_data["choices"][0]["message"]["content"]
-            
-            # Парсим JSON из ответа
-            questions_json = json.loads(questions_text)
-            return questions_json.get("clarifying_questions", [])
-            
-        except Exception as e:
-            LOGGER.error(f"Ошибка при генерации уточняющих вопросов: {str(e)}")
-            # Возвращаем стандартные вопросы в случае ошибки
-            return [
-                "Уточните, пожалуйста, о каком типе налогоплательщика идет речь (физлицо, ИП, ООО)?",
-                "Какой период налогообложения вас интересует?",
-                "Какой регион РФ вас интересует?"
-            ]
-
 
 class PerplexityService:
     """
@@ -122,57 +60,62 @@ class PerplexityService:
     system_prompt = SYSTEM_PROMPT
 
     @staticmethod
-    def make_request(message_content: str, clarifications: List[Tuple[str, str]] = None) -> Dict[str, Any]:
+    def make_request(message_content: str, conversation=None, is_first_message=False) -> Dict[str, Any]:
         """
-        Отправляет запрос к Perplexity API и возвращает ответ.
+        Отправляет запрос к Perplexity API с учетом контекста диалога.
 
-        :param message_content: str - текст основного вопроса пользователя
-        :param clarifications: List[Tuple[str, str]] - список пар (вопрос, ответ) с уточнениями
+        :param message_content: str - текст вопроса пользователя
+        :param conversation: Conversation - объект беседы для получения контекста (может быть None)
+        :param is_first_message: bool - является ли это первым сообщением в диалоге
         :return: dict - ответ от API (содержимое и цитаты)
-        :raises: requests.exceptions.RequestException - если произошла ошибка при запросе
         """
-        # Формируем заголовки для запроса
         headers = {
             'Authorization': f'Bearer {PerplexityService.api_key}',
             'Content-Type': 'application/json'
         }
 
-        # Формируем текст сообщения с учетом уточнений
-        full_message = message_content
-        
-        if clarifications and len(clarifications) > 0:
-            full_message += "\n\nДополнительная информация:"
-            for question, answer in clarifications:
-                full_message += f"\n- {question} {answer}"
+        if is_first_message:
+            selected_system_prompt = FIRST_MESSAGE_SYSTEM_PROMPT
+            LOGGER.debug('Using FIRST_MESSAGE_SYSTEM_PROMPT')
+        else:
+            selected_system_prompt = PerplexityService.system_prompt
+            LOGGER.debug('Using regular SYSTEM_PROMPT')
 
-        # Формируем payload для запроса
-        user_messages = [{'role': 'user', 'content': full_message}]
+        if conversation and not is_first_message:
+            messages = conversation.format_message_history_for_api(message_content, limit=15)
+            messages = [{"role": "system", "content": selected_system_prompt}] + messages
+            
+            LOGGER.debug(f'Using conversation context with {len(messages)-1} message(s)')
+        else:
+            messages = [
+                {"role": "system", "content": selected_system_prompt},
+                {"role": "user", "content": message_content}
+            ]
+            
+            LOGGER.debug('Using message without context')
+
         payload = {
             'model': PerplexityService.model,
-            'messages': [
-                {"role": "system", "content": PerplexityService.system_prompt}
-            ] + user_messages,
+            'messages': messages,
         }
 
-        # Логируем payload для отладки
-        LOGGER.debug(f'Payload for Perplexity API: {payload}')
+        payload_summary = {
+            'model': payload['model'],
+            'messages_count': len(payload['messages']),
+            'first_message_mode': is_first_message,
+            'total_chars': sum(len(msg['content']) for msg in payload['messages'])
+        }
+        LOGGER.debug(f'Payload summary: {payload_summary}')
 
         try:
-            # Отправляем POST-запрос к Perplexity API
             response = requests.post(
                 PerplexityService.url,
                 headers=headers,
                 json=payload
             )
-            response.raise_for_status()  # Проверяем статус ответа
+            response.raise_for_status()
 
-            # Парсим JSON-ответ
             ai_response = response.json()
-
-            # Логируем ответ от API
-            LOGGER.debug(f'Response from Perplexity API: {ai_response}')
-
-            # Извлекаем содержимое ответа и цитаты
             ai_response_content = ai_response['choices'][0]['message']['content']
             citations = ai_response.get('citations', [])
 
@@ -182,10 +125,9 @@ class PerplexityService:
             }
 
         except requests.exceptions.RequestException as e:
-            # Логируем ошибку и выбрасываем исключение
-            LOGGER.error(f'Error while making request to Perplexity API: {str(e)}')
+            LOGGER.error(f'Error in Perplexity API request: {str(e)}')
             raise
-        
+
 class LLMService:
     """
     Сервис для выполнения вспомогательных операций с языковыми моделями,

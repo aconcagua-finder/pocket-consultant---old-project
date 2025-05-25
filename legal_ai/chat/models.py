@@ -11,9 +11,10 @@ class Conversation(models.Model):
     
     def get_message_history(self, limit=15):
         """
-        Получает историю сообщений в виде пар вопрос-ответ.
+        Получает историю сообщений в виде пар вопрос-ответ, исключая отказы.
         """
         messages = self.messages.order_by('created_at')
+        
         pairs = []
         user_message = None
         
@@ -21,10 +22,11 @@ class Conversation(models.Model):
             if message.is_user:
                 user_message = message
             elif user_message is not None:
-                ai_content = message.content_compressed if message.content_compressed else message.content
-                pairs.append((user_message.content, ai_content))
+                if not message.content.startswith('[REFUSAL]'):
+                    ai_content = message.content_compressed if message.content_compressed else message.content
+                    pairs.append((user_message.content, ai_content))
                 user_message = None
-        
+
         if user_message is not None:
             pairs.append((user_message.content, None))
         
@@ -35,7 +37,6 @@ class Conversation(models.Model):
         Форматирует историю сообщений для отправки в API языковых моделей.
         """
         history_pairs = self.get_message_history(limit=limit)
-        
         formatted_messages = []
         
         for user_content, ai_content in history_pairs:
@@ -43,11 +44,10 @@ class Conversation(models.Model):
                 "role": "user",
                 "content": user_content
             })
-            
             if ai_content:
                 formatted_messages.append({
                     "role": "assistant", 
-                    "content": ai_content  
+                    "content": ai_content
                 })
         
         formatted_messages.append({

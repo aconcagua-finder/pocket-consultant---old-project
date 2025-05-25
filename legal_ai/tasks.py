@@ -8,7 +8,6 @@ import pytz
 
 from celery import shared_task, chord
 from django.core.cache import cache
-from setuptools.extern import names
 
 from legal_ai.payments.services.yookassa_service import YookassaService
 from legal_ai.payments.models import Payment, Tariff
@@ -18,6 +17,7 @@ from legal_ai.chat.models import Message
 
 from legal_ai.settings import LOGGER
 from legal_ai.users.models import User
+#from setuptools import names
 
 
 
