@@ -86,18 +86,21 @@ def send_message(request):
 
     try:
         data = json.loads(request.body)
+        LOGGER.debug(f'Request received: {request.body}')
         chat_id = data.get('chat_id')
         message_text = data.get('messages')
 
-        if not chat_id or not message_text:
-            return JsonResponse({'error': 'Chat ID and message are required'}, status=400)
+        if not message_text:
+            return JsonResponse({'error': 'message are required'}, status=400)
 
         user = request.user
 
         # Получаем или создаем диалог
-        conversation = Conversation.objects.filter(id=chat_id, user=user).first()
-        if not conversation:
+        if not chat_id:
             conversation = Conversation.objects.create(user=user)
+        else:
+            conversation = Conversation.objects.filter(id=chat_id, user=user).first()
+
 
         # Сохраняем сообщение пользователя
         user_message = Message.objects.create(

@@ -71,7 +71,7 @@
         <div id="chat"></div>
 
         <div class="input-container">
-            <form onsubmit="return false;">
+            <form  onsubmit="return false;">
                 <div class="input-row">
                     {% csrf_token %}
                     <input type="text" id="message" placeholder="Задайте вопрос по налогам..." value="">
@@ -867,6 +867,68 @@ function sendFeedback(messageId, rating) {
         console.error('Ошибка:', error);
         alert('Произошла ошибка при отправке отзыва.');
     });
+}
+
+window.applyPromoInProfile = function() {
+    const promoCode = document.getElementById('profile-promo-code-input').value.trim();
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    if (!promoCode) {
+        showPromoErrorInProfile('Введите промокод');
+        return;
+    }
+    if (promoCode !== 'CFU') {
+        showPromoErrorInProfile('Неверный промокод.', false);
+        return;
+    }
+
+    try {
+        fetch(baseUrl + '/users/apply_promo/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({ promo_code: promoCode })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showPromoErrorInProfile('Промокод активирован!', true);
+                    sessionStorage.setItem('promoCode', promoCode);
+
+                    // Обновляем отображение промокода в профиле
+                    const promoCodeElement = document.getElementById('profile-promo-code');
+                    promoCodeElement.textContent = promoCode;
+
+                    // Очищаем поле ввода
+                    document.getElementById('profile-promo-code-input').value = '';
+                } else {
+                    showPromoErrorInProfile(data.message || 'Ошибка применения промокода. Попробуйте позже.', false);
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка при отправке запроса:', error);
+                showPromoErrorInProfile('Ошибка соединения с сервером. Попробуйте позже.', false);
+            });
+    } catch (error) {
+        console.error('Ошибка при отправке запроса:', error);
+        showPromoErrorInProfile('Ошибка соединения с сервером. Попробуйте позже.', false);
+    }
+}
+
+function showPromoErrorInProfile(message, isSuccess = false) {
+    const errorDiv = document.getElementById('profile-promo-error');
+    errorDiv.textContent = message;
+    if (isSuccess) {
+        errorDiv.className = 'modal-success';
+    } else {
+        errorDiv.className = 'modal-error';
+    }
+    errorDiv.style.display = 'block';
+
+    setTimeout(() => {
+        errorDiv.style.display = 'none';
+    }, 5000);
 }
 </script>
 </body>

@@ -31,7 +31,7 @@ class TariffAdded(APIView):
         idempotence_key = str(uuid.uuid4())
         LOGGER.debug('Создание платежа у нас в базе')
         save_payment_method = user.save_payment_method
-        payment_method_id = user.payment_method_id if user.payment_method_id and save_payment_method else None
+        payment_method_id = user.payment_method if user.payment_method and save_payment_method else None
         payment = Payment(
             internal_id=idempotence_key,
             user=user,

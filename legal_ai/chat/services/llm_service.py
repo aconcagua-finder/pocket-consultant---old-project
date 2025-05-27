@@ -42,7 +42,9 @@ class PerplexityService:
         }
 
         # Формируем payload для запроса
-        user_messages = [{'role': 'user', 'content': message_content}]
+        # user_messages = [{'role': 'user', 'content': message_content}]
+        user_messages = message_content[0:1]
+        LOGGER.debug(f'User messages: {user_messages}')
         payload = {
             'model': PerplexityService.model,
             'messages': [
