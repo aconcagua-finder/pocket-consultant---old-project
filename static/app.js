@@ -331,7 +331,7 @@ async function sendMessage(event) {
         chat.innerHTML += `
             <div class="message assistant">
                 <div class="label">Налоговый консультант</div>
-                <div class="message-bubble">Извините, произошла ошибка. Попробуйте ещё раз.</div>
+                <div class="message-bubble">Извините, произошла ошибка. Попробуйте отправить сообщение еще раз.</div>
             </div>
         `;
         scrollToBottom();

@@ -61,14 +61,6 @@ class PerplexityService:
 
     @staticmethod
     def make_request(message_content: str, conversation=None, is_first_message=False) -> Dict[str, Any]:
-        """
-        Отправляет запрос к Perplexity API с учетом контекста диалога.
-
-        :param message_content: str - текст вопроса пользователя
-        :param conversation: Conversation - объект беседы для получения контекста (может быть None)
-        :param is_first_message: bool - является ли это первым сообщением в диалоге
-        :return: dict - ответ от API (содержимое и цитаты)
-        """
         headers = {
             'Authorization': f'Bearer {PerplexityService.api_key}',
             'Content-Type': 'application/json'
@@ -86,12 +78,12 @@ class PerplexityService:
             messages = [{"role": "system", "content": selected_system_prompt}] + messages
             
             LOGGER.debug(f'Using conversation context with {len(messages)-1} message(s)')
+            
         else:
             messages = [
                 {"role": "system", "content": selected_system_prompt},
                 {"role": "user", "content": message_content}
             ]
-            
             LOGGER.debug('Using message without context')
 
         payload = {
@@ -99,22 +91,20 @@ class PerplexityService:
             'messages': messages,
         }
 
-        payload_summary = {
-            'model': payload['model'],
-            'messages_count': len(payload['messages']),
-            'first_message_mode': is_first_message,
-            'total_chars': sum(len(msg['content']) for msg in payload['messages'])
-        }
-        LOGGER.debug(f'Payload summary: {payload_summary}')
-
         try:
             response = requests.post(
                 PerplexityService.url,
                 headers=headers,
                 json=payload
             )
+            
+            # 🔍 ЛОГИРУЕМ ОШИБКУ ПОДРОБНО:
+            if response.status_code != 200:
+                LOGGER.error(f'🚨 Perplexity API ошибка {response.status_code}: {response.text}')
+            
             response.raise_for_status()
-
+            
+            # остальной код без изменений...
             ai_response = response.json()
             ai_response_content = ai_response['choices'][0]['message']['content']
             citations = ai_response.get('citations', [])
@@ -125,9 +115,9 @@ class PerplexityService:
             }
 
         except requests.exceptions.RequestException as e:
-            LOGGER.error(f'Error in Perplexity API request: {str(e)}')
-            raise
-
+            LOGGER.error(f'Ошибка запроса к Perplexity: {str(e)}')
+            raise 
+ 
 class LLMService:
     """
     Сервис для выполнения вспомогательных операций с языковыми моделями,
