@@ -6,865 +6,8 @@
     <title>Налоговый Эксперт Онлайн</title>
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <style>
-        :root {
-           --primary: #6366F1;
-           --primary-dark: #4F46E5;
-           --secondary: #3B3D4D;
-           --secondary-dark: #2A2B3B;
-           --background: #1A1B26;
-           --background-light: #1E1F2E;
-           --text: #E2E8F0;
-           --text-dim: #94A3B8;
-           --success: #10B981;
-           --error: #EF4444;
-           --link: #93C5FD;
-       }
-
-       body {
-           font-family: system-ui, -apple-system, sans-serif;
-           line-height: 1.5;
-           margin: 0;
-           padding: 20px;
-           background: linear-gradient(135deg, var(--background), var(--background-light));
-           color: var(--text);
-           height: 100vh;
-           overflow: hidden;
-           display: flex;
-       }
-
-       #conversations-panel {
-           position: fixed;
-           top: 0;
-           left: 0;
-           bottom: 0;
-           width: 280px;
-           background: linear-gradient(to right, var(--background), var(--background-light));
-           border-right: 1px solid rgba(255, 255, 255, 0.1);
-           padding: 20px;
-           z-index: 2;
-           display: flex;
-           flex-direction: column;
-       }
-
-       .app-title {
-           color: var(--text);
-           font-size: 24px;
-           font-weight: 600;
-           margin-bottom: 5px;
-           line-height: 1.2;
-       }
-
-       .beta-badge {
-           display: inline-block;
-           background: var(--primary);
-           color: white;
-           font-size: 12px;
-           padding: 2px 8px;
-           border-radius: 12px;
-           margin-bottom: 25px;
-           width: fit-content;
-       }
-
-       .tariff-container {
-           display: grid;
-           grid-template-columns: repeat(3, 1fr);
-           gap: 16px;
-           margin-bottom: 20px;
-       }
-
-       .tariff-card {
-           background: var(--secondary-dark);
-           border-radius: 12px;
-           padding: 20px;
-           position: relative;
-       }
-
-       .tariff-card:hover {
-           transform: translateY(-5px);
-           box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-       }
-
-       .tariff-header {
-           margin-bottom: 12px;
-           padding-bottom: 12px;
-           border-bottom: 1px solid var(--secondary);
-       }
-
-       .tariff-header h4 {
-           margin: 0 0 10px 0;
-           color: var(--text);
-           font-size: 18px;
-       }
-
-       .tariff-price {
-           color: var(--primary);
-           font-size: 18px;
-           font-weight: 600;
-       }
-
-       .tariff-features {
-           margin-top: 15px;
-       }
-
-       .feature {
-           margin: 8px 0;
-           font-size: 14px;
-           line-height: 1.4;
-       }
-
-       .current-plan-badge {
-           position: absolute;
-           top: -10px;
-           right: -10px;
-           background: var(--success);
-           color: white;
-           padding: 4px 12px;
-           border-radius: 12px;
-           font-size: 12px;
-       }
-
-       .coming-soon {
-           position: absolute;
-           top: -10px;
-           right: -10px;
-           background: var(--primary);
-           color: white;
-           padding: 4px 12px;
-           border-radius: 12px;
-           font-size: 12px;
-       }
-
-       .modal-window {
-           position: fixed;
-           top: 50%;
-           left: 50%;
-           transform: translate(-50%, -50%);
-           background: var(--background-light);
-           padding: 25px;
-           border-radius: 15px;
-           z-index: 1000;
-       }
-
-       #pro-modal {
-           width: 90%;
-           max-width: 900px;
-       }
-
-       #profile-modal,
-       #promo-modal {
-           max-width: 400px;
-           width: 90%;
-       }
-
-       .promo-input-container {
-           margin-bottom: 20px;
-       }
-
-       .modal-error {
-           color: var(--error);
-           font-size: 14px;
-           margin-top: 8px;
-           padding: 8px 12px;
-           background: rgba(239, 68, 68, 0.1);
-           border-radius: 6px;
-           display: none;
-       }
-
-       .modal-success {
-           color: var(--success);
-           font-size: 14px;
-           margin-top: 8px;
-           padding: 8px 12px;
-           background: rgba(16, 185, 129, 0.1);
-           border-radius: 6px;
-           display: none;
-       }
-
-       .modal-input {
-           width: 100%;
-           padding: 12px;
-           border: 1px solid var(--secondary);
-           border-radius: 8px;
-           background: var(--secondary-dark);
-           color: var(--text);
-           font-size: 14px;
-           transition: all 0.3s ease;
-           box-sizing: border-box;
-       }
-
-       .modal-input:focus {
-           outline: none;
-           border-color: var(--primary);
-           box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
-       }
-
-       .modal-window {
-           width: 90%;
-           max-width: 900px;
-           position: fixed;
-           top: 50%;
-           left: 50%;
-           transform: translate(-50%, -50%);
-           background: var(--background-light);
-           padding: 25px;
-           border-radius: 15px;
-           z-index: 1000;
-       }
-
-       .modal-content h3 {
-           width: 100%;
-           overflow-y: auto;
-           max-height: calc(100vh - 100px);
-           padding-right: 5px;
-       }
-
-       .profile-info {
-           background: var(--secondary-dark);
-           padding: 15px;
-           border-radius: 8px;
-           margin-bottom: 20px;
-       }
-
-       .info-row {
-           display: flex;
-           justify-content: space-between;
-           padding: 10px 0;
-           border-bottom: 1px solid var(--secondary);
-       }
-
-       .info-row:last-child {
-           border-bottom: none;
-       }
-
-       .info-row .label {
-           color: var(--text-dim);
-       }
-
-       .info-row .value {
-           color: var(--text);
-           font-weight: 500;
-       }
-
-       .modal-button {
-           padding: 12px 40px;
-           border-radius: 12px;
-           font-size: 15px;
-           cursor: pointer;
-           transition: all 0.3s ease;
-           width: auto;
-       }
-
-       .modal-buttons {
-           display: flex;
-           gap: 16px;
-           margin-top: 24px;
-       }
-
-       .modal-buttons button {
-           flex: 1;
-           min-width: 160px;
-           padding: 12px 24px;
-           border-radius: 12px;
-           transition: all 0.3s ease;
-       }
-       /* Основная кнопка (фиолетовая) */
-
-       .modal-buttons button:first-child {
-           background: var(--primary);
-       }
-       /* Серая кнопка */
-
-       .modal-buttons button:last-child {
-           background: var(--secondary);
-       }
-
-       .modal-button:hover {
-           background: var(--primary-dark);
-           transform: translateY(-2px);
-       }
-
-       .modal-button.secondary {
-           background: var(--secondary);
-       }
-
-       .modal-button.secondary:hover {
-           background: var(--secondary-dark);
-       }
-
-       .panel-title {
-           color: var(--text-dim);
-           font-size: 16px;
-           margin-bottom: 15px;
-           font-weight: 500;
-       }
-
-       .conversations-list {
-           flex: 1;
-           overflow-y: auto;
-           padding-bottom: 140px;
-       }
-
-       .modal-buttons {
-           display: flex;
-           gap: 16px;
-           margin-top: 24px;
-       }
-
-       .modal-buttons button {
-           flex: 1;
-           padding: 12px 24px;
-           border-radius: 12px;
-           font-size: 14px;
-           cursor: pointer;
-           transition: all 0.3s ease;
-           border: none;
-       }
-
-       .modal-buttons .primary-button {
-           background: var(--primary);
-           color: white;
-       }
-
-       .modal-buttons .secondary-button {
-           background: var(--secondary);
-           color: var(--text);
-       }
-
-       .modal-buttons button:hover {
-           transform: translateY(-2px);
-       }
-
-       .conversation-item {
-           padding: 12px;
-           border-radius: 8px;
-           margin-bottom: 8px;
-           background: rgba(255, 255, 255, 0.05);
-           cursor: pointer;
-           transition: all 0.3s ease;
-       }
-
-       .conversation-item:hover {
-           background: rgba(255, 255, 255, 0.1);
-           transform: translateX(5px);
-       }
-
-       .conversation-time {
-           font-size: 12px;
-           color: var(--text-dim);
-           margin-bottom: 4px;
-       }
-
-       .conversation-title {
-           font-size: 14px;
-           color: var(--text);
-           white-space: nowrap;
-           overflow: hidden;
-           text-overflow: ellipsis;
-       }
-
-       .control-buttons {
-           position: absolute;
-           bottom: 0;
-           left: 0;
-           right: 0;
-           padding: 20px;
-           background: var(--background);
-           border-top: 1px solid rgba(255, 255, 255, 0.1);
-       }
-
-       .action-buttons {
-           display: flex;
-           justify-content: space-between;
-           margin-bottom: 12px;
-           width: 100%;
-       }
-
-       .action-button {
-           width: 45px;
-           height: 45px;
-           border-radius: 10px;
-           background: var(--secondary);
-           border: none;
-           cursor: pointer;
-           display: flex;
-           align-items: center;
-           justify-content: center;
-           transition: all 0.3s ease;
-           position: relative;
-       }
-
-       .action-button:hover {
-           background: var(--secondary-dark);
-           transform: translateY(-2px);
-       }
-
-       .action-button svg {
-           width: 24px;
-           height: 24px;
-           color: var(--text);
-       }
-       /* Исправлен стиль для иконок */
-
-       .action-button img {
-           width: 24px;
-           height: 24px;
-           display: block;
-           opacity: 0.9;
-       }
-
-       .tooltip {
-           position: absolute;
-           top: -40px;
-           left: 50%;
-           transform: translateX(-50%);
-           background: var(--secondary-dark);
-           color: var(--text);
-           padding: 6px 10px;
-           border-radius: 6px;
-           font-size: 12px;
-           white-space: nowrap;
-           opacity: 0;
-           visibility: hidden;
-           transition: all 0.3s ease;
-           pointer-events: none;
-           z-index: 1000;
-       }
-
-       .tooltip:after {
-           content: '';
-           position: absolute;
-           bottom: -4px;
-           left: 50%;
-           transform: translateX(-50%);
-           border-left: 5px solid transparent;
-           border-right: 5px solid transparent;
-           border-top: 5px solid var(--secondary-dark);
-       }
-
-       .action-button:hover .tooltip {
-           opacity: 1;
-           visibility: visible;
-           transform: translate(-50%, -5px);
-       }
-
-       .new-chat-btn {
-           background: var(--primary);
-           margin: 0;
-           width: 100%;
-       }
-
-       #chat {
-           flex: 1;
-           overflow-y: auto;
-           padding: 20px 0;
-           margin-left: 320px;
-           margin-right: 40px;
-           margin-bottom: 100px;
-       }
-
-       .message {
-           margin: 20px 0;
-           display: flex;
-           flex-direction: column;
-           opacity: 0;
-           transform: translateY(20px);
-           animation: messageAppear 0.3s ease forwards;
-       }
-
-       @keyframes messageAppear {
-           to {
-               opacity: 1;
-               transform: translateY(0);
-           }
-       }
-
-       .message .label {
-           font-size: 14px;
-           color: var(--text-dim);
-           margin-bottom: 6px;
-           margin-left: 15px;
-       }
-
-       .message-bubble {
-           max-width: 85%;
-           padding: 15px;
-           border-radius: 15px;
-           margin: 5px 0;
-           white-space: pre-wrap;
-           font-size: 15px;
-           line-height: 1.5;
-       }
-
-       .message-bubble h1,
-       .message-bubble h2,
-       .message-bubble h3 {
-           margin-top: 15px;
-           margin-bottom: 8px;
-           color: var(--text);
-           font-weight: 600;
-       }
-
-       .message-bubble h1 {
-           font-size: 20px;
-       }
-
-       .message-bubble h2 {
-           font-size: 18px;
-       }
-
-       .message-bubble h3 {
-           font-size: 16px;
-       }
-
-       .message-bubble p {
-           margin: 8px 0;
-       }
-
-       .message-bubble ul,
-       .message-bubble ol {
-           margin: 8px 0;
-           padding-left: 20px;
-       }
-
-       .message-bubble li {
-           margin: 4px 0;
-       }
-
-       .human .message-bubble {
-           background: linear-gradient(145deg, var(--primary), var(--primary-dark));
-           margin-left: auto;
-           margin-right: 20px;
-       }
-
-       .assistant .message-bubble {
-           background: linear-gradient(145deg, var(--secondary), var(--secondary-dark));
-           margin-right: auto;
-       }
-
-       .message a,
-       .message-bubble a {
-           color: var(--link);
-           text-decoration: none;
-           font-size: 13px;
-           transition: all 0.3s ease;
-       }
-
-       .message a:hover,
-       .message-bubble a:hover {
-           color: var(--primary);
-           text-decoration: underline;
-       }
-       /* Очищены и упрощены стили для источников -
-          наша кастомная реализация из JavaScript будет их заменять */
-
-       .sources {
-           margin-top: 10px;
-           padding: 12px;
-           color: var(--text-dim);
-           background: rgba(255, 255, 255, 0.05);
-           border-radius: 8px;
-       }
-
-       .input-container {
-           position: fixed;
-           bottom: 0;
-           left: 320px;
-           right: 40px;
-           padding: 20px 0;
-           background: linear-gradient(to top, var(--background) 80%, transparent);
-           backdrop-filter: blur(10px);
-           z-index: 2;
-       }
-
-       #message {
-           background: var(--secondary);
-           color: var(--text);
-           border: 2px solid transparent;
-           border-radius: 12px;
-           padding: 12px;
-           font-size: 15px;
-           transition: all 0.3s ease;
-           width: calc(100% - 120px);
-           margin-right: 10px;
-       }
-
-       #message:focus {
-           outline: none;
-           border-color: var(--primary);
-           background: var(--secondary-dark);
-       }
-
-       button {
-           background: linear-gradient(145deg, var(--primary), var(--primary-dark));
-           color: white;
-           border: none;
-           border-radius: 12px;
-           padding: 12px 24px;
-           font-size: 15px;
-           font-weight: 500;
-           cursor: pointer;
-           transition: all 0.3s ease;
-       }
-
-       button:hover {
-           background: linear-gradient(145deg, var(--primary-dark), var(--primary));
-           transform: translateY(-2px);
-       }
-
-       #feedback-modal {
-           display: none;
-           position: fixed;
-           top: 50%;
-           left: 50%;
-           transform: translate(-50%, -50%);
-           background: var(--background-light);
-           padding: 25px;
-           border-radius: 15px;
-           z-index: 1000;
-       }
-
-       #feedback-modal h3 {
-           font-size: 18px;
-           margin-bottom: 15px;
-           color: var(--text);
-       }
-
-       .modal-actions {
-           display: flex;
-           justify-content: center;
-           margin-top: 20px;
-       }
-
-       #feedback-modal input,
-       #feedback-modal textarea {
-           width: 100%;
-           margin: 8px 0;
-           padding: 10px;
-           border-radius: 8px;
-           border: 1px solid var(--secondary);
-           background: var(--secondary-dark);
-           color: var(--text);
-           font-size: 14px;
-           box-sizing: border-box;
-       }
-
-       #feedback-modal textarea {
-           height: 150px;
-           resize: vertical;
-       }
-
-       .modal-overlay {
-           display: none;
-           position: fixed;
-           top: 0;
-           left: 0;
-           right: 0;
-           bottom: 0;
-           background: rgba(0, 0, 0, 0.7);
-           z-index: 999;
-           backdrop-filter: blur(4px);
-       }
-
-       .feedback-success {
-           display: none;
-           position: fixed;
-           top: 50%;
-           left: 50%;
-           transform: translate(-50%, -50%);
-           background: var(--success);
-           color: white;
-           padding: 15px 25px;
-           border-radius: 8px;
-           font-size: 15px;
-           z-index: 1001;
-       }
-
-       .input-row {
-           display: flex;
-           align-items: center;
-       }
-
-       .logout-button:hover {
-           background: var(--secondary-dark);
-           transform: translateY(-2px);
-       }
-
-       .send-button {
-           display: flex;
-           align-items: center;
-           justify-content: center;
-       }
-
-       .send-icon {
-           display: none;
-           width: 24px;
-           height: 24px;
-       }
-
-       .button-text {
-           display: block;
-       }
-
-       .mobile-notice {
-           position: fixed;
-           top: 0;
-           left: 0;
-           right: 0;
-           bottom: 0;
-           background: rgba(0, 0, 0, 0.8);
-           z-index: 9999;
-           backdrop-filter: blur(4px);
-       }
-
-       .mobile-notice-content {
-           position: fixed;
-           top: 50%;
-           left: 50%;
-           transform: translate(-50%, -50%);
-           background: var(--background-light);
-           padding: 20px;
-           border-radius: 12px;
-           width: 85%;
-           max-width: 320px;
-           text-align: center;
-       }
-
-       .notice-text {
-           color: var(--text);
-           font-size: 15px;
-           line-height: 1.5;
-           margin-bottom: 20px;
-       }
-
-       .notice-button {
-           background: var(--primary);
-           color: white;
-           border: none;
-           border-radius: 8px;
-           padding: 12px 30px;
-           font-size: 15px;
-           cursor: pointer;
-           width: 100%;
-       }
-
-       .notice-button:hover {
-           background: var(--primary-dark);
-       }
-
-       @media (max-width: 768px) {
-           body {
-               padding: 0;
-               overflow: hidden;
-               display: block;
-           }
-           #conversations-panel {
-               display: none;
-           }
-           #chat {
-               margin: 0;
-               padding: 10px;
-               height: calc(100vh - 70px);
-               margin-bottom: 60px;
-           }
-           .input-container {
-               left: 0;
-               right: 0;
-               padding: 10px;
-               background: var(--background);
-           }
-           #message {
-               width: calc(100% - 60px);
-               margin-right: 5px;
-           }
-           .input-container button {
-               padding: 12px;
-               width: 45px;
-           }
-           .button-text {
-               display: none;
-           }
-           .send-icon {
-               display: block;
-           }
-           .send-button {
-               width: 45px;
-               padding: 10px;
-               min-width: 45px;
-           }
-           .message {
-               margin: 10px 0;
-           }
-           .message-bubble {
-               max-width: 95%;
-               padding: 12px;
-               font-size: 16px;
-               line-height: 1.4;
-           }
-           .message .label {
-               font-size: 12px;
-               margin-bottom: 4px;
-               margin-left: 8px;
-           }
-           .sources {
-               margin-top: 8px;
-               padding: 8px;
-               font-size: 12px;
-           }
-<!--           .modal-overlay,-->
-<!--           #feedback-modal,-->
-<!--           #profile-modal,-->
-<!--           #pro-modal,-->
-<!--           #promo-modal {-->
-<!--               display: none !important;-->
-<!--           }-->
-           .message-bubble h1 {
-               font-size: 16px;
-               margin-top: 12px;
-               margin-bottom: 6px;
-           }
-           .message-bubble h2 {
-               font-size: 15px;
-               margin-top: 10px;
-               margin-bottom: 6px;
-           }
-           .message-bubble h3 {
-               font-size: 14px;
-               margin-top: 8px;
-               margin-bottom: 4px;
-           }
-           .message-bubble p {
-               margin: 6px 0;
-           }
-           .message-bubble ul,
-           .message-bubble ol {
-               margin: 6px 0;
-               padding-left: 16px;
-           }
-           .message-bubble li {
-               margin: 3px 0;
-           }
-           .message-bubble a {
-               color: #93C5FD;
-               text-decoration: none;
-               font-weight: 500;
-               transition: all 0.2s;
-           }
-           .message-bubble a:hover {
-               color: #60A5FA;
-               text-decoration: underline;
-           }
-           /* Стили для источников - мы их добавляем в JS */
-           .custom-source-ref {
-               color: #93C5FD !important;
-               text-decoration: none;
-               font-weight: bold;
-           }
-           .custom-source-ref:hover {
-               text-decoration: underline;
-           }
-       }
-    </style>
+          <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+    <link rel="icon" href="/static/landing/static/images/favicon.ico">
 </head>
 
 <body>
@@ -880,10 +23,10 @@
                 <img src="{% static 'images/upgrade-tariff.png' %}" alt="Подключить тариф">
                 <span>Подключить тариф</span>
             </div>
-            <div class="icon" onclick="enterPromo()">
-                <img src="{% static 'images/promocode.png' %}" alt="Ввести промокод">
-                <span>Ввести промокод</span>
-            </div>
+<!--            <div class="icon" onclick="enterPromo()">-->
+<!--                <img src="{% static 'images/promocode.png' %}" alt="Ввести промокод">-->
+<!--                <span>Ввести промокод</span>-->
+<!--            </div>-->
             <div class="icon" onclick="showFeedbackModal()">
                 <img src="{% static 'images/feedback.png' %}" alt="Обратная связь">
                 <span>Обратная связь</span>
@@ -909,26 +52,29 @@
                         <img src="{% static 'images/personal-area.png' %}" alt="test-account">
                         <div class="tooltip">Личный кабинет</div>
                     </button>
-                    <button class="action-button" onclick="enterPromo()">
-                        <img src="{% static 'images/promocode.png' %}" alt="discount--v1">
-                        <div class="tooltip">Ввести промокод</div>
-                    </button>
+<!--                    <button class="action-button" onclick="enterPromo()">-->
+<!--                        <img src="{% static 'images/promocode.png' %}" alt="discount&#45;&#45;v1">-->
+<!--                        <div class="tooltip">Ввести промокод</div>-->
+<!--                    </button>-->
                     <button class="action-button" onclick="upgradeToPro()">
                         <img src="{% static 'images/upgrade-tariff.png' %}" alt="login-rounded-up">
                         <div class="tooltip">Перейти на платный тариф</div>
                     </button>
                 </div>
-                <button onclick="startNewChat()" class="new-chat-btn">Новый диалог</button>
+                <form id="new-chat-form" class="new-chat-form">
+                    {% csrf_token %}
+                    <button onclick="startNewChat()" class="new-chat-btn">Новый диалог</button>
+                </form>
             </div>
         </div>
 
         <div id="chat"></div>
 
         <div class="input-container">
-            <form onsubmit="return false;">
+            <form  onsubmit="return false;">
                 <div class="input-row">
                     {% csrf_token %}
-                    <input type="text" id="message" placeholder="Задайте вопрос по налогам...">
+                    <input type="text" id="message" placeholder="Задайте вопрос по налогам..." value="">
                     <button onclick="sendMessage(event)" class="send-button">
                         <span class="button-text">Отправить</span>
                         <img src="{% static 'images/send-message.png' %}" alt="filled-sent" class="send-icon">
@@ -940,11 +86,12 @@
         <div class="modal-overlay" id="modal-overlay"></div>
         <div id="feedback-modal">
             <h3>Обратная связь</h3>
-            <form>
+            <form id="feedback-form">
+                {% csrf_token %}
                 <input type="email" id="feedback-email" placeholder="Ваш email">
                 <textarea id="feedback-text" placeholder="Опишите ваши впечатления..."></textarea>
                 <div class="modal-buttons">
-                    <button onclick="submitFeedback()">Отправить</button>
+                    <button onclick="submitFeedback()" class="submit-button">Отправить</button>
                     <button onclick="hideFeedback()" class="secondary-button">Закрыть</button>
                 </div>
             </form>
@@ -952,7 +99,7 @@
 
         <div class="feedback-success">Спасибо за вашу обратную связь!</div>
 
-        <script src="{% static 'app.js' %}?v=1.1"></script>
+<!--        <script src="{% static 'app.js' %}?v=1.1"></script>-->
 
         <div id="profile-modal" class="modal-window" style="display: none;">
             <div class="modal-content">
@@ -1056,7 +203,7 @@
                             </div>
                             <div class="feature">✓ Базовые консультации</div>
                         </div>
-                        <div class="current-plan-badge">Ваш тариф</div>
+<!--                        <div class="current-plan-badge">Ваш тариф</div>-->
                     </div>
 
                     <div class="tariff-card">
@@ -1077,7 +224,7 @@
                             <!-- Скрытый input с значением по умолчанию -->
                             <button type="submit" class="btn btn-primary">Подключить тариф</button>
                         </form>
-                        <div class="coming-soon">Скоро</div>
+<!--                        <div class="coming-soon">Скоро</div>-->
                     </div>
                 </div>
 
@@ -1099,74 +246,18 @@
 
     </div>
 </div>
-<style>
-
-    .mobile-menu {
-        display: none;
-    }
-
-    @media (max-width: 768px) {
-
-        .container {
-            display: flex;
-            flex-direction: column;
-            gap: 75px;
-        }
-
-        .mobile-menu {
-            display: flex;
-        }
-
-        .tariff-container{
-            flex-direction: column;
-        }
-
-        .modal-window, #pro-window {
-            width: 80%!important;
-        }
-    }
-    /* Стили для контейнера иконок */
-    .mobile-icons {
-        display: flex;
-        justify-content: space-around;
-        align-items: center;
-        background: var(--background);
-        padding: 10px 0;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: 1000;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    /* Стили для каждой иконки */
-    .mobile-icons .icon {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 5px;
-        cursor: pointer;
-    }
-
-    .mobile-icons .icon img {
-        width: 24px;
-        height: 24px;
-        opacity: 0.9;
-    }
-
-    .mobile-icons .icon span {
-        font-size: 12px;
-        color: var(--text-dim);
-        text-align: center;
-    }
-
-    .mobile-icons .icon:hover span {
-        color: var(--primary);
-    }
-</style>
 
 <script>
+    // Определяем базовый URL из текущего пути
+    const basePath = window.location.pathname.split('/').filter(Boolean);
+    // const baseUrl = basePath.includes('legal_ai') ? '/legal_ai/' : '/';
+    const baseUrl = window.location.origin;
+
+    window.logout = function() {
+        window.location.href = baseUrl + '/users/logout/';
+    }
+
+
     // Функции для открытия и закрытия модальных окон
     function showProfile() {
         document.getElementById('profile-modal').style.display = 'block';
@@ -1207,61 +298,371 @@
         document.getElementById('feedback-modal').style.display = 'none';
         document.getElementById('modal-overlay').style.display = 'none';
     }
-</script>
+
+    // Функция для получения CSRF-токена из формы
+    function getCsrfTokenCommon() {
+        const form = document.querySelector('form');
+        return form.querySelector('[name="csrfmiddlewaretoken"]').value;
+    }
+
+    // Функция для создания нового диалога
+    function startNewChat() {
+
+        const csrfToken = getCsrfTokenCommon();
+        console.log(csrfToken);
+
+        fetch('/chat/create_new_chat/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({})
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log(data);
+            if (data.success) {
+                // Обновляем текущий диалог
+                currentChatId = data.chat_id;
+                // Очищаем поле ввода и чат
+                document.getElementById('message').value = '';
+                document.getElementById('chat').innerHTML = '';
+                // Добавляем новый диалог в историю диалогов
+                addConversationToHistory(data.chat_id, '');
+
+            } else {
+                alert('Не удалось создать новый диалог.');
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка:', error);
+<!--            alert('Произошла ошибка при создании нового диалога.');-->
+        });
+    }
 
 
-<!--мобильное меню-->
+    function scrollToBottom() {
+        const chat = document.getElementById('chat');
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function showTypingIndicator() {
+        const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+        let i = 0;
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'message assistant';
+        typingDiv.id = 'typing';
+        typingDiv.innerHTML = `
+            <div class="label">Налоговый консультант</div>
+            <div class="message-bubble">
+                Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[0]}
+            </div>
+        `;
+        chat.appendChild(typingDiv);
+        scrollToBottom();
+
+        return setInterval(() => {
+            i = (i + 1) % frames.length;
+            document.querySelector('#typing .message-bubble').innerHTML =
+                `Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[i]}`;
+        }, 100);
+    }
 
 
-<style>
-    .tariff-container {
-    display: flex;
-    justify-content: space-between;
-    gap: 20px; /* Расстояние между колонками */
+    let currentMessages = [];
+
+
+    function formatMessage(text) {
+        // Убираем метки [REFUSAL]
+        text = text.replace(/^\[REFUSAL\]\s*/i, '');
+        text = text.replace(/^\[ANSWER\]\s*/i, '');
+        text = text.replace(/^\[ASK\]\s*/i, '');
+
+        // Обрабатываем ссылки в тексте для плавного скролла к источнику
+        text = text.replace(/\[(\d+)\]/g, (match, num) => {
+            return `<a href="#custom-source-${num}" class="custom-source-ref" onclick="scrollToCustomSource(${num})">[${num}]</a>`;
+        });
+
+        // Остальное форматирование
+        text = text.replace(/\n{3,}/g, '\n\n')
+            .replace(/[ ]{2,}/g, ' ')
+            .replace(/^(\d+)\.\s+([^\n]+)/gm, '<h3>$1. $2</h3>')
+            .replace(/^#\s+([^\n]+)/gm, '<h1>$1</h1>')
+            .replace(/^##\s+([^\n]+)/gm, '<h2>$1</h2>')
+            .replace(/^###\s+([^\n]+)/gm, '<h3>$1</h3>')
+            .replace(/^-\s+([^\n]+)/gm, '• $1\n')
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+
+        return text.split('\n\n')
+            .map(p => p.trim() && !p.startsWith('<h') && !p.startsWith('•') ?
+                `<p>${p.trim()}</p>` : p.trim())
+            .join('\n');
+    }
+
+    // Полностью новая реализация отображения источников
+    function displayCitations(citations) {
+        if (!citations || !Array.isArray(citations) || citations.length === 0) return '';
+
+        const maxVisibleSources = 3; // Показывать только 3 источника по умолчанию
+        const hasMoreSources = citations.length > maxVisibleSources;
+
+        // Создаем полностью собственную разметку
+        let html = `
+            <div class="custom-sources-container">
+                <div class="custom-sources-title">Источники информации:</div>
+                <div class="custom-sources-list">
+        `;
+
+        // Добавляем все источники
+        citations.forEach((citation, index) => {
+            const isHidden = index >= maxVisibleSources;
+            html += `
+                <div class="custom-source-item ${isHidden ? 'custom-hidden-source' : ''}" id="custom-source-${index + 1}">
+                    <span class="custom-source-number">${index + 1}.</span>
+                    <a href="${citation}" target="_blank" class="custom-source-link">${citation}</a>
+                </div>
+            `;
+        });
+
+        html += `</div>`;
+
+        // Добавляем кнопку "Показать все источники", если их больше 3
+        if (hasMoreSources) {
+            html += `
+                <div class="custom-show-more">
+                    <button class="custom-show-more-btn" onclick="toggleCustomSources(this, ${citations.length})">
+                        Показать все источники (${citations.length})
+                    </button>
+                </div>
+            `;
+        }
+
+        html += `</div>`;
+
+        return html;
+    }
+
+    async function updateConversationsList() {
+        try {
+            const response = await fetch(baseUrl, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'text/html'
+                }
+            });
+
+            const html = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+
+            const conversationsList = doc.querySelector('.conversations-list');
+            if (conversationsList) {
+                document.querySelector('.conversations-list').innerHTML = conversationsList.innerHTML;
+            }
+        } catch (error) {
+            console.error('Ошибка обновления списка диалогов:', error);
+        }
+    }
+
+    document.getElementById('message').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') sendMessage();
+    });
+
+
+    async function sendMessage() {
+        event.preventDefault(); // Предотвращаем стандартное поведение формы
+        console.log('Отправляем сообщение');
+        const messageInput = document.getElementById('message');
+        const message = messageInput.value.trim();
+        console.log('Message content:', message);
+
+        if (!message) return;
+
+        // Скрываем клавиатуру
+        messageInput.blur();
+
+        const chat = document.getElementById('chat');
+
+        chat.innerHTML += `
+            <div class="message user">
+                <div class="label">Вы</div>
+                <div class="message-bubble">${message}</div>
+            </div>
+        `;
+
+        currentMessages.push({ role: 'user', content: message });
+        messageInput.value = '';
+        scrollToBottom();
+
+        // Логируем полезную нагрузку перед отправкой запроса
+        console.log('Request payload:', JSON.stringify({
+            messages: currentMessages,
+            settings: {
+                max_tokens: 4096,
+                temperature: 0.7
+            }
+        }, null, 2));
+
+        const typingInterval = showTypingIndicator();
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        try {
+            console.log('Отправляем запрос на отправку сообщения');
+            const response = await fetch(baseUrl + '/chat/send_message/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    chat_id: currentChatId,
+                    messages: currentMessages,
+                    settings: {
+                        max_tokens: 4096,
+                        temperature: 0.7
+                    }
+                })
+            });
+
+            const data = await response.json();
+            console.log('Server response:', data);
+            clearInterval(typingInterval);
+            document.getElementById('typing').remove();
+
+            if (!response.ok) throw new Error(data.content || 'Произошла ошибка');
+
+            const assistantMessage = {
+                role: 'assistant',
+                content: data.assistant_message,
+                citations: data.citations
+            };
+            currentMessages.push(assistantMessage);
+
+            const shouldHideSources = data.assistant_message.trim().toLowerCase().startsWith('[refusal]') ||
+                data.assistant_message.trim().toLowerCase().startsWith('[ask]');
+            chat.innerHTML += `
+                <div class="message assistant" message-id="${data.message_id}">
+                    <div class="label">Налоговый консультант</div>
+                    <div class="message-bubble">${formatMessage(data.assistant_message)}</div>
+                    ${!shouldHideSources && data.citations && data.citations.length > 0 ? displayCitations(data.citations) : ''}
+                    <div class="feedback-form">
+                        <span class="feedback-icon thumbs-up" onclick="sendFeedback('${data.message_id}', 'good')">&#128077;</span>
+                        <span class="feedback-icon thumbs-down" onclick="showCommentForm('${data.message_id}')">&#128078;</span>
+                        <div id="comment-form-${data.message_id}" style="display:none;">
+                            <textarea id="comment-${data.message_id}" placeholder="Введите комментарий..."></textarea>
+                            <button onclick="sendFeedback('${data.message_id}', 'bad')">Отправить</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            scrollToBottom();
+            updateConversationsList();
+
+        } catch (error) {
+            console.error('Error:', error);
+            clearInterval(typingInterval);
+            if (document.getElementById('typing')) {
+                document.getElementById('typing').remove();
+            }
+
+            chat.innerHTML += `
+                <div class="message assistant">
+                    <div class="label">Налоговый консультант</div>
+                    <div class="message-bubble">Извините, произошла ошибка. Попробуйте еще раз.</div>
+                </div>
+            `;
+            scrollToBottom();
+        }
+    }
+
+
+// Функция для добавления сообщения в чат
+function addMessageToChat(pk, message, sender) {
+    console.log('Добавление сообщения:', message, 'от:', sender);
+    const chat = document.getElementById('chat');
+    const messageElement = document.createElement('div');
+    messageElement.classList.add('message', sender);
+
+    // Генерируем уникальный message_id
+
+    if (sender === 'human') {
+        messageElement.innerHTML = `
+            <div class="message-bubble">${formatMessage(message)}</div>
+        `;
+    } else if (sender === 'assistant') {
+        messageElement.innerHTML = `
+            <div class="message-bubble">${formatMessage(message)}</div>
+            <div class="feedback-form">
+                <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')">&#128077;</span>
+                <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')">&#128078;</span>
+                <div id="comment-form-${pk}" style="display:none;">
+                    <textarea id="comment-${pk}" placeholder="Введите комментарий..."></textarea>
+                    <button onclick="sendFeedback('${pk}', 'bad')">Отправить</button>
+                </div>
+            </div>
+        `;
+    }
+
+    chat.appendChild(messageElement);
+    chat.scrollTop = chat.scrollHeight;
 }
 
-.tariff-card {
-    flex: 1; /* Каждая колонка занимает равное пространство */
-    border: 1px solid #ccc;
-    border-radius: 8px;
-    padding: 16px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
+    // Функция для добавления нового диалога в историю диалогов
+    function addConversationToHistory(chatId, title) {
+        const conversationsList = document.querySelector('.conversations-list');
+        const conversationItem = document.createElement('div');
+        conversationItem.classList.add('conversation-item');
+        conversationItem.onclick = () => loadConversation(conv_data_json);
+        conversationItem.innerHTML = `
+            <div id="${conv_data_json.chatId}" class="conversation-time">${new Date().toLocaleDateString()}</div>
+            <div class="conversation-title">${title || 'Новый диалог'}</div>
+        `;
+        conversationsList.insertBefore(conversationItem, conversationsList.firstChild);
+    }
 
-.tariff-header {
-    text-align: center;
-    margin-bottom: 16px;
-}
+    // Функция для загрузки диалога
+    function loadConversation(chatId) {
+        console.log('Загрузка диалога:', chatId);
+        fetch(`/chat/get_conversation_history/${chatId}/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': getCsrfTokenCommon()
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.messages) {
+                // Обновляем текущий диалог
+                console.log('Данные диалога:', data);
+                currentChatId = chatId;
+                // Очищаем чат
+                document.getElementById('chat').innerHTML = '';
+                // Добавляем сообщения в чат
+                data.messages.forEach(msg => {
+                    addMessageToChat(msg.pk, msg.content, msg.is_user ? 'human' : 'assistant');
+                });
+            } else {
+                alert('Не удалось загрузить диалог.');
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка при загрузке диалога.');
+        });
+    }
 
-.tariff-price {
-    font-size: 1.2em;
-    font-weight: bold;
-}
+    // Переменная для хранения текущего ID диалога
+    let currentChatId = null;
 
-.tariff-features {
-    margin-bottom: 16px;
-}
+    // Инициализация текущего диалога (если есть)
+    document.addEventListener('DOMContentLoaded', () => {
+        // Здесь можно добавить логику для загрузки последнего диалога или другого диалога по умолчанию
+        // Например, можно сделать запрос на сервер для получения последнего диалога
+        // currentChatId = getLastChatId();
+    });
 
-.feature {
-    margin-bottom: 8px;
-    font-size: 0.9em;
-}
-
-.btn-primary {
-    width: 100%;
-    padding: 10px;
-    background-color: #007bff;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.btn-primary:hover {
-    background-color: #0056b3;
-}
-</style>
-<script>
     document.addEventListener('DOMContentLoaded', () => {
         const form = document.getElementById('pro-tariff-form');
 
@@ -1269,7 +670,7 @@
             event.preventDefault();
 
             // Получаем CSRF-токен из формы
-            const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+            const csrfToken = getCsrfTokenCommon();
 
             // Получаем данные из формы
             const formData = new FormData(form);
@@ -1281,7 +682,6 @@
                 const response = await fetch('/payments/add_tariff/', {
                     method: 'POST',
                     headers: {
-
                         'Content-Type': 'application/json',
                         'X-CSRFToken': csrfToken // Передаем CSRF-токен
                     },
@@ -1312,7 +712,7 @@
             autoSubscriptionForm.addEventListener('submit', async (event) => {
                 event.preventDefault();
                 // Получаем CSRF-токен из формы
-                const csrfToken = autoSubscriptionForm.querySelector('[name="csrfmiddlewaretoken"]').value;
+                const csrfToken = getCsrfTokenCommon();
                 // Получаем действие (включение/отключение)
                 const action = autoSubscriptionForm.querySelector('[name="action"]').value;
                 try {
@@ -1349,9 +749,187 @@
             });
         }
     });
+
+
+    submitFeedback = async function() {
+        const form = document.getElementById('feedback-form');
+        if (!form) {
+            console.error(`Форма с id="${formId}" не найдена`);
+            return null;
+        }
+
+        const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+
+        const email = document.getElementById('feedback-email').value.trim();
+        const feedback = document.getElementById('feedback-text').value.trim();
+        const successBox = document.querySelector('.feedback-success');
+        const errorBox = document.querySelector('.feedback-error') || document.createElement('div');
+
+        if (!email || !feedback) {
+            alert('Пожалуйста, заполните все поля');
+            return;
+        }
+
+        console.log(csrfToken);
+        if (!csrfToken) {
+            alert('Не удалось получить CSRF-токен');
+            return;
+        }
+
+        try {
+            const response = await fetch('/users/submit_feedback/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    'email': email,
+                    'feedback': feedback}
+                )
+            });
+
+            const result = await response.json();
+
+            // Скрываем модальное окно
+            document.getElementById('feedback-modal').style.display = 'none';
+            document.getElementById('modal-overlay').style.display = 'none';
+
+            // Показываем сообщение об успехе или ошибке
+            if (result.status === 'success') {
+                successBox.style.display = 'block';
+                setTimeout(() => successBox.style.display = 'none', 3000);
+            } else {
+                errorBox.className = 'feedback-error';
+                errorBox.textContent = result.message || 'Ошибка при отправке отзыва';
+                errorBox.style.display = 'block';
+                document.querySelector('.modal-buttons').prepend(errorBox);
+                setTimeout(() => errorBox.style.display = 'none', 5000);
+            }
+
+            // Очищаем поля
+            document.getElementById('feedback-email').value = '';
+            document.getElementById('feedback-text').value = '';
+
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка при отправке отзыва.');
+        }
+    };
+
+
+
+function showCommentForm(messageId) {
+    console.log('Функция showCommentForm вызвана');
+    const commentForm = document.getElementById(`comment-form-${messageId}`);
+    if (commentForm) {
+        if (commentForm.style.display === 'none' || commentForm.style.display === '') {
+            commentForm.style.display = 'flex';
+            commentForm.style.flexDirection = 'column';
+        } else {
+            commentForm.style.display = 'none';
+        }
+    } else {
+        console.log('Форма комментариев не найдена');
+    }
+}
+
+function sendFeedback(messageId, rating) {
+    const comment = rating === 'bad' ? document.getElementById(`comment-${messageId}`).value : '';
+    const csrfToken = getCsrfTokenCommon();
+
+    fetch('/chat/save_users_feedback/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({
+            message_id: messageId,
+            rating: rating,
+            comment: comment
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log(data);
+        if (data.status === 'success') {
+            alert('Отзыв успешно отправлен');
+            // Скрыть форму комментария после отправки
+            if (rating === 'bad') {
+                document.getElementById(`comment-form-${messageId}`).style.display = 'none';
+            }
+        } else {
+            alert('Произошла ошибка при отправке отзыва.');
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка:', error);
+        alert('Произошла ошибка при отправке отзыва.');
+    });
+}
+
+window.applyPromoInProfile = function() {
+    const promoCode = document.getElementById('profile-promo-code-input').value.trim();
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    if (!promoCode) {
+        showPromoErrorInProfile('Введите промокод');
+        return;
+    }
+    if (promoCode !== 'CFU') {
+        showPromoErrorInProfile('Неверный промокод.', false);
+        return;
+    }
+
+    try {
+        fetch(baseUrl + '/users/apply_promo/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({ promo_code: promoCode })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showPromoErrorInProfile('Промокод активирован!', true);
+                    sessionStorage.setItem('promoCode', promoCode);
+
+                    // Обновляем отображение промокода в профиле
+                    const promoCodeElement = document.getElementById('profile-promo-code');
+                    promoCodeElement.textContent = promoCode;
+
+                    // Очищаем поле ввода
+                    document.getElementById('profile-promo-code-input').value = '';
+                } else {
+                    showPromoErrorInProfile(data.message || 'Ошибка применения промокода. Попробуйте позже.', false);
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка при отправке запроса:', error);
+                showPromoErrorInProfile('Ошибка соединения с сервером. Попробуйте позже.', false);
+            });
+    } catch (error) {
+        console.error('Ошибка при отправке запроса:', error);
+        showPromoErrorInProfile('Ошибка соединения с сервером. Попробуйте позже.', false);
+    }
+}
+
+function showPromoErrorInProfile(message, isSuccess = false) {
+    const errorDiv = document.getElementById('profile-promo-error');
+    errorDiv.textContent = message;
+    if (isSuccess) {
+        errorDiv.className = 'modal-success';
+    } else {
+        errorDiv.className = 'modal-error';
+    }
+    errorDiv.style.display = 'block';
+
+    setTimeout(() => {
+        errorDiv.style.display = 'none';
+    }, 5000);
+}
 </script>
-
-
 </body>
-
 </html>

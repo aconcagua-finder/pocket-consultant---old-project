@@ -10,6 +10,8 @@ from legal_ai.settings import BASE_URL
 
 class User(AbstractUser):
     email = models.EmailField(unique=True)
+    privacy_policy_accepted = models.BooleanField(default=False)  # Принял ли пользователь политику конфиденциальности
+    public_offer_accepted = models.BooleanField(default=False)  # Принял ли пользователь условия пользования сервисом
     promo_code = models.CharField(max_length=50, blank=True, null=True)  # Промокод
     referral_link = models.CharField(max_length=200, blank=True, null=True)  # Реферальная ссылка
     referrer = models.ForeignKey('self', on_delete=models.SET_NULL, blank=True, null=True)  # Реферер

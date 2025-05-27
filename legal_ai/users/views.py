@@ -2,15 +2,22 @@ import logging
 import json
 import datetime
 import pytz
+
+from django.views import View
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
+
+from django.views.decorators.http import require_http_methods
+from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.http import JsonResponse
 from .forms import UserRegistrationForm, UserLoginForm
-from .models import User, BonusHistory
+from .models import User, BonusHistory, Feedback
 from legal_ai.payments.models import Tariff
-from legal_ai.settings import TIME_ZONE
+from legal_ai.payments.services.tariff_service import TariffService
+from legal_ai.settings import TIME_ZONE, LOGGER
 
 
 def register(request):
@@ -20,7 +27,8 @@ def register(request):
         if form.is_valid():
             user = form.save(commit=False)  # Не сохраняем пользователя сразу
             referrer_uuid = form.cleaned_data.get('referrer_uuid')  # Получаем UUID реферера из формы
-
+            privacy_policy_accepted = form.cleaned_data.get('privacy_policy_accepted')
+            public_offer_accepted = form.cleaned_data.get('public_offer_accepted')
             logging.debug(f"User registration with referrer_uuid: {referrer_uuid}")
             tariff = Tariff.objects.filter(name='Freemium').first()  # Находим бесплатный тариф
             if referrer_uuid:
@@ -51,6 +59,8 @@ def register(request):
                     referrer_bonus.save()
                 except User.DoesNotExist:
                     pass  # Если реферер не найден, оставляем поле пустым
+            user.public_offer_accepted = public_offer_accepted
+            user.privacy_policy_accepted = privacy_policy_accepted
             user.tariff = tariff
             user.base_query_quantity = tariff.query_limit
             user.save()
@@ -84,51 +94,41 @@ def logout_view(request):
     logout(request)
     return redirect('users:login')
 
-from django.http import JsonResponse
-from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
-import logging
-
-LOGGER = logging.getLogger(__name__)
 
 @login_required
-@require_POST  # Убедитесь, что метод принимает только POST-запросы
+@require_POST
 def apply_promo(request):
     """
     Применяет промокод к пользователю.
     """
     data = json.loads(request.body)
     promo_code = data.get('promo_code')
-    LOGGER.warning(f'*****************************{request.body}****************')
+    user = request.user
 
     # Проверяем, передан ли промокод
     if not promo_code:
         LOGGER.warning("Промокод не был предоставлен")
         return JsonResponse({'status': 'error', 'message': 'Пожалуйста, введите промокод'}, status=400)
 
-    # Проверяем, существует ли промокод (добавьте свою логику проверки)
-    # Например, предположим, что у вас есть модель PromoCode
     try:
-        # Замените эту часть на вашу логику проверки промокода/ пока проверка только на фронте
+        # TODO Замените эту часть на вашу логику проверки промокода/ пока проверка только на фронте
         # valid_promo = PromoCode.objects.get(code=promo_code, is_active=True)
-        pass
+        # Проверяем, существует ли промокод (добавьте свою логику проверки)
+        # Например, предположим, что у вас есть модель PromoCode
+        if promo_code == 'CFU' and user.promo_code != 'CFU':
+            TariffService.set_tariff(user, 'Premium', 30)
     except Exception as e:
-        LOGGER.warning(f"Недействительный промокод: {promo_code}")
+        LOGGER.warning(f"Недействительный промокод: {promo_code} \n {e}")
         return JsonResponse({'status': 'error', 'message': 'Недействительный промокод'}, status=400)
 
     # Применяем промокод к пользователю
-    request.user.promo_code = promo_code
-    request.user.save()
-
-    # Логируем успешное применение
+    user.promo_code = promo_code
+    user.save()
     LOGGER.info(f"Промокод {promo_code} успешно применен для пользователя {request.user.email}")
 
     # Возвращаем успешный ответ
     return JsonResponse({'status': 'success', 'message': f'Промокод {promo_code} успешно применен'})
 
-
-from django.http import JsonResponse
 
 @login_required
 @require_POST
@@ -156,4 +156,25 @@ def manage_auto_subscription(request):
             return JsonResponse({'status': 'error', 'message': 'Автоматическая оплата уже отключена'})
     else:
         return JsonResponse({'status': 'error', 'message': 'Неверное действие'})
+
+
+@method_decorator(login_required, name='dispatch')
+@method_decorator(require_http_methods(["POST"]), name='dispatch')
+class SubmitFeedbackView(View):
+
+    def post(self, request, *args, **kwargs):
+        try:
+            data = json.loads(request.body)
+            email = data.get('email')
+            feedback = data.get('feedback')
+        except json.JSONDecodeError:
+            return JsonResponse({'status': 'error', 'message': 'Неверный формат данных'}, status=400)
+
+        if not email or not feedback:
+            return JsonResponse({'status': 'error', 'message': 'Пожалуйста, заполните все поля'}, status=400)
+
+        # Сохранение отзыва
+        Feedback.objects.create(user=request.user, feedback_text=feedback)
+
+        return JsonResponse({'status': 'success', 'message': 'Отзыв успешно отправлен'})
 

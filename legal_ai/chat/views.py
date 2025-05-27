@@ -1,11 +1,14 @@
 import json
 from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
+from django.views import View
 from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_http_methods
 from django.http import JsonResponse
 from django.utils.safestring import mark_safe
+from django.utils.decorators import method_decorator
 from django.conf import settings
-from .models import Conversation, Message
+from .models import Conversation, Message, Feedback
 from legal_ai.settings import LOGGER
 from legal_ai.chat.services.llm_service import PerplexityService
 
@@ -49,7 +52,6 @@ def chat_view(request):
             <div class="conversation-title">{title}</div>
         </div>
         """
-    LOGGER.debug(f'***************{conversations}****************')
 
     context = {
         'tariff_name': user_tariff.name,
@@ -69,6 +71,7 @@ def chat_view(request):
 @login_required
 @require_POST
 def create_new_chat(request):
+    LOGGER.debug(f'Request received: {request.body}')
     try:
         user = request.user
         conversation = Conversation.objects.create(user=user)
@@ -80,23 +83,24 @@ def create_new_chat(request):
 @login_required
 @require_POST
 def send_message(request):
-    LOGGER.debug(f'*****************************{request.body}****************')
+
     try:
         data = json.loads(request.body)
+        LOGGER.debug(f'Request received: {request.body}')
         chat_id = data.get('chat_id')
         message_text = data.get('messages')
 
-        if not chat_id or not message_text:
-            return JsonResponse({'error': 'Chat ID and message are required'}, status=400)
+        if not message_text:
+            return JsonResponse({'error': 'message are required'}, status=400)
 
         user = request.user
 
         # Получаем или создаем диалог
-        conversation = Conversation.objects.filter(id=chat_id, user=user).first()
-        if not conversation:
+        if not chat_id:
             conversation = Conversation.objects.create(user=user)
+        else:
+            conversation = Conversation.objects.filter(id=chat_id, user=user).first()
 
-        LOGGER.debug(f'***************{conversation}****************')
 
         # Сохраняем сообщение пользователя
         user_message = Message.objects.create(
@@ -143,6 +147,7 @@ def send_message(request):
         return JsonResponse({
             'success': True,
             'message': user_message.content,
+            'message_id': user_message.pk,
             'citations': citations,
             'assistant_message': assistant_message.content
         })
@@ -159,7 +164,39 @@ def get_conversation_history(request, conversation_id):
         conversation = Conversation.objects.get(id=conversation_id, user=request.user)
         messages = conversation.messages.all()
         return JsonResponse({
-            'messages': list(messages.values('content', 'is_user', 'created_at'))
+            'messages': list(messages.values('pk', 'content', 'is_user', 'created_at'))
         })
     except Conversation.DoesNotExist:
         return JsonResponse({'error': 'Conversation not found'}, status=404)
+
+
+@method_decorator(login_required, name='dispatch')
+@method_decorator(require_http_methods(["POST"]), name='dispatch')
+class SaveUsersFeedbackView(View):
+
+    def post(self, request, *args, **kwargs):
+
+        try:
+            data = json.loads(request.body)
+            message_id = data.get('message_id')
+            rating = data.get('rating')
+            comment = data.get('comment', '')
+        except json.JSONDecodeError:
+            return JsonResponse({'status': 'error', 'message': 'Неверный формат данных'}, status=400)
+
+        if not message_id or rating not in ['good', 'bad']:
+            return JsonResponse({'status': 'error', 'message': 'Пожалуйста, заполните поля рейтинга и сообщения'}, status=400)
+
+        try:
+            message = Message.objects.get(id=message_id)
+        except Message.DoesNotExist:
+            return JsonResponse({'status': 'error', 'message': 'Сообщение не найдено'}, status=404)
+
+        # Сохранение отзыва
+        Feedback.objects.create(
+            message=message,
+            rating=rating,
+            comment=comment,
+        )
+
+        return JsonResponse({'status': 'success', 'message': 'Отзыв успешно отправлен'})

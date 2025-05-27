@@ -370,7 +370,7 @@ window.applyPromoInProfile = function() {
         showPromoErrorInProfile('Введите промокод');
         return;
     }
-    if (promoCode !== 'CFUPROMO') {
+    if (promoCode !== 'CFU') {
         showPromoErrorInProfile('Неверный промокод.', false);
         return;
     }
