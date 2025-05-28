@@ -70,11 +70,11 @@
 
         <div id="chat"></div>
 
-        <div class="input-container">
+        <div id="chat-form" class="input-container">
             <form  onsubmit="return false;">
                 <div class="input-row">
                     {% csrf_token %}
-                    <input type="text" id="message" placeholder="Задайте вопрос по налогам..." value="">
+                    <input type="text" id="message" placeholder="Задайте вопрос по налогам..." value="" maxlength="2000">
                     <button onclick="sendMessage(event)" class="send-button">
                         <span class="button-text">Отправить</span>
                         <img src="{% static 'images/send-message.png' %}" alt="filled-sent" class="send-icon">
@@ -506,7 +506,8 @@
 
         const typingInterval = showTypingIndicator();
         const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-
+        chat_div = document.getElementById('chat-form');
+        chat_div.style.display = "none";
         try {
             console.log('Отправляем запрос на отправку сообщения');
             const response = await fetch(baseUrl + '/chat/send_message/', {
@@ -556,7 +557,7 @@
                     </div>
                 </div>
             `;
-
+            chat_div.style.display = "block";
             scrollToBottom();
             updateConversationsList();
 
