@@ -74,7 +74,7 @@
             <form  onsubmit="return false;">
                 <div class="input-row">
                     {% csrf_token %}
-                    <input type="text" id="message" placeholder="Задайте вопрос по налогам..." value="" maxlength="2000">
+                    <input type="text" id="message" placeholder="Задайте вопрос по налогам..." value="" maxlength="60000">
                     <button onclick="sendMessage(event)" class="send-button">
                         <span class="button-text">Отправить</span>
                         <img src="{% static 'images/send-message.png' %}" alt="filled-sent" class="send-icon">
