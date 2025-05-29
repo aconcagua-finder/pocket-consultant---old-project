@@ -579,15 +579,65 @@
     }
 
 
+// Функция для переключения видимости источников
+function toggleCustomSources(button, totalCount) {
+    const container = button.closest('.custom-sources-container');
+    const hiddenSources = container.querySelectorAll('.custom-hidden-source');
+
+    if (hiddenSources[0].style.display === 'flex') {
+        // Скрываем источники
+        hiddenSources.forEach(source => {
+            source.style.display = 'none';
+        });
+        button.textContent = `Показать все источники (${totalCount})`;
+    } else {
+        // Показываем источники
+        hiddenSources.forEach(source => {
+            source.style.display = 'flex';
+        });
+        button.textContent = 'Скрыть дополнительные источники';
+    }
+}
+
+// Функция для прокрутки к источнику
+function scrollToCustomSource(num) {
+    event.preventDefault();
+
+    const sourceElement = document.getElementById(`custom-source-${num}`);
+    if (!sourceElement) return;
+
+    // Если источник скрыт, показываем все источники
+    if (sourceElement.classList.contains('custom-hidden-source') &&
+        sourceElement.style.display !== 'flex') {
+        const container = sourceElement.closest('.custom-sources-container');
+        const button = container.querySelector('.custom-show-more-btn');
+        const totalCount = parseInt(button.textContent.match(/\d+/)[0] || 0);
+        toggleCustomSources(button, totalCount);
+    }
+
+    // Плавная прокрутка к элементу
+    sourceElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    // Подсветка элемента
+    const originalBg = sourceElement.style.backgroundColor;
+    sourceElement.style.backgroundColor = 'rgba(255, 255, 0, 0.2)';
+
+    setTimeout(() => {
+        sourceElement.style.backgroundColor = originalBg;
+    }, 2000);
+}
+
+
 // Функция для добавления сообщения в чат
-function addMessageToChat(pk, message, sender) {
+function addMessageToChat(pk, message, citations, sender) {
     console.log('Добавление сообщения:', message, 'от:', sender);
     const chat = document.getElementById('chat');
     const messageElement = document.createElement('div');
     messageElement.classList.add('message', sender);
 
     // Генерируем уникальный message_id
-
+    const shouldHideSources = message.trim().toLowerCase().startsWith('[refusal]') ||
+                message.trim().toLowerCase().startsWith('[ask]');
     if (sender === 'human') {
         messageElement.innerHTML = `
             <div class="message-bubble">${formatMessage(message)}</div>
@@ -595,6 +645,7 @@ function addMessageToChat(pk, message, sender) {
     } else if (sender === 'assistant') {
         messageElement.innerHTML = `
             <div class="message-bubble">${formatMessage(message)}</div>
+            ${!shouldHideSources && citations.length > 0 ? displayCitations(citations) : ''}
             <div class="feedback-form">
                 <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')">&#128077;</span>
                 <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')">&#128078;</span>
@@ -642,7 +693,7 @@ function addMessageToChat(pk, message, sender) {
                 document.getElementById('chat').innerHTML = '';
                 // Добавляем сообщения в чат
                 data.messages.forEach(msg => {
-                    addMessageToChat(msg.pk, msg.content, msg.is_user ? 'human' : 'assistant');
+                    addMessageToChat(msg.pk, msg.content, msg.citations, msg.is_user ? 'human' : 'assistant');
                 });
             } else {
                 alert('Не удалось загрузить диалог.');

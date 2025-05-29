@@ -2,6 +2,7 @@ import json
 from django.shortcuts import render
 from django.views import View
 from django.views.decorators.http import require_POST
+from django.db.models import Prefetch
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
 from django.http import JsonResponse
@@ -179,9 +180,26 @@ def send_message(request):
 def get_conversation_history(request, conversation_id):
     try:
         conversation = Conversation.objects.get(id=conversation_id, user=request.user)
-        messages = conversation.messages.all()
+        #messages = conversation.messages.all()
+        messages = conversation.messages.prefetch_related(
+            Prefetch('citations', queryset=Citation.objects.only('content'))
+        ).all()
+        data = []
+        #data = list(messages.values('pk', 'content', 'is_user', 'created_at'))
+        for message in messages:
+            data.append({
+                'pk': message.pk,
+                'content': message.content,
+                'is_user': message.is_user,
+                'created_at': message.created_at,
+                'citations': [
+                    citation.content for citation in message.citations.all()
+                ]
+            })
+
+        LOGGER.debug(f'Fetched messages for conversation {conversation_id}: {data}')
         return JsonResponse({
-            'messages': list(messages.values('pk', 'content', 'is_user', 'created_at'))
+            'messages': data
         })
     except Conversation.DoesNotExist:
         return JsonResponse({'error': 'Conversation not found'}, status=404)
