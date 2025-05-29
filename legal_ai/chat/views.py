@@ -8,7 +8,7 @@ from django.http import JsonResponse
 from django.utils.safestring import mark_safe
 from django.utils.decorators import method_decorator
 from django.conf import settings
-from .models import Conversation, Message, Feedback
+from .models import Conversation, Message, Feedback, Citation
 from legal_ai.settings import LOGGER
 from legal_ai.chat.services.llm_service import PerplexityService
 
@@ -101,7 +101,6 @@ def send_message(request):
         else:
             conversation = Conversation.objects.filter(id=chat_id, user=user).first()
 
-
         # Сохраняем сообщение пользователя
         user_message = Message.objects.create(
             conversation=conversation,
@@ -111,7 +110,7 @@ def send_message(request):
         # Проверяем лимиты запросов
         base_query_limit = user.base_query_quantity
         referrer_query_quantity = user.referrer_query_quantity
-        # TODO добавить в сущность пользователя количество базовых запросов соответственно тарифу
+
         if base_query_limit > 0:
             base_query_limit -= 1
         elif referrer_query_quantity > 0:
@@ -132,17 +131,35 @@ def send_message(request):
             return JsonResponse({'error': 'Internal server error'}, status=500)
 
         citations = ai_response.get('citations', [])
-        citation_links = "\n".join([f"[{cite}]({cite})" for cite in citations])
-        assistant_message_content = ai_response['content']
-        if citations:
-            assistant_message_content += f"\n\nСсылки на источники:\n{citation_links}"
+        # Получаем уникальные цитаты (без дублей)
+        unique_citations = list(set(citations))
 
+        # Создаём объекты Citation (пока не сохраняем в БД)
+        citation_objs = [
+            Citation(content=text.strip())
+            for text in unique_citations
+        ]
+
+        # Массово сохраняем, игнорируя уже существующие (требуется Postgres/SQLite 3.24+)
+        Citation.objects.bulk_create(
+            citation_objs,
+            ignore_conflicts=True,  # пропускаем существующие
+        )
+
+        # Теперь получаем все цитаты (и старые, и новые) одним запросом
+        existing_citations = Citation.objects.filter(
+            content__in=unique_citations
+        )
+
+        assistant_message_content = ai_response['content']
         # Сохраняем ответ AI
         assistant_message = Message.objects.create(
             conversation=conversation,
             content=assistant_message_content,
             is_user=False
         )
+        if existing_citations:
+            assistant_message.citations.add(*existing_citations)
 
         return JsonResponse({
             'success': True,
