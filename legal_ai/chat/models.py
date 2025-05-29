@@ -12,7 +12,7 @@ class Conversation(models.Model):
 
 
 class Citation(models.Model):
-    content = models.TextField()
+    content = models.TextField(unique=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
 
