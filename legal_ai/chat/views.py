@@ -183,7 +183,7 @@ def get_conversation_history(request, conversation_id):
         #messages = conversation.messages.all()
         messages = conversation.messages.prefetch_related(
             Prefetch('citations', queryset=Citation.objects.only('content'))
-        ).all()
+        ).all().order_by('created_at')
         data = []
         #data = list(messages.values('pk', 'content', 'is_user', 'created_at'))
         for message in messages:

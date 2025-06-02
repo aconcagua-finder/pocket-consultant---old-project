@@ -472,7 +472,7 @@
        }
 
        .message {
-           margin: 20px 0;
+           margin: 30px 0;
            display: flex;
            flex-direction: column;
            opacity: 0;
@@ -496,10 +496,10 @@
 
        .message-bubble {
            max-width: 85%;
-           padding: 15px;
+           padding-left: 15px;
            border-radius: 15px;
            margin: 5px 0;
-           white-space: pre-wrap;
+          # white-space: pre-wrap;
            font-size: 15px;
            line-height: 1.5;
        }
@@ -540,9 +540,9 @@
        }
 
        .human .message-bubble {
-           background: linear-gradient(145deg, var(--primary), var(--primary-dark));
-           margin-left: auto;
-           margin-right: 20px;
+          # background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+          # margin-left: auto;
+          # margin-right: 20px;
        }
 
        .assistant .message-bubble {
@@ -982,7 +982,7 @@
     background-color: #007bff;
     color: white;
     border: none;
-    border-radius: 4px;
+    border-radius: 12px;
     cursor: pointer;
 }
 
@@ -999,6 +999,8 @@
 }
 
 .feedback-form textarea {
+    font-family: system-ui, -apple-system, sans-serif;
+    color: white;
     border-radius: 15px;
     padding: 10px;
     background-color: #2E2F3F;
@@ -1025,7 +1027,7 @@
 }
 
 #comment-form-${data.message_id} button {
-    padding: 5px 10px;
+    padding: 14px 10px;
     background-color: #007bff;
     color: white;
     border: none;
@@ -1034,4 +1036,32 @@
 
 #comment-form-${data.message_id} button:hover {
     background-color: #0056b3;
+}
+
+.custom-show-more {
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+
+.message .assistant {
+    margin-bottom: 30px;
+}
+
+.modal-content {
+    overflow-y: auto;
+    max-height: 80vh; /* Высота модального окна */
+    overflow-x: hidden;
+}
+
+.my-body {
+  font-family: system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  margin: 0;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--background), var(--background-light));
+  color: var(--text);
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
 }
