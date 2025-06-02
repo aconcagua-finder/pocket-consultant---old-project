@@ -3,7 +3,7 @@
 <html>
 
 <head>
-    <title>Налоговый Эксперт Онлайн</title>
+    <title>Карманный Консультант</title>
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
           <link rel="stylesheet" href="{% static 'css/chat.css' %}">
@@ -199,9 +199,10 @@
                         </div>
                         <div class="tariff-features">
                             <div class="feature">✓ 5 запросов в день</div>
-                            <div class="feature">✓ Модель Sonar Huge с точностью в 3 раза выше YandexGPT и ГигаСбер
+                            <div class="feature">✓ Юридические консультации для физлиц
                             </div>
-                            <div class="feature">✓ Базовые консультации</div>
+                            <div class="feature">✓ Базовые консультации по налогам</div>
+                            <div class="feature">✓ Базовая модель ИИ</div>
                         </div>
 <!--                        <div class="current-plan-badge">Ваш тариф</div>-->
                     </div>
@@ -212,17 +213,17 @@
                             <div class="tariff-price">890 ₽/мес</div>
                         </div>
                         <div class="tariff-features">
-                            <div class="feature">✓ 800 запросов в месяц</div>
-                            <div class="feature">✓ Без лимита в день</div>
-                            <div class="feature">✓ Расширенные консультации</div>
-                            <div class="feature">✓ Приоритетная поддержка</div>
+                            <div class="feature">✓ 300 консультаций с источниками в месяц</div>
+                            <div class="feature">✓ Все виды юридических вопросов</div>
+                            <div class="feature">✓ Заполнение деклараций</div>
+                            <div class="feature">✓ Тонкая настройка ИИ модели</div>
                         </div>
                         <form id="pro-tariff-form" class="tariff-form">
                             {% csrf_token %}
                             <input type="hidden" name="tariff_name" value="Premium">
                             <input type="hidden" name="payment_period" value="monthly">
                             <!-- Скрытый input с значением по умолчанию -->
-                            <button type="submit" class="btn btn-primary">Подключить тариф</button>
+<!--                            <button type="submit" class="btn btn-primary">Подключить тариф</button>-->
                         </form>
 <!--                        <div class="coming-soon">Скоро</div>-->
                     </div>
@@ -640,11 +641,17 @@ function addMessageToChat(pk, message, citations, sender) {
                 message.trim().toLowerCase().startsWith('[ask]');
     if (sender === 'human') {
         messageElement.innerHTML = `
-            <div class="message-bubble">${formatMessage(message)}</div>
+            <div class="label">${sender === 'human' ? 'Вы' : 'Налоговый консультант'}</div>
+            <div class="message-bubble">
+                ${formatMessage(message)}
+            </div>
         `;
     } else if (sender === 'assistant') {
         messageElement.innerHTML = `
-            <div class="message-bubble">${formatMessage(message)}</div>
+            <div class="label">${sender === 'human' ? 'Вы' : 'Налоговый консультант'}</div>
+            <div class="message-bubble">
+                ${formatMessage(message)}
+            </div>
             ${!shouldHideSources && citations.length > 0 ? displayCitations(citations) : ''}
             <div class="feedback-form">
                 <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')">&#128077;</span>
