@@ -14,9 +14,27 @@
                 </form>
                 <div class="text-center mt-3">
                     <p>Нет аккаунта? <a href="{% url 'users:register' %}">Зарегистрироваться</a></p>
+                    <p><a href="{% url 'users:password_reset' %}">Забыли пароль?</a></p>
                 </div>
+
             </div>
         </div>
     </div>
 </div>
+<style>
+    body, footer, .bg-light, .card{
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #1D1E2C!important;
+        color: white;
+    }
+
+    .form-text {
+        color: white;
+    }
+
+        .btn-primary{
+        background: #5E5FEE;
+        border-radius: 12px;
+    }
+</style>
 {% endblock %}

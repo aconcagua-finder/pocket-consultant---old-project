@@ -1,7 +1,7 @@
 // Определяем базовый URL из текущего пути
 const basePath = window.location.pathname.split('/').filter(Boolean);
 // const baseUrl = basePath.includes('legal_ai') ? '/legal_ai/' : '/';
-const baseUrl = 'http://127.0.0.1:8000';
+const baseUrl = window.location.origin;
 
 let currentMessages = [];
 
@@ -261,7 +261,7 @@ async function sendMessage() {
     console.log('CSRF Token:', csrfToken);
     try {
         console.log('Отправляем запрос на отправку сообщения');
-        const response = await fetch('http://127.0.0.1:8000' + '/chat/send/', {
+        const response = await fetch(baseUrl + '/chat/send/', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -365,20 +365,22 @@ document.getElementById('modal-overlay').addEventListener('click', hideFeedbackM
 
 window.applyPromoInProfile = function() {
     const promoCode = document.getElementById('profile-promo-code-input').value.trim();
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
     if (!promoCode) {
         showPromoErrorInProfile('Введите промокод');
         return;
     }
-    if (promoCode !== 'CFUPROMO') {
+    if (promoCode !== 'CFU') {
         showPromoErrorInProfile('Неверный промокод.', false);
         return;
     }
 
     try {
-        fetch(baseUrl + 'apply_promo', {
+        fetch(baseUrl + '/users/apply_promo/', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
                 },
                 body: JSON.stringify({ promo_code: promoCode })
             })
@@ -681,7 +683,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     window.logout = function() {
-        window.location.href = baseUrl + 'logout';
+        window.location.href = baseUrl + '/users/logout/';
     }
 
     // Функции для работы с промокодом
@@ -721,6 +723,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     window.applyPromo = async function() {
         const promoCode = document.getElementById('promo-code').value.trim();
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
         if (!promoCode) {
             showPromoError('Введите промокод');
             return;
@@ -731,16 +734,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         try {
-            const response = await fetch(baseUrl + 'apply_promo', {
+            const response = await fetch(baseUrl + '/users/apply_promo/', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
                 },
                 body: JSON.stringify({ promo_code: promoCode })
             });
 
             const data = await response.json();
-
+            console.log(data);
             if (response.ok && data.status === 'success') {
                 showPromoError('Промокод активирован!', true);
                 sessionStorage.setItem('promoCode', promoCode);

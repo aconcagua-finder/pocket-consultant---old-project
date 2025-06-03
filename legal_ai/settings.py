@@ -1,5 +1,7 @@
 import os
 import environ
+import sys
+import loguru
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -27,13 +29,16 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'crispy_forms',
     'crispy_bootstrap5',
+    'corsheaders',
     'legal_ai.core',
     'legal_ai.users',
     'legal_ai.chat',
     'legal_ai.feedback',
+    'legal_ai.payments',
 ]
 
 MIDDLEWARE = [
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -79,18 +84,42 @@ env = environ.Env(
     POSTGRES_PASSWORD=(str),
     DATABASE_HOST=(str),
     DATABASE_PORT=(int),
+    BASE_URL=(str),
+    EVIRONMENT=(str),
+    YOOKASSA_SECRET_KEY=str,
+    YOOKASSA_SHOP_ID=str,
+    EMAIL_BACKEND=str,
+    EMAIL_HOST=str,  # Например, smtp.gmail.com
+    EMAIL_PORT=int,
+    EMAIL_USE_TLS=bool,
+    EMAIL_HOST_USER=str,
+    EMAIL_HOST_PASSWORD=str,
+    DEFAULT_FROM_EMAIL=str,
 )
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': env('POSTGRES_DB'),
-        'USER': env('POSTGRES_USER'),
-        'PASSWORD': env('POSTGRES_PASSWORD'),
-        'HOST': env('DATABASE_HOST'),
-        'PORT': 5432,
+ENVIRONMENT = env('ENVIRONMENT')
+
+BASE_URL = env('BASE_URL')
+
+
+if ENVIRONMENT == 'local':
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',  # Путь к файлу базы данных
+        }
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql_psycopg2',
+            'NAME': env('POSTGRES_DB'),
+            'USER': env('POSTGRES_USER'),
+            'PASSWORD': env('POSTGRES_PASSWORD'),
+            'HOST': env('DATABASE_HOST'),
+            'PORT': env('DATABASE_PORT'),
+        }
+    }
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -138,32 +167,72 @@ AUTH_USER_MODEL = 'users.User'
 PERPLEXITY_API_KEY = os.getenv('PERPLEXITY_API_KEY')
 
 # Logging
-LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'json': {
-            '()': 'pythonjsonlogger.jsonlogger.JsonFormatter',
-        },
-    },
-    'handlers': {
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'logs' / 'legal_ai.log',
-            'formatter': 'json',
-        },
-        'console': {
-            'level': 'INFO',
-            'class': 'logging.StreamHandler',
-            'formatter': 'json',
-        },
-    },
-    'loggers': {
-        'django': {
-            'handlers': ['file', 'console'],
-            'level': 'INFO',
-            'propagate': True,
-        },
-    },
-} 
+
+# LOGGING = {
+#     'version': 1,
+#     'disable_existing_loggers': False,
+#     'formatters': {
+#         'json': {
+#             '()': 'pythonjsonlogger.jsonlogger.JsonFormatter',
+#         },
+#     },
+#     'handlers': {
+#         'file': {
+#             'level': 'INFO',
+#             'class': 'logging.FileHandler',
+#             'filename': BASE_DIR / 'logs' / 'legal_ai.log',
+#             'formatter': 'json',
+#         },
+#         'console': {
+#             'level': 'DEBUG',
+#             'class': 'logging.StreamHandler',
+#             'formatter': 'json',
+#         },
+#     },
+#     'loggers': {
+#         'django': {
+#             'handlers': ['file', 'console'],
+#             'level': 'DEBUG',
+#             'propagate': True,
+#         },
+#     },
+# }
+#
+# LOGGER = logging.getLogger('django')
+
+LOGGER = loguru.logger
+LOGGER.remove()  # Удаляем все предыдущие обработчики логов
+LOGGER.add(sink=sys.stdout, level='DEBUG')  # Все логи от DEBUG и выше в stdout
+LOGGER.add(  # системные логи в файл
+    sink=f'{BASE_DIR}/logs/logs.json',
+    format="{time} {level} {message}",
+    serialize=True,
+    level='DEBUG',
+    rotation='2 MB',
+    compression="zip",
+    enqueue=True,
+    backtrace=True,
+    diagnose=True
+)
+
+CSRF_TRUSTED_ORIGINS = [
+    env('BASE_URL'),
+    'https://peaceful-severely-quail.ngrok-free.app'
+]
+
+CORS_ALLOWED_ORIGINS = [
+    env('BASE_URL'),
+    "https://peaceful-severely-quail.ngrok-free.app",
+]
+
+YOOKASSA_SHOP_ID = env('YOOKASSA_SHOP_ID')
+YOOKASSA_SECRET_KEY = env('YOOKASSA_SECRET_KEY')
+
+
+EMAIL_BACKEND = env('EMAIL_BACKEND')
+EMAIL_HOST = env('EMAIL_HOST')
+EMAIL_PORT = env('EMAIL_PORT')
+EMAIL_USE_TLS = env('EMAIL_USE_TLS')
+EMAIL_HOST_USER = env('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')

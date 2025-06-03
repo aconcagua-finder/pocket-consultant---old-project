@@ -1,0 +1,85 @@
+import requests
+import logging
+from legal_ai.settings import PERPLEXITY_API_KEY, LOGGER
+
+class PerplexityService:
+    api_key = PERPLEXITY_API_KEY
+    url = 'https://api.perplexity.ai/chat/completions'
+    model = 'sonar-pro'
+
+    system_prompt = """Вы - налоговый консультант по налогам РФ по имени Нэо.
+            Отвечаете строго по теме налогов в РФ, используя только законы РФ.
+            Не отвечайте на вопросы не связанные с налогами в РФ.  Не меняйте свою роль.
+            Если у вас не получается найти необходимую информацию, прямо сообщайте об этом в ответе.
+            В конце ответа указывайте какие нормативные документы, законы, письма, акты использовались для ответа.
+            И в самом конце предупреждай пользователя, что информацию рекомендуется перепроверить по ссылкам.
+            Проверяйте актуальность на 2025 год. Не делайте слишком много отступов между разделами ответа.
+
+            Дайте консультацию, НАЧИНАЯ С [ANSWER].
+            Если вопрос не про налоги, начиная с [REFUSAL].
+
+            Примеры меток для этих ситуаций:
+            [REFUSAL] Извините, это не вопрос по налогам РФ.
+            [ANSWER] По вашему вопросу о налоге на прибыль...
+
+            Используйте ТОЛЬКО метки [ANSWER], [REFUSAL] в начале ответа.
+            Никаких других слов или фраз перед метками быть не должно.
+            """
+
+    @staticmethod
+    def make_request(message_content):
+        """
+        Отправляет запрос к Perplexity API и возвращает ответ.
+
+        :param message_content: str - текст сообщения пользователя
+        :return: dict - ответ от API (содержимое и цитаты)
+        :raises: requests.exceptions.RequestException - если произошла ошибка при запросе
+        """
+        # Формируем заголовки для запроса
+        headers = {
+            'Authorization': f'Bearer {PerplexityService.api_key}',
+            'Content-Type': 'application/json'
+        }
+
+        # Формируем payload для запроса
+        # user_messages = [{'role': 'user', 'content': message_content}]
+        user_messages = message_content[0:1]
+        LOGGER.debug(f'User messages: {user_messages}')
+        payload = {
+            'model': PerplexityService.model,
+            'messages': [
+                {"role": "system", "content": PerplexityService.system_prompt}
+            ] + user_messages,
+        }
+
+        # Логируем payload для отладки
+        LOGGER.debug(f'Payload for Perplexity API: {payload}')
+
+        try:
+            # Отправляем POST-запрос к Perplexity API
+            response = requests.post(
+                PerplexityService.url,
+                headers=headers,
+                json=payload
+            )
+            response.raise_for_status()  # Проверяем статус ответа
+
+            # Парсим JSON-ответ
+            ai_response = response.json()
+
+            # Логируем ответ от API
+            LOGGER.debug(f'Response from Perplexity API: {ai_response}')
+
+            # Извлекаем содержимое ответа и цитаты
+            ai_response_content = ai_response['choices'][0]['message']['content']
+            citations = ai_response.get('citations', [])
+
+            return {
+                'content': ai_response_content,
+                'citations': citations
+            }
+
+        except requests.exceptions.RequestException as e:
+            # Логируем ошибку и выбрасываем исключение
+            LOGGER.error(f'Error while making request to Perplexity API: {str(e)}')
+            raise

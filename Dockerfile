@@ -1,5 +1,6 @@
 # Используем официальный образ Python
-FROM python:3.12-alpine
+FROM python:3.10-slim
+
 
 # Устанавливаем зависимости для PostgreSQL и других необходимых пакетов
 RUN apt-get update && apt-get install -y \
@@ -8,6 +9,9 @@ RUN apt-get update && apt-get install -y \
     libpangocairo-1.0-0 \
     libgdk-pixbuf-2.0-0 \
     libffi-dev \
+    libpq-dev \
+    python3-dev \ 
+    build-essential \
     shared-mime-info \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*

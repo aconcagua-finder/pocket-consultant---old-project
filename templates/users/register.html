@@ -1,5 +1,5 @@
 {% extends 'base.html' %} {% load crispy_forms_tags %} {% block title %}Регистрация - Legal AI{% endblock %} {% block content %}
-<div class="row justify-content-center">
+<div class="row justify-content-center my-body">
     <div class="col-md-6">
         <div class="card">
             <div class="card-header">
@@ -19,4 +19,24 @@
         </div>
     </div>
 </div>
+<style>
+    body, footer, .bg-light, .card{
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #1D1E2C!important;
+        color: white;
+    }
+
+    .form-text {
+        color: white;
+    }
+
+        .btn-primary{
+        background: #5E5FEE;
+        border-radius: 12px;
+    }
+
+    #id_password1_helptext {
+        display: none;
+    }
+</style>
 {% endblock %}

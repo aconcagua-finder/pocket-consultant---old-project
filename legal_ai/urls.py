@@ -6,7 +6,8 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include('legal_ai.core.urls')),
-    path('users/', include('legal_ai.users.urls')),
-    path('chat/', include('legal_ai.chat.urls')),
+    path('users/', include(('legal_ai.users.urls', 'users'), namespace='users')),
+    path('chat/', include(('legal_ai.chat.urls', 'chat'), namespace='chat')),
     path('feedback/', include('legal_ai.feedback.urls')),
-] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT) 
+    path('payments/', include('legal_ai.payments.urls')),
+] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
