@@ -36,7 +36,7 @@
 
     <div class="main-container">
         <div id="conversations-panel">
-            <div class="app-title">Налоговый Эксперт Онлайн</div>
+            <div class="app-title">Карманный консультант</div>
             <div class="beta-badge">бета</div>
             <div class="panel-title">История диалогов</div>
             <div class="conversations-list">
@@ -306,41 +306,144 @@
         return form.querySelector('[name="csrfmiddlewaretoken"]').value;
     }
 
-    // Функция для создания нового диалога
-    function startNewChat() {
+<!--    // Функция для создания нового диалога-->
+<!--    function startNewChat() {-->
 
+<!--        const csrfToken = getCsrfTokenCommon();-->
+
+<!--        fetch('/chat/create_new_chat/', {-->
+<!--            method: 'POST',-->
+<!--            headers: {-->
+<!--                'Content-Type': 'application/json',-->
+<!--                'X-CSRFToken': csrfToken-->
+<!--            },-->
+<!--            body: JSON.stringify({})-->
+<!--        })-->
+<!--        .then(response => response.json())-->
+<!--        .then(data => {-->
+<!--            console.log(data);-->
+<!--            if (data.success) {-->
+<!--                // Обновляем текущий диалог-->
+<!--                window.currentChatId = data.chat_id;-->
+<!--                console.log('Текущий диалог:', window.currentChatId);-->
+<!--                // Очищаем поле ввода и чат-->
+<!--                document.getElementById('message').value = '';-->
+
+<!--                document.getElementById('chat').innerHTML = `-->
+<!--                    <div class="message assistant">-->
+<!--                        <div class="label">Карманный консультант</div>-->
+<!--                        <div class="message-bubble">-->
+<!--                            Здравствуйте! Задайте ваш вопрос по теме налогов.-->
+<!--                            Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.-->
+<!--                        </div>-->
+<!--                    </div>-->
+<!--                `;-->
+
+<!--                // Добавляем новый диалог в историю диалогов-->
+<!--                addConversationToHistory(data.chat_id, '');-->
+
+<!--            } else {-->
+<!--                alert('Не удалось создать новый диалог.');-->
+<!--            }-->
+<!--        })-->
+<!--        .catch(error => {-->
+<!--            console.error('Ошибка:', error);-->
+<!--            alert('Произошла ошибка при создании нового диалога.');-->
+<!--        });-->
+<!--    }-->
+    // Функция для добавления нового диалога в историю диалогов
+    function addConversationToHistory(chatId, title) {
+        const conversationsList = document.querySelector('.conversations-list');
+        const conversationItem = document.createElement('div');
+        conversationItem.classList.add('conversation-item');
+        conversationItem.onclick = () => loadConversation(chatId);
+        conversationItem.innerHTML = `
+            <div id="${chatId}" class="conversation-time">${new Date().toLocaleDateString()}</div>
+            <div class="conversation-title">${title || 'Новый диалог'}</div>
+        `;
+        conversationsList.insertBefore(conversationItem, conversationsList.firstChild);
+    }
+
+async function startNewChat() {
+    try {
+        console.log("[1/4] Получение CSRF токена...");
         const csrfToken = getCsrfTokenCommon();
-        console.log(csrfToken);
+        if (!csrfToken) throw new Error("CSRF токен не получен");
 
-        fetch('/chat/create_new_chat/', {
+        console.log("[2/4] Отправка запроса...");
+        const response = await fetch('/chat/create_new_chat/', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': csrfToken
             },
             body: JSON.stringify({})
-        })
-        .then(response => response.json())
-        .then(data => {
-            console.log(data);
-            if (data.success) {
-                // Обновляем текущий диалог
-                currentChatId = data.chat_id;
-                // Очищаем поле ввода и чат
-                document.getElementById('message').value = '';
-                document.getElementById('chat').innerHTML = '';
-                // Добавляем новый диалог в историю диалогов
-                addConversationToHistory(data.chat_id, '');
-
-            } else {
-                alert('Не удалось создать новый диалог.');
-            }
-        })
-        .catch(error => {
-            console.error('Ошибка:', error);
-<!--            alert('Произошла ошибка при создании нового диалога.');-->
         });
+
+        if (!response.ok) {
+            const text = await response.text();
+            throw new Error(`HTTP ${response.status}: ${text}`);
+        }
+
+        console.log("[3/4] Обработка ответа...");
+        const data = await response.json();
+        if (!data.success) {
+            throw new Error(data.error || "Неизвестная ошибка сервера");
+        }
+
+        console.log("[4/4] Обновление интерфейса...");
+        // --- Глобальные переменные ---
+        window.currentChatId = data.chat_id;
+        console.log("Текущий chat_id:", window.currentChatId);
+
+        // --- Очистка поля ввода ---
+        const messageInput = document.getElementById('message');
+        if (!messageInput) {
+            console.warn("Элемент #message не найден");
+        } else {
+            messageInput.value = '';
+        }
+
+        // --- Обновление чата ---
+        const chatElement = document.getElementById('chat');
+        if (!chatElement) {
+            throw new Error("Элемент #chat не найден в DOM");
+        }
+
+        chatElement.innerHTML = `
+            <div class="message assistant">
+                <div class="label">Карманный консультант</div>
+                <div class="message-bubble">
+                    Здравствуйте! Задайте ваш вопрос по теме налогов.
+                    Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.
+                </div>
+            </div>
+        `;
+
+        // --- История диалогов ---
+        if (typeof window.addConversationToHistory !== 'function') {
+            console.warn("Функция addConversationToHistory не определена");
+        } else {
+            window.addConversationToHistory(data.chat_id, 'Новый диалог');
+        }
+
+        console.log("Новый чат успешно создан!");
+        return true;
+
+    } catch (error) {
+        console.error("Ошибка в startNewChat:", {
+            name: error.name,
+            message: error.message,
+            stack: error.stack
+        });
+        alert(`Ошибка: ${error.message}`);
+        return false;
     }
+}
+
+
+
+
 
 
     function scrollToBottom() {
@@ -355,7 +458,7 @@
         typingDiv.className = 'message assistant';
         typingDiv.id = 'typing';
         typingDiv.innerHTML = `
-            <div class="label">Налоговый консультант</div>
+            <div class="label">Карманный консультант</div>
             <div class="message-bubble">
                 Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[0]}
             </div>
@@ -545,7 +648,7 @@
                 data.assistant_message.trim().toLowerCase().startsWith('[ask]');
             chat.innerHTML += `
                 <div class="message assistant" message-id="${data.message_id}">
-                    <div class="label">Налоговый консультант</div>
+                    <div class="label">Карманный консультант</div>
                     <div class="message-bubble">${formatMessage(data.assistant_message)}</div>
                     ${!shouldHideSources && data.citations && data.citations.length > 0 ? displayCitations(data.citations) : ''}
                     <div class="feedback-form">
@@ -571,7 +674,7 @@
 
             chat.innerHTML += `
                 <div class="message assistant">
-                    <div class="label">Налоговый консультант</div>
+                    <div class="label">Карманный консультант</div>
                     <div class="message-bubble">Извините, произошла ошибка. Попробуйте еще раз.</div>
                 </div>
             `;
@@ -641,14 +744,14 @@ function addMessageToChat(pk, message, citations, sender) {
                 message.trim().toLowerCase().startsWith('[ask]');
     if (sender === 'human') {
         messageElement.innerHTML = `
-            <div class="label">${sender === 'human' ? 'Вы' : 'Налоговый консультант'}</div>
+            <div class="label">${sender === 'human' ? 'Вы' : 'Карманный консультант'}</div>
             <div class="message-bubble">
                 ${formatMessage(message)}
             </div>
         `;
     } else if (sender === 'assistant') {
         messageElement.innerHTML = `
-            <div class="label">${sender === 'human' ? 'Вы' : 'Налоговый консультант'}</div>
+            <div class="label">${sender === 'human' ? 'Вы' : 'Карманный консультант'}</div>
             <div class="message-bubble">
                 ${formatMessage(message)}
             </div>
@@ -668,18 +771,6 @@ function addMessageToChat(pk, message, citations, sender) {
     chat.scrollTop = chat.scrollHeight;
 }
 
-    // Функция для добавления нового диалога в историю диалогов
-    function addConversationToHistory(chatId, title) {
-        const conversationsList = document.querySelector('.conversations-list');
-        const conversationItem = document.createElement('div');
-        conversationItem.classList.add('conversation-item');
-        conversationItem.onclick = () => loadConversation(conv_data_json);
-        conversationItem.innerHTML = `
-            <div id="${conv_data_json.chatId}" class="conversation-time">${new Date().toLocaleDateString()}</div>
-            <div class="conversation-title">${title || 'Новый диалог'}</div>
-        `;
-        conversationsList.insertBefore(conversationItem, conversationsList.firstChild);
-    }
 
     // Функция для загрузки диалога
     function loadConversation(chatId) {
@@ -840,7 +931,8 @@ function addMessageToChat(pk, message, citations, sender) {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken
+                    'X-CSRFToken': csrfToken,
+                    'Accept': 'application/json'
                 },
                 body: JSON.stringify({
                     'email': email,
@@ -989,6 +1081,53 @@ function showPromoErrorInProfile(message, isSuccess = false) {
         errorDiv.style.display = 'none';
     }, 5000);
 }
+
+
+function showWelcomeMessage(chatElement) {
+    if (!chatElement || !(chatElement instanceof HTMLElement)) return;
+
+    // 1. Создаём сообщение
+    const welcomeMsg = document.createElement('div');
+    welcomeMsg.className = 'message assistant';
+    welcomeMsg.innerHTML = `
+        <div class="label">Карманный консультант</div>
+        <div class="message-bubble">
+            Здравствуйте! Задайте ваш вопрос по теме налогов.
+            Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.
+        </div>
+    `;
+
+    // 2. Добавляем в начало чата
+    chatElement.prepend(welcomeMsg);
+
+    // 3. Защита от удаления (простая версия)
+    let isLocked = true;
+    const cleanup = () => { isLocked = false; };
+
+    // Авторазблокировка через 5 сек
+    setTimeout(cleanup, 5000);
+
+    // 4. Перехватываем изменения (корректная реализация)
+    const originalInnerHTML = Object.getOwnPropertyDescriptor(
+        Element.prototype, 'innerHTML'
+    );
+
+    Object.defineProperty(chatElement, 'innerHTML', {
+        set: function(value) {
+            if (!isLocked) {
+                originalInnerHTML.set.call(this, value);
+            }
+        },
+        get: function() {
+            return originalInnerHTML.get.call(this);
+        },
+        configurable: true
+    });
+
+    // Для отладки
+    console.log('Сообщение добавлено и защищено от перезаписи');
+}
+showWelcomeMessage(document.getElementById('chat'));
 </script>
 </body>
 </html>

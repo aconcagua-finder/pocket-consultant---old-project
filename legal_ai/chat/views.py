@@ -31,7 +31,9 @@ def chat_view(request):
     conversations_html = ""
     for conv in conversations:
         first_message = conv.messages.all().first()
+
         title = first_message.content[:50] if first_message else "Новый диалог"
+        title = title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
         messages_data = []
 
         for msg in conv.messages.all():
@@ -187,6 +189,7 @@ def get_conversation_history(request, conversation_id):
         data = []
         #data = list(messages.values('pk', 'content', 'is_user', 'created_at'))
         for message in messages:
+
             data.append({
                 'pk': message.pk,
                 'content': message.content,
