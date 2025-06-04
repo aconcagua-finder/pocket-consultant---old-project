@@ -393,8 +393,8 @@ async function startNewChat() {
 
         console.log("[4/4] Обновление интерфейса...");
         // --- Глобальные переменные ---
-        window.currentChatId = data.chat_id;
-        console.log("Текущий chat_id:", window.currentChatId);
+        currentChatId = data.chat_id;
+        console.log("Текущий chat_id:", currentChatId);
 
         // --- Очистка поля ввода ---
         const messageInput = document.getElementById('message');
@@ -601,7 +601,7 @@ async function startNewChat() {
 
         // Логируем полезную нагрузку перед отправкой запроса
         console.log('Request payload:', JSON.stringify({
-            messages: currentMessages,
+            messages: currentMessages.slice(-1),
             settings: {
                 max_tokens: 4096,
                 temperature: 0.7
@@ -622,7 +622,7 @@ async function startNewChat() {
                 },
                 body: JSON.stringify({
                     chat_id: currentChatId,
-                    messages: currentMessages,
+                    messages: currentMessages.slice(-1),
                     settings: {
                         max_tokens: 4096,
                         temperature: 0.7
@@ -678,6 +678,7 @@ async function startNewChat() {
                     <div class="message-bubble">Извините, произошла ошибка. Попробуйте еще раз.</div>
                 </div>
             `;
+            chat_div.style.display = "block";
             scrollToBottom();
         }
     }
