@@ -135,7 +135,7 @@ def send_message(request):
 
        if not is_first_message:
             from legal_ai.tasks import compress_ai_message
-            compress_ai_message.delay(ai_message.id)
+            compress_ai_message(ai_message.id)
             LOGGER.debug(f'Scheduling compression for message {ai_message.id}')
        else:
             LOGGER.debug(f'Skipping compression for first AI message {ai_message.id} (clarifying questions)')
