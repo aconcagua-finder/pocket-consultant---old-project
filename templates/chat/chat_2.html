@@ -6,8 +6,9 @@
     <title>Карманный Консультант</title>
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-          <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+    <link rel="stylesheet" href="{% static 'css/chat.css' %}">
     <link rel="icon" href="/static/landing/static/images/favicon.ico">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 
 <body>
@@ -23,10 +24,10 @@
                 <img src="{% static 'images/upgrade-tariff.png' %}" alt="Подключить тариф">
                 <span>Подключить тариф</span>
             </div>
-<!--            <div class="icon" onclick="enterPromo()">-->
-<!--                <img src="{% static 'images/promocode.png' %}" alt="Ввести промокод">-->
-<!--                <span>Ввести промокод</span>-->
-<!--            </div>-->
+            <!--            <div class="icon" onclick="enterPromo()">-->
+            <!--                <img src="{% static 'images/promocode.png' %}" alt="Ввести промокод">-->
+            <!--                <span>Ввести промокод</span>-->
+            <!--            </div>-->
             <div class="icon" onclick="showFeedbackModal()">
                 <img src="{% static 'images/feedback.png' %}" alt="Обратная связь">
                 <span>Обратная связь</span>
@@ -52,10 +53,10 @@
                         <img src="{% static 'images/personal-area.png' %}" alt="test-account">
                         <div class="tooltip">Личный кабинет</div>
                     </button>
-<!--                    <button class="action-button" onclick="enterPromo()">-->
-<!--                        <img src="{% static 'images/promocode.png' %}" alt="discount&#45;&#45;v1">-->
-<!--                        <div class="tooltip">Ввести промокод</div>-->
-<!--                    </button>-->
+                    <!--                    <button class="action-button" onclick="enterPromo()">-->
+                    <!--                        <img src="{% static 'images/promocode.png' %}" alt="discount&#45;&#45;v1">-->
+                    <!--                        <div class="tooltip">Ввести промокод</div>-->
+                    <!--                    </button>-->
                     <button class="action-button" onclick="upgradeToPro()">
                         <img src="{% static 'images/upgrade-tariff.png' %}" alt="login-rounded-up">
                         <div class="tooltip">Перейти на платный тариф</div>
@@ -71,10 +72,11 @@
         <div id="chat"></div>
 
         <div id="chat-form" class="input-container">
-            <form  onsubmit="return false;">
+            <form onsubmit="return false;">
                 <div class="input-row">
                     {% csrf_token %}
-                    <input type="text" id="message" placeholder="Задайте вопрос по налогам..." value="" maxlength="60000">
+                    <input type="text" id="message" placeholder="Задайте вопрос по налогам..." value=""
+                           maxlength="60000">
                     <button onclick="sendMessage(event)" class="send-button">
                         <span class="button-text">Отправить</span>
                         <img src="{% static 'images/send-message.png' %}" alt="filled-sent" class="send-icon">
@@ -99,7 +101,7 @@
 
         <div class="feedback-success">Спасибо за вашу обратную связь!</div>
 
-<!--        <script src="{% static 'app.js' %}?v=1.1"></script>-->
+        <!--        <script src="{% static 'app.js' %}?v=1.1"></script>-->
 
         <div id="profile-modal" class="modal-window" style="display: none;">
             <div class="modal-content">
@@ -204,7 +206,7 @@
                             <div class="feature">✓ Базовые консультации по налогам</div>
                             <div class="feature">✓ Базовая модель ИИ</div>
                         </div>
-<!--                        <div class="current-plan-badge">Ваш тариф</div>-->
+                        <!--                        <div class="current-plan-badge">Ваш тариф</div>-->
                     </div>
 
                     <div class="tariff-card">
@@ -223,9 +225,9 @@
                             <input type="hidden" name="tariff_name" value="Premium">
                             <input type="hidden" name="payment_period" value="monthly">
                             <!-- Скрытый input с значением по умолчанию -->
-<!--                            <button type="submit" class="btn btn-primary">Подключить тариф</button>-->
+                            <!--                            <button type="submit" class="btn btn-primary">Подключить тариф</button>-->
                         </form>
-<!--                        <div class="coming-soon">Скоро</div>-->
+                        <!--                        <div class="coming-soon">Скоро</div>-->
                     </div>
                 </div>
 
@@ -414,7 +416,7 @@ async function startNewChat() {
             <div class="message assistant">
                 <div class="label">Карманный консультант</div>
                 <div class="message-bubble">
-                    Здравствуйте! Задайте ваш вопрос по теме налогов.
+                    Здравствуйте! Задайте ваш юридический вопрос.
                     Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.
                 </div>
             </div>
@@ -652,8 +654,8 @@ async function startNewChat() {
                     <div class="message-bubble">${formatMessage(data.assistant_message)}</div>
                     ${!shouldHideSources && data.citations && data.citations.length > 0 ? displayCitations(data.citations) : ''}
                     <div class="feedback-form">
-                        <span class="feedback-icon thumbs-up" onclick="sendFeedback('${data.message_id}', 'good')">&#128077;</span>
-                        <span class="feedback-icon thumbs-down" onclick="showCommentForm('${data.message_id}')">&#128078;</span>
+                <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')"><i class="far fa-thumbs-up"></i></span>
+                <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')"><i class="far fa-thumbs-down"></i></span>
                         <div id="comment-form-${data.message_id}" style="display:none;">
                             <textarea id="comment-${data.message_id}" placeholder="Введите комментарий..."></textarea>
                             <button onclick="sendFeedback('${data.message_id}', 'bad')">Отправить</button>
@@ -672,12 +674,24 @@ async function startNewChat() {
                 document.getElementById('typing').remove();
             }
 
-            chat.innerHTML += `
-                <div class="message assistant">
-                    <div class="label">Карманный консультант</div>
-                    <div class="message-bubble">Извините, произошла ошибка. Попробуйте еще раз.</div>
-                </div>
-            `;
+            if (error?.error == 'Request limit exceeded') {
+                chat.innerHTML += `
+                    <div class="message assistant">
+                        <div class="label">Карманный консультант</div>
+                        <div class="message-bubble">Извините, Вы достигли лимита запросов.</div>
+                    </div>
+                `;
+            }
+            else {
+                chat.innerHTML += `
+                    <div class="message assistant">
+                        <div class="label">Карманный консультант</div>
+                        <div class="message-bubble">Извините, произошла ошибка. Попробуйте еще раз. Возможно вы достигли лимита запросов</div>
+                    </div>
+                `;
+            }
+
+
             chat_div.style.display = "block";
             scrollToBottom();
         }
@@ -758,8 +772,8 @@ function addMessageToChat(pk, message, citations, sender) {
             </div>
             ${!shouldHideSources && citations.length > 0 ? displayCitations(citations) : ''}
             <div class="feedback-form">
-                <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')">&#128077;</span>
-                <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')">&#128078;</span>
+                <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')"><i class="far fa-thumbs-up"></i></span>
+                <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')"><i class="far fa-thumbs-down"></i></span>
                 <div id="comment-form-${pk}" style="display:none;">
                     <textarea id="comment-${pk}" placeholder="Введите комментарий..."></textarea>
                     <button onclick="sendFeedback('${pk}', 'bad')">Отправить</button>
@@ -1093,8 +1107,7 @@ function showWelcomeMessage(chatElement) {
     welcomeMsg.innerHTML = `
         <div class="label">Карманный консультант</div>
         <div class="message-bubble">
-            Здравствуйте! Задайте ваш вопрос по теме налогов.
-            Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.
+            Здравствуйте! Задайте ваш юридический вопрос. Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.
         </div>
     `;
 
@@ -1130,5 +1143,28 @@ function showWelcomeMessage(chatElement) {
 }
 showWelcomeMessage(document.getElementById('chat'));
 </script>
+<style>
+.feedback-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.feedback-icon:hover {
+  background-color: #f0f0f0;
+  transform: scale(1.1);
+}
+
+.feedback-icon i {
+  font-size: 18px;
+  color: #8a8bb7;
+}
+
+</style>
 </body>
 </html>
