@@ -64,7 +64,7 @@
                 </div>
                 <form id="new-chat-form" class="new-chat-form">
                     {% csrf_token %}
-                    <button onclick="startNewChat()" class="new-chat-btn">Новый диалог</button>
+                    <button type="button" onclick="startNewChat()" class="new-chat-btn">Новый диалог</button>
                 </form>
             </div>
         </div>
@@ -93,8 +93,8 @@
                 <input type="email" id="feedback-email" placeholder="Ваш email">
                 <textarea id="feedback-text" placeholder="Опишите ваши впечатления..."></textarea>
                 <div class="modal-buttons">
-                    <button onclick="submitFeedback()" class="submit-button">Отправить</button>
-                    <button onclick="hideFeedback()" class="secondary-button">Закрыть</button>
+                    <button type="button" onclick="submitFeedback()" class="submit-button">Отправить</button>
+                    <button type="button" onclick="hideFeedback()" class="secondary-button">Закрыть</button>
                 </div>
             </form>
         </div>
@@ -368,17 +368,20 @@
 
 async function startNewChat() {
     try {
-        console.log("[1/4] Получение CSRF токена...");
-        const csrfToken = getCsrfTokenCommon();
-        if (!csrfToken) throw new Error("CSRF токен не получен");
+        const form = document.getElementById('new-chat-form');
+            if (!form) return null;
 
-        console.log("[2/4] Отправка запроса...");
+        // Ищем скрытый input с CSRF токеном
+        const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+        const csrfToken = csrfInput.value;
         const response = await fetch('/chat/create_new_chat/', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRFToken': csrfToken
+                'X-CSRFToken': csrfToken,
+                'Accept': 'application/json'
             },
+            credentials: 'include',
             body: JSON.stringify({})
         });
 
@@ -442,10 +445,6 @@ async function startNewChat() {
         return false;
     }
 }
-
-
-
-
 
 
     function scrollToBottom() {
@@ -602,14 +601,6 @@ async function startNewChat() {
         scrollToBottom();
 
         // Логируем полезную нагрузку перед отправкой запроса
-        console.log('Request payload:', JSON.stringify({
-            messages: currentMessages.slice(-1),
-            settings: {
-                max_tokens: 4096,
-                temperature: 0.7
-            }
-        }, null, 2));
-
         const typingInterval = showTypingIndicator();
         const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
         chat_div = document.getElementById('chat-form');
@@ -633,7 +624,6 @@ async function startNewChat() {
             });
 
             const data = await response.json();
-            console.log('Server response:', data);
             clearInterval(typingInterval);
             document.getElementById('typing').remove();
 
@@ -749,7 +739,6 @@ function scrollToCustomSource(num) {
 
 // Функция для добавления сообщения в чат
 function addMessageToChat(pk, message, citations, sender) {
-    console.log('Добавление сообщения:', message, 'от:', sender);
     const chat = document.getElementById('chat');
     const messageElement = document.createElement('div');
     messageElement.classList.add('message', sender);
@@ -789,7 +778,6 @@ function addMessageToChat(pk, message, citations, sender) {
 
     // Функция для загрузки диалога
     function loadConversation(chatId) {
-        console.log('Загрузка диалога:', chatId);
         fetch(`/chat/get_conversation_history/${chatId}/`, {
             method: 'GET',
             headers: {
