@@ -496,7 +496,7 @@
 
        .message-bubble {
            max-width: 85%;
-           padding-left: 15px;
+           padding: 10px 20px;
            border-radius: 15px;
            margin: 5px 0;
           # white-space: pre-wrap;
@@ -526,7 +526,7 @@
        }
 
        .message-bubble p {
-           margin: 8px 0;
+           #margin: 8px 0;
        }
 
        .message-bubble ul,
@@ -996,6 +996,10 @@
     margin-bottom: 15px;
     cursor: pointer;
     font-size: 18px;
+}
+
+.feedback-form {
+    #margin-left: 20px;
 }
 
 .feedback-form textarea {
