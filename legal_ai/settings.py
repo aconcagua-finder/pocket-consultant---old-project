@@ -195,14 +195,19 @@ OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 # LOGGER = logging.getLogger('django')
 
 LOGGER = loguru.logger
-LOGGER.remove()  # Удаляем все предыдущие обработчики логов
-LOGGER.add(sink=sys.stdout, level='DEBUG')  # Все логи от DEBUG и выше в stdout
-LOGGER.add(  # системные логи в файл
-    sink=f'{BASE_DIR}/logs/logs.json',
+LOGGER.remove()
+LOGGER.add(sink=sys.stdout, level='DEBUG')
+
+# Создаем уникальное имя файла для каждого процесса
+process_id = os.getpid()
+log_filename = f'{BASE_DIR}/logs/logs_{process_id}.json'
+
+LOGGER.add(
+    sink=log_filename,
     format="{time} {level} {message}",
     serialize=True,
     level='DEBUG',
-    rotation='2 MB',
+    rotation='5 MB', 
     compression="zip",
     enqueue=True,
     backtrace=True,
@@ -219,6 +224,8 @@ CORS_ALLOWED_ORIGINS = [
     env('BASE_URL'),
     "https://peaceful-severely-quail.ngrok-free.app",
 ]
+
+OPENAI_PROXY_URL = 'https://turkish.cfu24.ru/get-gpt-answer/'
 
 YOOKASSA_SHOP_ID = env('YOOKASSA_SHOP_ID')
 YOOKASSA_SECRET_KEY = env('YOOKASSA_SECRET_KEY')

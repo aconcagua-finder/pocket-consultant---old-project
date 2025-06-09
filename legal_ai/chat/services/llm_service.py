@@ -1,7 +1,7 @@
 import requests
 import json
 import logging
-from legal_ai.settings import PERPLEXITY_API_KEY, OPENAI_API_KEY, LOGGER, PERPLEXITY_SEARCH_DOMAINS
+from legal_ai.settings import PERPLEXITY_API_KEY, OPENAI_API_KEY, LOGGER, PERPLEXITY_SEARCH_DOMAINS, OPENAI_PROXY_URL
 from typing import Dict, List, Any
 from .prompts import VALIDATION_PROMPT, SYSTEM_PROMPT, FIRST_MESSAGE_SYSTEM_PROMPT, PROMPT_COMPRESSION
 
@@ -9,19 +9,15 @@ class QuestionValidator:
     """
     Класс для проверки вопроса на соответствие тематике (правовые/административные вопросы РФ)
     """
-    API_URL = "https://api.openai.com/v1/chat/completions"
+    API_URL = OPENAI_PROXY_URL
     API_KEY = OPENAI_API_KEY
     MODEL = "gpt-4.1-mini"
 
     @classmethod
     def validate_question(cls, question_text: str) -> Dict[str, Any]:
-        """
-        Проверяет вопрос на соответствие тематике
-        """
         try:
             headers = {
-                "Authorization": f"Bearer {cls.API_KEY}",
-                "Content-Type": "application/json"
+                "Authorization": f"Bearer {cls.API_KEY}"
             }
             
             payload = {
@@ -30,14 +26,16 @@ class QuestionValidator:
                     {"role": "system", "content": VALIDATION_PROMPT},
                     {"role": "user", "content": question_text}
                 ],
-                "temperature": 0.2  # Низкая температура для детерминированных ответов
+                "temperature": 0.2
             }
             
             response = requests.post(cls.API_URL, headers=headers, json=payload)
             response.raise_for_status()
             
-            response_data = response.json()
-            analysis_text = response_data["choices"][0]["message"]["content"]
+            if response.status_code == 200 and response.json().get('success'):
+                analysis_text = response.json().get('answer')
+            else:
+                raise Exception(f"Proxy error: {response.status_code}")
             
             analysis_json = json.loads(analysis_text)
             return {
@@ -127,22 +125,17 @@ class LLMService:
     Сервис для выполнения вспомогательных операций с языковыми моделями,
     таких как сжатие текста, обобщение и т.д.
     """
-    API_URL = "https://api.openai.com/v1/chat/completions"
+    API_URL = OPENAI_PROXY_URL
     API_KEY = OPENAI_API_KEY
     MODEL = "gpt-4.1-nano"
 
     @classmethod
     def compress_message(cls, text: str) -> str:
-        """
-        Сжимает сообщение, сохраняя ключевую информацию, но удаляя детали, форматирование и источники.
-        """
         try:
             headers = {
-                "Authorization": f"Bearer {cls.API_KEY}",
-                "Content-Type": "application/json"
+                "Authorization": f"Bearer {cls.API_KEY}"
             }
             
-            # Создаем запрос к API с промптом для сжатия
             payload = {
                 "model": cls.MODEL,
                 "messages": [
@@ -153,10 +146,13 @@ class LLMService:
                 "max_tokens": 1024
             }
             
-            # Отправляем запрос к API
             response = requests.post(cls.API_URL, headers=headers, json=payload)
             response.raise_for_status()
-            compressed_text = response.json()["choices"][0]["message"]["content"]
+            
+            if response.status_code == 200 and response.json().get('success'):
+                compressed_text = response.json().get('answer')
+            else:
+                raise Exception(f"Proxy error: {response.status_code}")
             LOGGER.debug(f"Original size: {len(text)} chars, Compressed size: {len(compressed_text)} chars")
             
             return compressed_text
