@@ -206,7 +206,8 @@ LOGGER.add(  # системные логи в файл
     compression="zip",
     enqueue=True,
     backtrace=True,
-    diagnose=True
+    diagnose=True,
+    catch=True
 )
 
 CSRF_TRUSTED_ORIGINS = [
@@ -221,3 +222,14 @@ CORS_ALLOWED_ORIGINS = [
 
 YOOKASSA_SHOP_ID = env('YOOKASSA_SHOP_ID')
 YOOKASSA_SECRET_KEY = env('YOOKASSA_SECRET_KEY')
+
+PERPLEXITY_SEARCH_DOMAINS = [
+    "ivo.garant.ru",
+    "consultant.ru", 
+    "glavbukh.ru",
+    "kontur.ru",
+    "1jur.ru",
+    "cntd.ru",
+    "its.1c.ru",
+    "moedelo.org"
+]

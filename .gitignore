@@ -15,7 +15,6 @@ staticfiles/
 flask_sessions
 .venv
 .vscode
-venv
 auth_templates.py
 db.sqlite3
 index_templates.py

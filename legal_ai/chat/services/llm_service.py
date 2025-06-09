@@ -1,7 +1,7 @@
 import requests
 import json
 import logging
-from legal_ai.settings import PERPLEXITY_API_KEY, OPENAI_API_KEY, LOGGER
+from legal_ai.settings import PERPLEXITY_API_KEY, OPENAI_API_KEY, LOGGER, PERPLEXITY_SEARCH_DOMAINS
 from typing import Dict, List, Any
 from .prompts import VALIDATION_PROMPT, SYSTEM_PROMPT, FIRST_MESSAGE_SYSTEM_PROMPT, PROMPT_COMPRESSION
 
@@ -58,6 +58,7 @@ class PerplexityService:
     url = 'https://api.perplexity.ai/chat/completions'
     model = 'sonar-pro'
     system_prompt = SYSTEM_PROMPT
+    search_domains = PERPLEXITY_SEARCH_DOMAINS  # домены для поиска
 
     @staticmethod
     def make_request(message_content: str, conversation=None, is_first_message=False) -> Dict[str, Any]:
@@ -89,6 +90,7 @@ class PerplexityService:
         payload = {
             'model': PerplexityService.model,
             'messages': messages,
+            'search_domain_filter': PerplexityService.search_domains  #фильтр доменов
         }
 
         try:
@@ -108,6 +110,8 @@ class PerplexityService:
             ai_response = response.json()
             ai_response_content = ai_response['choices'][0]['message']['content']
             citations = ai_response.get('citations', [])
+            
+            LOGGER.debug(f'🔍 Perplexity поиск ограничен доменами: {", ".join(PerplexityService.search_domains)}')
 
             return {
                 'content': ai_response_content,
