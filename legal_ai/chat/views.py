@@ -12,22 +12,25 @@ from legal_ai.chat.services.llm_service import PerplexityService, QuestionValida
 
 @login_required
 def chat_view(request):
+    """Отображение страницы чата с историей диалогов"""
     user = request.user
-    conversations = Conversation.objects.filter(user=user).order_by('-created_at')[:30]
+    # Используем оптимизированный метод менеджера
+    conversations = Conversation.objects.get_user_conversations(user, limit=30)
 
     conversations_html = ""
     for conv in conversations:
-        first_message = conv.messages.all().first()
+        # Используем предзагруженное первое сообщение
+        first_message = conv.first_message_list[0] if hasattr(conv, 'first_message_list') and conv.first_message_list else None
         title = first_message.content[:50] if first_message else "Новый диалог"
+        
+        # Собираем данные для JS
         messages_data = []
-
         for msg in conv.messages.all():
-            role = 'User' if msg.is_user else 'Assistant'
-            message_data = {
-                'role': role,
+            messages_data.append({
+                'role': 'User' if msg.is_user else 'Assistant',
                 'content': msg.content
-            }
-            messages_data.append(message_data)
+            })
+        
         messages_json = mark_safe(json.dumps(messages_data))
         conversations_html += f"""
             <div class="conversation-item"
@@ -38,8 +41,6 @@ def chat_view(request):
             </div>
         """
 
-    LOGGER.debug(f'***************{conversations}****************')
-
     context = {
         'conversations_html': conversations_html,
         'user_email': user.email
@@ -47,116 +48,164 @@ def chat_view(request):
 
     return render(request, 'chat/chat_2.html', context)
 
+
 @login_required
 @require_POST
 def send_message(request):
-   """
-   Обработка сообщений пользователя (с логикой первого сообщения)
-   """
-   LOGGER.debug(f'send_message called with body: {request.body}')
-   try:
-       data = json.loads(request.body)
-       messages = data.get('messages', [])
-       if not messages or not messages[-1].get('content'):
-           return JsonResponse({'error': 'Message is required'}, status=400)
+    """Обработка отправки сообщения пользователя"""
+    LOGGER.debug(f'send_message called with body: {request.body}')
+    
+    try:
+        # 1. Валидация входных данных
+        data = _validate_request_data(request)
+        message_content = data['message_content']
+        conversation_id = data.get('conversation_id')
+        
+        # 2. Проверка существования диалога (если передан conversation_id)
+        if conversation_id:
+            try:
+                conversation = Conversation.objects.get(id=conversation_id, user=request.user)
+            except Conversation.DoesNotExist:
+                return JsonResponse({'error': 'Conversation not found'}, status=404)
+        else:
+            conversation = None
+        
+        # 3. Проверка тематики сообщения
+        if not _is_message_relevant(message_content):
+            return _create_refusal_response(conversation_id)
+        
+        # 4. Создание сообщения в БД (только для релевантных)
+        if conversation:
+            # Добавляем сообщение в существующий диалог
+            conversation.create_message(content=message_content, is_user=True)
+            user_messages_count = conversation.messages.filter(is_user=True).count()
+            is_first_message = user_messages_count == 1
+        else:
+            # Создаем новый диалог с первым сообщением
+            conversation = Conversation.objects.create_with_message(
+                user=request.user,
+                message_content=message_content
+            )
+            is_first_message = True
+        
+        LOGGER.debug(f'Conversation {conversation.id}: first_message={is_first_message}')
+        
+        # 5. Получение ответа от AI
+        ai_response = _process_ai_response(
+            message_content, 
+            conversation, 
+            is_first_message
+        )
+        
+        # 6. Сохранение ответа AI
+        ai_message = conversation.create_message(
+            content=ai_response['content'],
+            is_user=False
+        )
+        
+        # 7. Планирование сжатия (если нужно)
+        _schedule_compression_if_needed(ai_message, is_first_message)
+        
+        # 8. Формирование ответа
+        return JsonResponse({
+            'content': ai_response['content'],
+            'conversation_id': conversation.id,
+            'citations': ai_response.get('citations', [])
+        })
 
-       message_content = messages[-1].get('content')
-       conversation_id = data.get('conversation_id')
-       
-       if conversation_id:
-           try:
-               conversation = Conversation.objects.get(id=conversation_id, user=request.user)
-           except Conversation.DoesNotExist:
-               return JsonResponse({'error': 'Conversation not found'}, status=404)
-       else:
-           conversation = Conversation.objects.create(user=request.user)
+    except ValueError as e:
+        LOGGER.error(f'Validation error: {str(e)}')
+        return JsonResponse({'error': str(e)}, status=400)
+    except Exception as e:
+        LOGGER.error(f'Unexpected error: {str(e)}')
+        return JsonResponse({'error': 'Internal server error'}, status=500)
 
-       user_message = Message.objects.create(
-           conversation=conversation,
-           content=message_content,
-           is_user=True
-       )
 
-       user_messages_count = conversation.messages.filter(is_user=True).count()
-       is_first_message = user_messages_count == 1
+def _validate_request_data(request):
+    """Валидация входных данных запроса"""
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        raise ValueError('Invalid JSON format')
+    
+    messages = data.get('messages', [])
+    if not messages or not messages[-1].get('content'):
+        raise ValueError('Message is required')
+    
+    return {
+        'message_content': messages[-1].get('content'),
+        'conversation_id': data.get('conversation_id')
+    }
 
-       LOGGER.debug(f'CONVERSATION DEBUG:')
-       LOGGER.debug(f'  - Conversation ID: {conversation.id}')
-       LOGGER.debug(f'  - Is first message: {is_first_message}')
-       LOGGER.debug(f'  - Current message: "{message_content[:50]}..."')
 
-       LOGGER.debug('Validating message topic')
-       validation_result = QuestionValidator.validate_question(message_content)
-       is_topic_relevant = validation_result.get('should_answer', True)
-       
-       if not is_topic_relevant:
-           refusal_message = "Извините, я специализируюсь только на юридических и административных вопросах граждан РФ. Этот вопрос выходит за рамки моей экспертизы."
-           
-           Message.objects.create(
-               conversation=conversation,
-               content=refusal_message,
-               is_user=False
-           )
-           
-           return JsonResponse({
-               'content': refusal_message,
-               'conversation_id': conversation.id,
-               'citations': []
-           })
+def _is_message_relevant(message_content):
+    """Проверка соответствия сообщения тематике сервиса"""
+    LOGGER.debug('Validating message topic')
+    validation_result = QuestionValidator.validate_question(message_content)
+    return validation_result.get('should_answer', True)
 
-       # ОТПРАВЛЯЕМ ЗАПРОС С УЧЕТОМ ПЕРВОГО СООБЩЕНИЯ
-       LOGGER.debug('Sending request to PerplexityService')
-       
-       try:
-           if is_first_message:
-               ai_response = PerplexityService.make_request(
-                   message_content,
-                   conversation=None,
-                   is_first_message=True
-               )
-               LOGGER.debug('Used FIRST_MESSAGE mode')
-           else:
-               ai_response = PerplexityService.make_request(
-                   message_content,
-                   conversation=conversation,
-                   is_first_message=False
-               )
-               LOGGER.debug('Used normal mode with context')
-               
-       except Exception as e:
-           LOGGER.error(f'Error in PerplexityService: {str(e)}')
-           return JsonResponse({'error': 'Internal server error'}, status=500)
 
-       ai_message = Message.objects.create(
-           conversation=conversation,
-           content=ai_response['content'],
-           is_user=False
-       )
+def _create_refusal_response(conversation_id):
+    """Создание ответа с отказом (без сохранения в БД)"""
+    refusal_message = (
+        "Извините, я специализируюсь только на юридических и административных "
+        "вопросах граждан РФ. Этот вопрос выходит за рамки моей экспертизы."
+    )
+    
+    return JsonResponse({
+        'content': refusal_message,
+        'conversation_id': conversation_id if conversation_id else None,
+        'citations': []
+    })
 
-       if not is_first_message:
-            from legal_ai.tasks import compress_ai_message
-            compress_ai_message(ai_message.id)
-            LOGGER.debug(f'Scheduling compression for message {ai_message.id}')
-       else:
-            LOGGER.debug(f'Skipping compression for first AI message {ai_message.id} (clarifying questions)')
 
-       return JsonResponse({
-           'content': ai_response['content'],
-           'conversation_id': conversation.id,
-           'citations': ai_response.get('citations', [])
-       })
+def _process_ai_response(message_content, conversation, is_first_message):
+    """Получение ответа от AI через Perplexity"""
+    LOGGER.debug(f'Sending request to PerplexityService (first_message={is_first_message})')
+    
+    try:
+        if is_first_message:
+            ai_response = PerplexityService.make_request(
+                message_content,
+                conversation=None,
+                is_first_message=True
+            )
+            LOGGER.debug('Used FIRST_MESSAGE mode')
+        else:
+            ai_response = PerplexityService.make_request(
+                message_content,
+                conversation=conversation,
+                is_first_message=False
+            )
+            LOGGER.debug('Used normal mode with context')
+        
+        return ai_response
+        
+    except Exception as e:
+        LOGGER.error(f'Error in PerplexityService: {str(e)}')
+        raise
 
-   except Exception as e:
-       LOGGER.error(f'Unexpected error: {str(e)}')
-       return JsonResponse({'error': 'Internal server error'}, status=500)
+
+def _schedule_compression_if_needed(ai_message, is_first_message):
+    """Планирование асинхронного сжатия сообщения если необходимо"""
+    # Используем метод модели для проверки необходимости сжатия
+    if ai_message.should_compress():
+        from legal_ai.tasks import compress_ai_message
+        compress_ai_message.delay(ai_message.id)
+        LOGGER.debug(f'Scheduling compression for message {ai_message.id}')
+    else:
+        LOGGER.debug(f'Skipping compression for message {ai_message.id}')
+
 
 @login_required
 def get_conversation_history(request, conversation_id):
+    """Получение истории сообщений диалога"""
     try:
         conversation = Conversation.objects.get(id=conversation_id, user=request.user)
-        messages = conversation.messages.all()
+        messages = conversation.messages.values('content', 'is_user', 'created_at')
+        
         return JsonResponse({
-            'messages': list(messages.values('content', 'is_user', 'created_at'))
+            'messages': list(messages)
         })
     except Conversation.DoesNotExist:
         return JsonResponse({'error': 'Conversation not found'}, status=404)
