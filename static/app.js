@@ -4,6 +4,7 @@ const basePath = window.location.pathname.split('/').filter(Boolean);
 const baseUrl = window.location.origin;
 
 let currentMessages = [];
+let currentConversationId = null;
 
 // Полностью новая реализация отображения источников
 function displayCitations(citations) {
@@ -162,26 +163,27 @@ function hideFeedbackModal() {
     document.getElementById('feedback-text').value = '';
 }
 
-function loadConversation(messages) {
+// Функция для загрузки существующего диалога
+function loadConversation(messages, conversationId) {
     console.log('Loading messages:', messages);
+    console.log('Setting conversation ID:', conversationId);
 
     const chatDiv = document.getElementById('chat');
     chatDiv.innerHTML = '';
 
     // Глубокое копирование сообщений
     currentMessages = JSON.parse(JSON.stringify(messages));
+    currentConversationId = conversationId;
+    console.log('Conversation loaded with ID:', currentConversationId);
 
     messages.forEach(msg => {
         console.log('Processing message:', msg);
 
         if (msg.role === 'assistant') {
-            // Сохраняем citations, если они есть
             const citations = msg.citations || [];
-            const content = msg.content;
-            console.log('Citations:', citations);
-
             const shouldHideSources = msg.content.trim().toLowerCase().startsWith('[refusal]') ||
-                msg.content.trim().toLowerCase().startsWith('[ask]');
+                                      msg.content.trim().toLowerCase().startsWith('[ask]');
+
             chatDiv.innerHTML += `
                 <div class="message assistant">
                     <div class="label">Налоговый консультант</div>
@@ -202,11 +204,18 @@ function loadConversation(messages) {
     scrollToBottom();
 }
 
-function startNewChat() {
-    console.log("Starting new chat..."); // Добавим для дебага
-    currentMessages = [];
 
-    // Убираем выделение со всех предыдущих чатов
+function startNewChat() {
+    console.log("Starting new chat...");
+    
+    currentConversationId = null;
+    currentMessages = [];
+    
+    console.log("Reset conversation state:", {
+        messagesCount: currentMessages.length,
+        conversationId: currentConversationId
+    });
+
     document.querySelectorAll('.conversation-item').forEach(item => {
         item.style.background = 'rgba(255, 255, 255, 0.05)';
     });
@@ -214,72 +223,84 @@ function startNewChat() {
     document.getElementById('chat').innerHTML = `
         <div class="message assistant">
             <div class="label">Налоговый консультант</div>
-            <div class="message-bubble">Здравствуйте! Задайте ваш вопрос по теме налогов. Cервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.</div>
+            <div class="message-bubble">Здравствуйте! Задайте ваш вопрос по юридическим и административным вопросам. Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.</div>
         </div>
     `;
 
-    // Добавим обновление списка диалогов
     updateConversationsList();
 }
 
-async function sendMessage() {
-    event.preventDefault(); // Предотвращаем стандартное поведение формы
-    console.log('Отправляем сообщение');
+async function sendMessage(event) {
+    event.preventDefault();
+    console.log('=== НАЧАЛО ОТПРАВКИ СООБЩЕНИЯ ===');
+
     const messageInput = document.getElementById('message');
     const message = messageInput.value.trim();
-    console.log('Message content:', message);
-
     if (!message) return;
 
-    // Скрываем клавиатуру
+    console.log('Состояние перед отправкой:', {
+        conversationId: currentConversationId,
+        messagesCount: currentMessages.length,
+        isNewConversation: currentConversationId === null
+    });
+
     messageInput.blur();
-
     const chat = document.getElementById('chat');
-
     chat.innerHTML += `
         <div class="message user">
             <div class="label">Вы</div>
             <div class="message-bubble">${message}</div>
         </div>
     `;
-
     currentMessages.push({ role: 'user', content: message });
     messageInput.value = '';
     scrollToBottom();
 
-    // Логируем полезную нагрузку перед отправкой запроса
-    console.log('Request payload:', JSON.stringify({
+    const payload = {
         messages: currentMessages,
-        settings: {
-            max_tokens: 4096,
-            temperature: 0.7
-        }
-    }, null, 2));
+        settings: { max_tokens: 4096, temperature: 0.7 }
+    };
+    
+    if (currentConversationId != null) {
+        payload.conversation_id = currentConversationId;
+        console.log('Отправляем с существующим conversation_id:', currentConversationId);
+    } else {
+        console.log('Отправляем без conversation_id - будет создан новый диалог');
+    }
+
+    console.log('Финальный payload:', JSON.stringify(payload, null, 2));
 
     const typingInterval = showTypingIndicator();
     const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-    console.log('CSRF Token:', csrfToken);
+
     try {
-        console.log('Отправляем запрос на отправку сообщения');
         const response = await fetch(baseUrl + '/chat/send/', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': csrfToken
             },
-            body: JSON.stringify({
-                messages: currentMessages,
-                settings: {
-                    max_tokens: 4096,
-                    temperature: 0.7
-                }
-            })
+            body: JSON.stringify(payload)
         });
 
         const data = await response.json();
-        console.log('Server response:', data);
+        console.log('Ответ сервера:', data);
+
+        // Сохраняем conversation_id
+        if (data.conversation_id) {
+            if (currentConversationId === null) {
+                console.log('Получен новый conversation_id:', data.conversation_id);
+            } else if (currentConversationId !== data.conversation_id) {
+                console.warn('Conversation ID изменился:', {
+                    old: currentConversationId,
+                    new: data.conversation_id
+                });
+            }
+            currentConversationId = data.conversation_id;
+        }
+
         clearInterval(typingInterval);
-        document.getElementById('typing').remove();
+        document.getElementById('typing')?.remove();
 
         if (!response.ok) throw new Error(data.content || 'Произошла ошибка');
 
@@ -290,13 +311,13 @@ async function sendMessage() {
         };
         currentMessages.push(assistantMessage);
 
-        const shouldHideSources = data.content.trim().toLowerCase().startsWith('[refusal]') ||
-            data.content.trim().toLowerCase().startsWith('[ask]');
+        const shouldHide = data.content.trim().toLowerCase().startsWith('[refusal]') ||
+                           data.content.trim().toLowerCase().startsWith('[ask]');
         chat.innerHTML += `
             <div class="message assistant">
                 <div class="label">Налоговый консультант</div>
                 <div class="message-bubble">${formatMessage(data.content)}</div>
-                ${!shouldHideSources && data.citations && data.citations.length > 0 ? displayCitations(data.citations) : ''}
+                ${!shouldHide && data.citations?.length > 0 ? displayCitations(data.citations) : ''}
             </div>
         `;
 
@@ -304,16 +325,13 @@ async function sendMessage() {
         updateConversationsList();
 
     } catch (error) {
-        console.error('Error:', error);
+        console.error('Ошибка при отправке:', error);
         clearInterval(typingInterval);
-        if (document.getElementById('typing')) {
-            document.getElementById('typing').remove();
-        }
-
+        document.getElementById('typing')?.remove();
         chat.innerHTML += `
             <div class="message assistant">
                 <div class="label">Налоговый консультант</div>
-                <div class="message-bubble">Извините, произошла ошибка. Попробуйте еще раз.</div>
+                <div class="message-bubble">Извините, произошла ошибка. Попробуйте отправить сообщение еще раз.</div>
             </div>
         `;
         scrollToBottom();
@@ -336,6 +354,20 @@ async function updateConversationsList() {
         const conversationsList = doc.querySelector('.conversations-list');
         if (conversationsList) {
             document.querySelector('.conversations-list').innerHTML = conversationsList.innerHTML;
+            
+            // Переподключаем обработчики для новых элементов
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const conversationId = this.getAttribute('data-id');
+                    if (conversationId) {
+                        fetch(baseUrl + `conversation/${conversationId}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                loadConversation(data.messages, conversationId);
+                            });
+                    }
+                });
+            });
         }
     } catch (error) {
         console.error('Ошибка обновления списка диалогов:', error);
@@ -356,7 +388,9 @@ document.querySelectorAll('.conversation-item').forEach(item => {
         if (conversationId) {
             fetch(baseUrl + `conversation/${conversationId}`)
                 .then(response => response.json())
-                .then(data => loadConversation(data.messages));
+                .then(data => {
+                    loadConversation(data.messages, conversationId);
+                });
         }
     });
 });
@@ -774,3 +808,266 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
 });
+
+window.applyPromoInProfile = function() {
+    const promoCode = document.getElementById('profile-promo-code-input').value.trim();
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    if (!promoCode) {
+        showPromoErrorInProfile('Введите промокод');
+        return;
+    }
+    if (promoCode !== 'CFU') {
+        showPromoErrorInProfile('Неверный промокод.', false);
+        return;
+    }
+
+    try {
+        fetch(baseUrl + '/users/apply_promo/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({ promo_code: promoCode })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    showPromoErrorInProfile('Промокод активирован!', true);
+                    sessionStorage.setItem('promoCode', promoCode);
+
+                    // Обновляем отображение промокода в профиле
+                    const promoCodeElement = document.getElementById('profile-promo-code');
+                    promoCodeElement.textContent = promoCode;
+
+                    // Очищаем поле ввода
+                    document.getElementById('profile-promo-code-input').value = '';
+                } else {
+                    showPromoErrorInProfile(data.message || 'Ошибка применения промокода. Попробуйте позже.', false);
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка при отправке запроса:', error);
+                showPromoErrorInProfile('Ошибка соединения с сервером. Попробуйте позже.', false);
+            });
+    } catch (error) {
+        console.error('Ошибка при отправке запроса:', error);
+        showPromoErrorInProfile('Ошибка соединения с сервером. Попробуйте позже.', false);
+    }
+};
+
+    submitFeedback = async function() {
+        const form = document.getElementById('feedback-form');
+        if (!form) {
+            console.error(`Форма с id="${formId}" не найдена`);
+            return null;
+        }
+
+        const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+
+        const email = document.getElementById('feedback-email').value.trim();
+        const feedback = document.getElementById('feedback-text').value.trim();
+        const successBox = document.querySelector('.feedback-success');
+        const errorBox = document.querySelector('.feedback-error') || document.createElement('div');
+
+        if (!email || !feedback) {
+            alert('Пожалуйста, заполните все поля');
+            return;
+        }
+
+        console.log(csrfToken);
+        if (!csrfToken) {
+            alert('Не удалось получить CSRF-токен');
+            return;
+        }
+
+        try {
+            const response = await fetch('/users/submit_feedback/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    'email': email,
+                    'feedback': feedback}
+                )
+            });
+
+            const result = await response.json();
+
+            // Скрываем модальное окно
+            document.getElementById('feedback-modal').style.display = 'none';
+            document.getElementById('modal-overlay').style.display = 'none';
+
+            // Показываем сообщение об успехе или ошибке
+            if (result.status === 'success') {
+                successBox.style.display = 'block';
+                setTimeout(() => successBox.style.display = 'none', 3000);
+            } else {
+                errorBox.className = 'feedback-error';
+                errorBox.textContent = result.message || 'Ошибка при отправке отзыва';
+                errorBox.style.display = 'block';
+                document.querySelector('.modal-buttons').prepend(errorBox);
+                setTimeout(() => errorBox.style.display = 'none', 5000);
+            }
+
+            // Очищаем поля
+            document.getElementById('feedback-email').value = '';
+            document.getElementById('feedback-text').value = '';
+
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка при отправке отзыва.');
+        }
+    };
+
+    submitFeedback = async function() {
+        const form = document.getElementById('feedback-form');
+        if (!form) {
+            console.error(`Форма с id="${formId}" не найдена`);
+            return null;
+        }
+
+        const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+
+        const email = document.getElementById('feedback-email').value.trim();
+        const feedback = document.getElementById('feedback-text').value.trim();
+        const successBox = document.querySelector('.feedback-success');
+        const errorBox = document.querySelector('.feedback-error') || document.createElement('div');
+
+        if (!email || !feedback) {
+            alert('Пожалуйста, заполните все поля');
+            return;
+        }
+
+        console.log(csrfToken);
+        if (!csrfToken) {
+            alert('Не удалось получить CSRF-токен');
+            return;
+        }
+
+        try {
+            const response = await fetch('/users/submit_feedback/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    'email': email,
+                    'feedback': feedback}
+                )
+            });
+
+            const result = await response.json();
+
+            // Скрываем модальное окно
+            document.getElementById('feedback-modal').style.display = 'none';
+            document.getElementById('modal-overlay').style.display = 'none';
+
+            // Показываем сообщение об успехе или ошибке
+            if (result.status === 'success') {
+                successBox.style.display = 'block';
+                setTimeout(() => successBox.style.display = 'none', 3000);
+            } else {
+                errorBox.className = 'feedback-error';
+                errorBox.textContent = result.message || 'Ошибка при отправке отзыва';
+                errorBox.style.display = 'block';
+                document.querySelector('.modal-buttons').prepend(errorBox);
+                setTimeout(() => errorBox.style.display = 'none', 5000);
+            }
+
+            // Очищаем поля
+            document.getElementById('feedback-email').value = '';
+            document.getElementById('feedback-text').value = '';
+
+        } catch (error) {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка при отправке отзыва.');
+        }
+    };
+
+// Функции для открытия и закрытия модальных окон
+    function showProfile() {
+        document.getElementById('profile-modal').style.display = 'block';
+        document.getElementById('modal-overlay').style.display = 'block';
+    }
+
+    function hideProfile() {
+        document.getElementById('profile-modal').style.display = 'none';
+        document.getElementById('modal-overlay').style.display = 'none';
+    }
+
+    function upgradeToPro() {
+        document.getElementById('pro-modal').style.display = 'block';
+        document.getElementById('modal-overlay').style.display = 'block';
+    }
+
+    function hidePro() {
+        document.getElementById('pro-modal').style.display = 'none';
+        document.getElementById('modal-overlay').style.display = 'none';
+    }
+
+    function enterPromo() {
+        document.getElementById('promo-modal').style.display = 'block';
+        document.getElementById('modal-overlay').style.display = 'block';
+    }
+
+    function hidePromo() {
+        document.getElementById('promo-modal').style.display = 'none';
+        document.getElementById('modal-overlay').style.display = 'none';
+    }
+
+    function showFeedbackModal() {
+        document.getElementById('feedback-modal').style.display = 'block';
+        document.getElementById('modal-overlay').style.display = 'block';
+    }
+
+    function hideFeedback() {
+        document.getElementById('feedback-modal').style.display = 'none';
+        document.getElementById('modal-overlay').style.display = 'none';
+    }
+
+    // Функция для получения CSRF-токена из формы
+    function getCsrfTokenCommon() {
+        const form = document.querySelector('form');
+        return form.querySelector('[name="csrfmiddlewaretoken"]').value;
+    }
+
+function sendFeedback(messageId, rating) {
+    const comment = rating === 'bad' ? document.getElementById(`comment-${messageId}`).value : '';
+    const csrfToken = getCsrfTokenCommon();
+
+    fetch('/chat/save_users_feedback/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({
+            message_id: messageId,
+            rating: rating,
+            comment: comment
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log(data);
+        if (data.status === 'success') {
+            alert('Отзыв успешно отправлен');
+            // Скрыть форму комментария после отправки
+            if (rating === 'bad') {
+                document.getElementById(`comment-form-${messageId}`).style.display = 'none';
+            }
+        } else {
+            alert('Произошла ошибка при отправке отзыва.');
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка:', error);
+        alert('Произошла ошибка при отправке отзыва.');
+    });
+}

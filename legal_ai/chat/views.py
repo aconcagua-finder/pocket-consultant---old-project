@@ -11,10 +11,12 @@ from django.utils.decorators import method_decorator
 from django.conf import settings
 from .models import Conversation, Message, Feedback, Citation
 from legal_ai.settings import LOGGER
-from legal_ai.chat.services.llm_service import PerplexityService
+from legal_ai.chat.services.llm_service import PerplexityService, QuestionValidator
+
 
 @login_required
 def chat_view(request):
+    """Отображение страницы чата с историей диалогов"""
     user = request.user
     user_tariff = user.tariff
 
@@ -30,19 +32,18 @@ def chat_view(request):
 
     conversations_html = ""
     for conv in conversations:
-        first_message = conv.messages.all().first()
-
+        # Используем предзагруженное первое сообщение
+        first_message = conv.first_message_list[0] if hasattr(conv, 'first_message_list') and conv.first_message_list else None
         title = first_message.content[:50] if first_message else "Новый диалог"
         title = title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
+        # Собираем данные для JS
         messages_data = []
-
         for msg in conv.messages.all():
-            role = 'User' if msg.is_user else 'Assistant'
-            message_data = {
-                'role': role,
+            messages_data.append({
+                'role': 'User' if msg.is_user else 'Assistant',
                 'content': msg.content
-            }
-            messages_data.append(message_data)
+            })
+        
         messages_json = mark_safe(json.dumps(messages_data))
         conv_data = {
             'messages_json': messages_data,
@@ -50,10 +51,12 @@ def chat_view(request):
         }
         conv_data_json = mark_safe(json.dumps(conv_data))
         conversations_html += f"""
-        <div id="{conv.pk}" class="conversation-item" onclick='loadConversation({conv.pk})'>
-            <div class="conversation-time">{conv.created_at.strftime('%Y-%m-%d')}</div>
-            <div class="conversation-title">{title}</div>
-        </div>
+            <div class="conversation-item"
+                data-id="{conv.id}"
+                onclick='loadConversation({messages_json}, {conv.id})'>
+                <div class="conversation-time">{conv.created_at.strftime('%Y-%m-%d')}</div>
+                <div class="conversation-title">{title}</div>
+            </div>
         """
 
     context = {
@@ -86,53 +89,51 @@ def create_new_chat(request):
 @login_required
 @require_POST
 def send_message(request):
-
+    """Обработка отправки сообщения пользователя"""
+    LOGGER.debug(f'send_message called with body: {request.body}')
+    
     try:
-        data = json.loads(request.body)
-        LOGGER.debug(f'Request received: {request.body}')
-        chat_id = data.get('chat_id')
-        message_text = data.get('messages')
-
-        if not message_text:
-            return JsonResponse({'error': 'message are required'}, status=400)
-
-        user = request.user
-
-        # Получаем или создаем диалог
-        if not chat_id:
-            conversation = Conversation.objects.create(user=user)
+        # 1. Валидация входных данных
+        data = _validate_request_data(request)
+        message_content = data['message_content']
+        conversation_id = data.get('conversation_id')
+        
+        # 2. Проверка существования диалога (если передан conversation_id)
+        if conversation_id:
+            try:
+                conversation = Conversation.objects.get(id=conversation_id, user=request.user)
+            except Conversation.DoesNotExist:
+                return JsonResponse({'error': 'Conversation not found'}, status=404)
         else:
-            conversation = Conversation.objects.filter(id=chat_id, user=user).first()
-
-        # Сохраняем сообщение пользователя
-        user_message = Message.objects.create(
-            conversation=conversation,
-            content=message_text[0].get('content'),
-            is_user=True
+            conversation = None
+        
+        # 3. Проверка тематики сообщения
+        if not _is_message_relevant(message_content):
+            return _create_refusal_response(conversation_id)
+        
+        # 4. Создание сообщения в БД (только для релевантных)
+        if conversation:
+            # Добавляем сообщение в существующий диалог
+            conversation.create_message(content=message_content, is_user=True)
+            user_messages_count = conversation.messages.filter(is_user=True).count()
+            is_first_message = user_messages_count == 1
+        else:
+            # Создаем новый диалог с первым сообщением
+            conversation = Conversation.objects.create_with_message(
+                user=request.user,
+                message_content=message_content
+            )
+            is_first_message = True
+        
+        LOGGER.debug(f'Conversation {conversation.id}: first_message={is_first_message}')
+        
+        # 5. Получение ответа от AI
+        ai_response = _process_ai_response(
+            message_content, 
+            conversation, 
+            is_first_message
         )
-        # Проверяем лимиты запросов
-        base_query_limit = user.base_query_quantity
-        referrer_query_quantity = user.referrer_query_quantity
-
-        if base_query_limit > 0:
-            base_query_limit -= 1
-        elif referrer_query_quantity > 0:
-            referrer_query_quantity -= 1
-        else:
-            return JsonResponse({'error': 'Request limit exceeded'}, status=400)
-
-        # Обновляем лимиты запросов
-        user.base_query_quantity = base_query_limit
-        user.referrer_query_quantity = referrer_query_quantity
-        user.save()
-
-        # Отправляем запрос к Perplexity API через сервис
-        try:
-            ai_response = PerplexityService.make_request(message_text)
-        except Exception as e:
-            LOGGER.error(f'Error in PerplexityService: {str(e)}')
-            return JsonResponse({'error': 'Internal server error'}, status=500)
-
+        
         citations = ai_response.get('citations', [])
         # Получаем уникальные цитаты (без дублей)
         unique_citations = list(set(citations))
@@ -153,33 +154,108 @@ def send_message(request):
         existing_citations = Citation.objects.filter(
             content__in=unique_citations
         )
-
-        assistant_message_content = ai_response['content']
-        # Сохраняем ответ AI
-        assistant_message = Message.objects.create(
-            conversation=conversation,
-            content=assistant_message_content,
+        
+        # 6. Сохранение ответа AI
+        ai_message = conversation.create_message(
+            content=ai_response['content'],
             is_user=False
         )
         if existing_citations:
-            assistant_message.citations.add(*existing_citations)
+            ai_message.citations.add(*existing_citations)
 
         return JsonResponse({
-            'success': True,
-            'message': user_message.content,
-            'message_id': user_message.pk,
-            'citations': citations,
-            'assistant_message': assistant_message.content
+            'content': ai_response['content'],
+            'conversation_id': conversation.id,
+            'citations': ai_response.get('citations', [])
         })
 
-    except json.JSONDecodeError:
-        return JsonResponse({'error': 'Invalid JSON'}, status=400)
+    except ValueError as e:
+        LOGGER.error(f'Validation error: {str(e)}')
+        return JsonResponse({'error': str(e)}, status=400)
     except Exception as e:
         LOGGER.error(f'Unexpected error: {str(e)}')
         return JsonResponse({'error': 'Internal server error'}, status=500)
 
+
+def _validate_request_data(request):
+    """Валидация входных данных запроса"""
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        raise ValueError('Invalid JSON format')
+    
+    messages = data.get('messages', [])
+    if not messages or not messages[-1].get('content'):
+        raise ValueError('Message is required')
+    
+    return {
+        'message_content': messages[-1].get('content'),
+        'conversation_id': data.get('conversation_id')
+    }
+
+
+def _is_message_relevant(message_content):
+    """Проверка соответствия сообщения тематике сервиса"""
+    LOGGER.debug('Validating message topic')
+    validation_result = QuestionValidator.validate_question(message_content)
+    return validation_result.get('should_answer', True)
+
+
+def _create_refusal_response(conversation_id):
+    """Создание ответа с отказом (без сохранения в БД)"""
+    refusal_message = (
+        "Извините, я специализируюсь только на юридических и административных "
+        "вопросах граждан РФ. Этот вопрос выходит за рамки моей экспертизы."
+    )
+    
+    return JsonResponse({
+        'content': refusal_message,
+        'conversation_id': conversation_id if conversation_id else None,
+        'citations': []
+    })
+
+
+def _process_ai_response(message_content, conversation, is_first_message):
+    """Получение ответа от AI через Perplexity"""
+    LOGGER.debug(f'Sending request to PerplexityService (first_message={is_first_message})')
+    
+    try:
+        if is_first_message:
+            ai_response = PerplexityService.make_request(
+                message_content,
+                conversation=None,
+                is_first_message=True
+            )
+            LOGGER.debug('Used FIRST_MESSAGE mode')
+        else:
+            ai_response = PerplexityService.make_request(
+                message_content,
+                conversation=conversation,
+                is_first_message=False
+            )
+            LOGGER.debug('Used normal mode with context')
+        
+        return ai_response
+        
+    except Exception as e:
+        LOGGER.error(f'Error in PerplexityService: {str(e)}')
+        raise
+
+
+def _schedule_compression_if_needed(ai_message, is_first_message):
+    """Планирование асинхронного сжатия сообщения если необходимо"""
+    # Используем метод модели для проверки необходимости сжатия
+    if ai_message.should_compress():
+        from legal_ai.tasks import compress_ai_message
+        compress_ai_message.delay(ai_message.id)
+        LOGGER.debug(f'Scheduling compression for message {ai_message.id}')
+    else:
+        LOGGER.debug(f'Skipping compression for message {ai_message.id}')
+
+
 @login_required
 def get_conversation_history(request, conversation_id):
+    """Получение истории сообщений диалога"""
     try:
         conversation = Conversation.objects.get(id=conversation_id, user=request.user)
         #messages = conversation.messages.all()

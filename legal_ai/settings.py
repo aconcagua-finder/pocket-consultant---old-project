@@ -163,8 +163,9 @@ LOGOUT_REDIRECT_URL = 'core:landing'
 # Custom user model
 AUTH_USER_MODEL = 'users.User'
 
-# Perplexity API
+# Perplexity API/OpenAI API
 PERPLEXITY_API_KEY = os.getenv('PERPLEXITY_API_KEY')
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 
 # Logging
 
@@ -201,18 +202,24 @@ PERPLEXITY_API_KEY = os.getenv('PERPLEXITY_API_KEY')
 # LOGGER = logging.getLogger('django')
 
 LOGGER = loguru.logger
-LOGGER.remove()  # Удаляем все предыдущие обработчики логов
-LOGGER.add(sink=sys.stdout, level='DEBUG')  # Все логи от DEBUG и выше в stdout
-LOGGER.add(  # системные логи в файл
-    sink=f'{BASE_DIR}/logs/logs.json',
+LOGGER.remove()
+LOGGER.add(sink=sys.stdout, level='DEBUG')
+
+# Создаем уникальное имя файла для каждого процесса
+process_id = os.getpid()
+log_filename = f'{BASE_DIR}/logs/logs_{process_id}.json'
+
+LOGGER.add(
+    sink=log_filename,
     format="{time} {level} {message}",
     serialize=True,
     level='DEBUG',
-    rotation='2 MB',
+    rotation='5 MB', 
     compression="zip",
     enqueue=True,
     backtrace=True,
-    diagnose=True
+    diagnose=True,
+    catch=True
 )
 
 CSRF_TRUSTED_ORIGINS = [
@@ -225,6 +232,8 @@ CORS_ALLOWED_ORIGINS = [
     "https://peaceful-severely-quail.ngrok-free.app",
 ]
 
+OPENAI_PROXY_URL = 'https://turkish.cfu24.ru/get-gpt-answer/'
+
 YOOKASSA_SHOP_ID = env('YOOKASSA_SHOP_ID')
 YOOKASSA_SECRET_KEY = env('YOOKASSA_SECRET_KEY')
 
@@ -236,3 +245,14 @@ EMAIL_USE_TLS = env('EMAIL_USE_TLS')
 EMAIL_HOST_USER = env('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
+
+PERPLEXITY_SEARCH_DOMAINS = [
+    "ivo.garant.ru",
+    "consultant.ru", 
+    "glavbukh.ru",
+    "kontur.ru",
+    "1jur.ru",
+    "cntd.ru",
+    "its.1c.ru",
+    "moedelo.org"
+]

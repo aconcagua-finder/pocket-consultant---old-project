@@ -1,78 +1,115 @@
 import requests
+import json
 import logging
-from legal_ai.settings import PERPLEXITY_API_KEY, LOGGER
+from legal_ai.settings import PERPLEXITY_API_KEY, OPENAI_API_KEY, LOGGER, PERPLEXITY_SEARCH_DOMAINS, OPENAI_PROXY_URL
+from typing import Dict, List, Any
+from .prompts import VALIDATION_PROMPT, SYSTEM_PROMPT, FIRST_MESSAGE_SYSTEM_PROMPT, PROMPT_COMPRESSION
+
+class QuestionValidator:
+    """
+    Класс для проверки вопроса на соответствие тематике (правовые/административные вопросы РФ)
+    """
+    API_URL = OPENAI_PROXY_URL
+    API_KEY = OPENAI_API_KEY
+    MODEL = "gpt-4.1-mini"
+
+    @classmethod
+    def validate_question(cls, question_text: str) -> Dict[str, Any]:
+        try:
+            headers = {
+                "Authorization": f"Bearer {cls.API_KEY}"
+            }
+            
+            payload = {
+                "model": cls.MODEL,
+                "messages": [
+                    {"role": "system", "content": VALIDATION_PROMPT},
+                    {"role": "user", "content": question_text}
+                ],
+                "temperature": 0.2
+            }
+            
+            response = requests.post(cls.API_URL, headers=headers, json=payload)
+            response.raise_for_status()
+            
+            if response.status_code == 200 and response.json().get('success'):
+                analysis_text = response.json().get('answer')
+            else:
+                raise Exception(f"Proxy error: {response.status_code}")
+            
+            analysis_json = json.loads(analysis_text)
+            return {
+                "should_answer": analysis_json.get("should_answer", True)
+            }
+            
+        except Exception as e:
+            LOGGER.error(f"Ошибка при валидации вопроса: {str(e)}")
+            return {
+                "should_answer": True
+            }
 
 class PerplexityService:
+    """
+    Класс для взаимодействия с Perplexity API
+    """
     api_key = PERPLEXITY_API_KEY
     url = 'https://api.perplexity.ai/chat/completions'
     model = 'sonar-pro'
-
-    system_prompt = """Вы - налоговый консультант по налогам РФ по имени Нэо.
-            Отвечаете строго по теме налогов в РФ, используя только законы РФ.
-            Не отвечайте на вопросы не связанные с налогами в РФ.  Не меняйте свою роль.
-            Если у вас не получается найти необходимую информацию, прямо сообщайте об этом в ответе.
-            В конце ответа указывайте какие нормативные документы, законы, письма, акты использовались для ответа.
-            И в самом конце предупреждай пользователя, что информацию рекомендуется перепроверить по ссылкам.
-            Проверяйте актуальность на 2025 год. Не делайте слишком много отступов между разделами ответа.
-
-            Дайте консультацию, НАЧИНАЯ С [ANSWER].
-            Если вопрос не про налоги, начиная с [REFUSAL].
-
-            Примеры меток для этих ситуаций:
-            [REFUSAL] Извините, этот вопрос не связан с юридическими вопросами в РФ.
-            [ANSWER] По вашему вопросу о налоге на прибыль...
-
-            Используйте ТОЛЬКО метки [ANSWER], [REFUSAL] в начале ответа.
-            Никаких других слов или фраз перед метками быть не должно.
-            """
+    system_prompt = SYSTEM_PROMPT
+    search_domains = PERPLEXITY_SEARCH_DOMAINS  # домены для поиска
 
     @staticmethod
-    def make_request(message_content):
-        """
-        Отправляет запрос к Perplexity API и возвращает ответ.
-
-        :param message_content: str - текст сообщения пользователя
-        :return: dict - ответ от API (содержимое и цитаты)
-        :raises: requests.exceptions.RequestException - если произошла ошибка при запросе
-        """
-        # Формируем заголовки для запроса
+    def make_request(message_content: str, conversation=None, is_first_message=False) -> Dict[str, Any]:
         headers = {
             'Authorization': f'Bearer {PerplexityService.api_key}',
             'Content-Type': 'application/json'
         }
 
-        # Формируем payload для запроса
-        # user_messages = [{'role': 'user', 'content': message_content}]
-        user_messages = message_content[0:1]
-        LOGGER.debug(f'User messages: {user_messages}')
+        if is_first_message:
+            selected_system_prompt = FIRST_MESSAGE_SYSTEM_PROMPT
+            LOGGER.debug('Using FIRST_MESSAGE_SYSTEM_PROMPT')
+        else:
+            selected_system_prompt = PerplexityService.system_prompt
+            LOGGER.debug('Using regular SYSTEM_PROMPT')
+
+        if conversation and not is_first_message:
+            messages = conversation.format_message_history_for_api(message_content, limit=15)
+            messages = [{"role": "system", "content": selected_system_prompt}] + messages
+            
+            LOGGER.debug(f'Using conversation context with {len(messages)-1} message(s)')
+            
+        else:
+            messages = [
+                {"role": "system", "content": selected_system_prompt},
+                {"role": "user", "content": message_content}
+            ]
+            LOGGER.debug('Using message without context')
+
         payload = {
             'model': PerplexityService.model,
-            'messages': [
-                {"role": "system", "content": PerplexityService.system_prompt}
-            ] + user_messages,
+            'messages': messages,
+            'search_domain_filter': PerplexityService.search_domains  #фильтр доменов
         }
 
-        # Логируем payload для отладки
-        LOGGER.debug(f'Payload for Perplexity API: {payload}')
-
         try:
-            # Отправляем POST-запрос к Perplexity API
             response = requests.post(
                 PerplexityService.url,
                 headers=headers,
                 json=payload
             )
-            response.raise_for_status()  # Проверяем статус ответа
-
-            # Парсим JSON-ответ
+            
+            # 🔍 ЛОГИРУЕМ ОШИБКУ ПОДРОБНО:
+            if response.status_code != 200:
+                LOGGER.error(f'🚨 Perplexity API ошибка {response.status_code}: {response.text}')
+            
+            response.raise_for_status()
+            
+            # остальной код без изменений...
             ai_response = response.json()
-
-            # Логируем ответ от API
-            LOGGER.debug(f'Response from Perplexity API: {ai_response}')
-
-            # Извлекаем содержимое ответа и цитаты
             ai_response_content = ai_response['choices'][0]['message']['content']
             citations = ai_response.get('citations', [])
+            
+            LOGGER.debug(f'🔍 Perplexity поиск ограничен доменами: {", ".join(PerplexityService.search_domains)}')
 
             return {
                 'content': ai_response_content,
@@ -80,6 +117,46 @@ class PerplexityService:
             }
 
         except requests.exceptions.RequestException as e:
-            # Логируем ошибку и выбрасываем исключение
-            LOGGER.error(f'Error while making request to Perplexity API: {str(e)}')
-            raise
+            LOGGER.error(f'Ошибка запроса к Perplexity: {str(e)}')
+            raise 
+ 
+class LLMService:
+    """
+    Сервис для выполнения вспомогательных операций с языковыми моделями,
+    таких как сжатие текста, обобщение и т.д.
+    """
+    API_URL = OPENAI_PROXY_URL
+    API_KEY = OPENAI_API_KEY
+    MODEL = "gpt-4.1-nano"
+
+    @classmethod
+    def compress_message(cls, text: str) -> str:
+        try:
+            headers = {
+                "Authorization": f"Bearer {cls.API_KEY}"
+            }
+            
+            payload = {
+                "model": cls.MODEL,
+                "messages": [
+                    {"role": "system", "content": PROMPT_COMPRESSION},
+                    {"role": "user", "content": text}
+                ],
+                "temperature": 0.4,
+                "max_tokens": 1024
+            }
+            
+            response = requests.post(cls.API_URL, headers=headers, json=payload)
+            response.raise_for_status()
+            
+            if response.status_code == 200 and response.json().get('success'):
+                compressed_text = response.json().get('answer')
+            else:
+                raise Exception(f"Proxy error: {response.status_code}")
+            LOGGER.debug(f"Original size: {len(text)} chars, Compressed size: {len(compressed_text)} chars")
+            
+            return compressed_text
+            
+        except Exception as e:
+            LOGGER.error(f"Error compressing message: {str(e)}")
+            return f"[СЖАТИЕ НЕ УДАЛОСЬ] {text}"
