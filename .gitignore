@@ -25,8 +25,10 @@ nohup.out
 
 
 templates/core/landing_old.html
+templates/core/land_old.html
 templates/chat/chat_2_old.html
 
 project_commands.txt
+docker-compose.yml
 
 
