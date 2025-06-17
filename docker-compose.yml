@@ -32,7 +32,8 @@ services:
              gunicorn legal_ai.wsgi:application --bind 0.0.0.0:80 --workers 1"
     volumes:
       - .:/app
-      - ./logs:/app/logs
+      - ./staticfiles:/app/staticfiles
+      - ./staticfiles:/app/staticfiles- ./logs:/app/logs
     # ports:
       # - "80:80"  # Проброс порта для доступа через веб
       # - "443:443"  # Проброс порта для доступа через веб
@@ -93,6 +94,7 @@ services:
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d
       - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./staticfiles:/app/staticfiles
     depends_on:
       - web
     networks:
