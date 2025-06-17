@@ -8,7 +8,6 @@ from django.views.decorators.http import require_http_methods
 from django.http import JsonResponse
 from django.utils.safestring import mark_safe
 from django.utils.decorators import method_decorator
-from django.conf import settings
 from .models import Conversation, Message, Feedback, Citation
 from legal_ai.settings import LOGGER
 from legal_ai.chat.services.llm_service import PerplexityService, QuestionValidator
@@ -29,11 +28,10 @@ def chat_view(request):
     referral_link = user.referral_link
 
     conversations = Conversation.objects.filter(user=user).order_by('-created_at')[:30]
-
     conversations_html = ""
     for conv in conversations:
         # Используем предзагруженное первое сообщение
-        first_message = conv.first_message_list[0] if hasattr(conv, 'first_message_list') and conv.first_message_list else None
+        first_message = conv.messages.all().first()
         title = first_message.content[:50] if first_message else "Новый диалог"
         title = title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
         # Собираем данные для JS
@@ -53,7 +51,7 @@ def chat_view(request):
         conversations_html += f"""
             <div class="conversation-item"
                 data-id="{conv.id}"
-                onclick='loadConversation({messages_json}, {conv.id})'>
+                onclick='loadConversation({conv.id})'>
                 <div class="conversation-time">{conv.created_at.strftime('%Y-%m-%d')}</div>
                 <div class="conversation-title">{title}</div>
             </div>
@@ -106,7 +104,7 @@ def send_message(request):
                 return JsonResponse({'error': 'Conversation not found'}, status=404)
         else:
             conversation = None
-        
+        LOGGER.debug(conversation_id)
         # 3. Проверка тематики сообщения
         if not _is_message_relevant(message_content):
             return _create_refusal_response(conversation_id)
@@ -164,6 +162,7 @@ def send_message(request):
             ai_message.citations.add(*existing_citations)
 
         return JsonResponse({
+            'pk': ai_message.pk,
             'content': ai_response['content'],
             'conversation_id': conversation.id,
             'citations': ai_response.get('citations', [])
@@ -258,12 +257,10 @@ def get_conversation_history(request, conversation_id):
     """Получение истории сообщений диалога"""
     try:
         conversation = Conversation.objects.get(id=conversation_id, user=request.user)
-        #messages = conversation.messages.all()
         messages = conversation.messages.prefetch_related(
             Prefetch('citations', queryset=Citation.objects.only('content'))
         ).all().order_by('created_at')
         data = []
-        #data = list(messages.values('pk', 'content', 'is_user', 'created_at'))
         for message in messages:
 
             data.append({
@@ -276,7 +273,7 @@ def get_conversation_history(request, conversation_id):
                 ]
             })
 
-        LOGGER.debug(f'Fetched messages for conversation {conversation_id}: {data}')
+        # LOGGER.debug(f'Fetched messages for conversation {conversation_id}: {data}')
         return JsonResponse({
             'messages': data
         })

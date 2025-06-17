@@ -68,7 +68,7 @@ services:
 
   celery-beat:
     build: .
-    command: celery -A collector beat --loglevel=info
+    command: celery -A legal_ai beat --loglevel=info
     depends_on:
       - db
       - redis

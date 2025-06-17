@@ -73,7 +73,20 @@ function toggleCustomSources(button, totalCount) {
 function scrollToCustomSource(num) {
     event.preventDefault();
 
-    const sourceElement = document.getElementById(`custom-source-${num}`);
+//    const sourceElement = document.getElementById(`custom-source-${num}`);
+
+//         //Находим ближайший контейнер (например, от кнопки или текущего элемента)
+    const link = event.target.closest('a');
+    const messageBubble = link.closest('.message-bubble');
+    const container = messageBubble.nextElementSibling; // .custom-sources-container
+
+    const sourceElement = container.querySelector(`#custom-source-${num}`);
+    if (sourceElement) {
+        sourceElement.scrollIntoView({ behavior: 'smooth' });
+    } else {
+        console.warn(`Источник #custom-source-${num} не найден`);
+    }
+
     if (!sourceElement) return;
 
     // Если источник скрыт, показываем все источники
@@ -162,47 +175,121 @@ function hideFeedbackModal() {
     document.getElementById('feedback-email').value = '';
     document.getElementById('feedback-text').value = '';
 }
+//
+//// Функция для загрузки существующего диалога
+//function loadConversation(messages, conversationId) {
+////    console.log('Loading messages:', messages);
+////    console.log('Setting conversation ID:', conversationId);
+//
+//    const chatDiv = document.getElementById('chat');
+//    chatDiv.innerHTML = '';
+//
+//    // Глубокое копирование сообщений
+//    currentMessages = JSON.parse(JSON.stringify(messages));
+//    currentConversationId = conversationId;
+//    console.log('Conversation loaded with ID:', currentConversationId);
+//
+//    messages.forEach(msg => {
+//        console.log('Processing message:', msg);
+//
+//        if (msg.role === 'assistant') {
+//            const citations = msg.citations || [];
+//            const shouldHideSources = msg.content.trim().toLowerCase().startsWith('[refusal]') ||
+//                                      msg.content.trim().toLowerCase().startsWith('[ask]');
+//
+//            chatDiv.innerHTML += `
+//                <div class="message assistant">
+//                    <div class="label">Налоговый консультант</div>
+//                    <div class="message-bubble">${formatMessage(msg.content)}</div>
+//                    ${!shouldHideSources && citations.length > 0 ? displayCitations(citations) : ''}
+//                </div>
+//            `;
+//        } else {
+//            chatDiv.innerHTML += `
+//                <div class="message user">
+//                    <div class="label">Вы</div>
+//                    <div class="message-bubble">${msg.content}</div>
+//                </div>
+//            `;
+//        }
+//    });
+//
+//    scrollToBottom();
+//}
 
-// Функция для загрузки существующего диалога
-function loadConversation(messages, conversationId) {
-    console.log('Loading messages:', messages);
-    console.log('Setting conversation ID:', conversationId);
 
-    const chatDiv = document.getElementById('chat');
-    chatDiv.innerHTML = '';
+// Функция для добавления сообщения в чат
+function addMessageToChat(pk, message, citations, sender) {
+    const chat = document.getElementById('chat');
+    const messageElement = document.createElement('div');
+    messageElement.classList.add('message', sender);
 
-    // Глубокое копирование сообщений
-    currentMessages = JSON.parse(JSON.stringify(messages));
-    currentConversationId = conversationId;
-    console.log('Conversation loaded with ID:', currentConversationId);
-
-    messages.forEach(msg => {
-        console.log('Processing message:', msg);
-
-        if (msg.role === 'assistant') {
-            const citations = msg.citations || [];
-            const shouldHideSources = msg.content.trim().toLowerCase().startsWith('[refusal]') ||
-                                      msg.content.trim().toLowerCase().startsWith('[ask]');
-
-            chatDiv.innerHTML += `
-                <div class="message assistant">
-                    <div class="label">Налоговый консультант</div>
-                    <div class="message-bubble">${formatMessage(msg.content)}</div>
-                    ${!shouldHideSources && citations.length > 0 ? displayCitations(citations) : ''}
+    // Генерируем уникальный message_id
+    const shouldHideSources = message.trim().toLowerCase().startsWith('[refusal]') ||
+                message.trim().toLowerCase().startsWith('[ask]');
+    if (sender === 'human') {
+        messageElement.innerHTML = `
+            <div class="label">${sender === 'human' ? 'Вы' : 'Карманный консультант'}</div>
+            <div class="message-bubble">
+                ${formatMessage(message)}
+            </div>
+        `;
+    } else if (sender === 'assistant') {
+        messageElement.innerHTML = `
+            <div class="label">${sender === 'human' ? 'Вы' : 'Карманный консультант'}</div>
+            <div class="message-bubble">
+                ${formatMessage(message)}
+            </div>
+            ${!shouldHideSources && citations.length > 0 ? displayCitations(citations) : ''}
+            <div class="feedback-form">
+                <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')"><i class="far fa-thumbs-up"></i></span>
+                <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')"><i class="far fa-thumbs-down"></i></span>
+                <div id="comment-form-${pk}" style="display:none;">
+                    <textarea id="comment-${pk}" placeholder="Введите комментарий..."></textarea>
+                    <button onclick="sendFeedback('${pk}', 'bad')">Отправить</button>
                 </div>
-            `;
-        } else {
-            chatDiv.innerHTML += `
-                <div class="message user">
-                    <div class="label">Вы</div>
-                    <div class="message-bubble">${msg.content}</div>
-                </div>
-            `;
-        }
-    });
+            </div>
+        `;
+    }
 
-    scrollToBottom();
+    chat.appendChild(messageElement);
+    chat.scrollTop = chat.scrollHeight;
 }
+
+
+   // Функция для загрузки диалога
+    function loadConversation(chatId) {
+        fetch(`/chat/get_conversation_history/${chatId}/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': getCsrfTokenCommon()
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.messages) {
+                // Обновляем текущий диалог
+                console.log('Данные диалога:', data);
+                currentChatId = chatId;
+                currentConversationId = chatId;
+                // Очищаем чат
+                document.getElementById('chat').innerHTML = '';
+                // Добавляем сообщения в чат
+                data.messages.forEach(msg => {
+                    addMessageToChat(msg.pk, msg.content, msg.citations, msg.is_user ? 'human' : 'assistant');
+                });
+            } else {
+                alert('Не удалось загрузить диалог.');
+            }
+        })
+        .catch(error => {
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка при загрузке диалога.');
+        });
+    }
+
+
+
 
 
 function startNewChat() {
@@ -222,7 +309,7 @@ function startNewChat() {
 
     document.getElementById('chat').innerHTML = `
         <div class="message assistant">
-            <div class="label">Налоговый консультант</div>
+            <div class="label">Юридический консультант</div>
             <div class="message-bubble">Здравствуйте! Задайте ваш вопрос по юридическим и административным вопросам. Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.</div>
         </div>
     `;
@@ -315,7 +402,7 @@ async function sendMessage(event) {
                            data.content.trim().toLowerCase().startsWith('[ask]');
         chat.innerHTML += `
             <div class="message assistant">
-                <div class="label">Налоговый консультант</div>
+                <div class="label">Юридический консультант</div>
                 <div class="message-bubble">${formatMessage(data.content)}</div>
                 ${!shouldHide && data.citations?.length > 0 ? displayCitations(data.citations) : ''}
             </div>
@@ -647,51 +734,134 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('feedback-text').value = '';
     }
 
-    window.submitFeedback = async function() {
-        const email = document.getElementById('feedback-email').value;
-        const feedback = document.getElementById('feedback-text').value;
+submitFeedback = async function() {
+        const form = document.getElementById('feedback-form');
+        if (!form) {
+            console.error(`Форма с id="${formId}" не найдена`);
+            return null;
+        }
+
+        const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+
+        const email = document.getElementById('feedback-email').value.trim();
+        const feedback = document.getElementById('feedback-text').value.trim();
+        const successBox = document.querySelector('.feedback-success');
+        const errorBox = document.querySelector('.feedback-error') || document.createElement('div');
 
         if (!email || !feedback) {
             alert('Пожалуйста, заполните все поля');
             return;
         }
 
+        console.log(csrfToken);
+        if (!csrfToken) {
+            alert('Не удалось получить CSRF-токен');
+            return;
+        }
+
         try {
-            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-            const response = await fetch(baseUrl + '/feedback/submit/', {
+            const response = await fetch('/users/submit_feedback/', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken
+                    'X-CSRFToken': csrfToken,
+                    'Accept': 'application/json'
                 },
                 body: JSON.stringify({
-                    email: email,
-                    feedback: feedback,
-                    timestamp: new Date().toISOString()
-                })
+                    'email': email,
+                    'feedback': feedback}
+                )
             });
 
-            if (response.ok) {
-                document.getElementById('feedback-modal').style.display = 'none';
-                document.getElementById('modal-overlay').style.display = 'none';
+            const result = await response.json();
 
-                const successMessage = document.querySelector('.feedback-success');
-                successMessage.style.display = 'block';
+            // Скрываем модальное окно
+            document.getElementById('feedback-modal').style.display = 'none';
+            document.getElementById('modal-overlay').style.display = 'none';
 
-                setTimeout(() => {
-                    successMessage.style.display = 'none';
-                }, 3000);
-
-                document.getElementById('feedback-email').value = '';
-                document.getElementById('feedback-text').value = '';
+            // Показываем сообщение об успехе или ошибке
+            if (result.status === 'success') {
+                successBox.style.display = 'block';
+                setTimeout(() => successBox.style.display = 'none', 3000);
             } else {
-                alert('Произошла ошибка при отправке отзыва');
+                errorBox.className = 'feedback-error';
+                errorBox.textContent = result.message || 'Ошибка при отправке отзыва';
+                errorBox.style.display = 'block';
+                document.querySelector('.modal-buttons').prepend(errorBox);
+                setTimeout(() => errorBox.style.display = 'none', 5000);
             }
+
+            // Очищаем поля
+            document.getElementById('feedback-email').value = '';
+            document.getElementById('feedback-text').value = '';
+
         } catch (error) {
-            console.error('Error:', error);
-            alert('Произошла ошибка при отправке отзыва');
+            console.error('Ошибка:', error);
+            alert('Произошла ошибка при отправке отзыва.');
         }
+    };
+
+window.showCommentForm =  function showCommentForm(messageId) {
+    console.log('Функция showCommentForm вызвана');
+    const commentForm = document.getElementById(`comment-form-${messageId}`);
+    if (commentForm) {
+        if (commentForm.style.display === 'none' || commentForm.style.display === '') {
+            commentForm.style.display = 'flex';
+            commentForm.style.flexDirection = 'column';
+        } else {
+            commentForm.style.display = 'none';
+        }
+    } else {
+        console.log('Форма комментариев не найдена');
     }
+}
+
+
+   document.addEventListener('DOMContentLoaded', () => {
+        const autoSubscriptionForm = document.getElementById('auto-subscription-form');
+        if (autoSubscriptionForm) {
+            autoSubscriptionForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                // Получаем CSRF-токен из формы
+                const csrfToken = getCsrfTokenCommon();
+                // Получаем действие (включение/отключение)
+                const action = autoSubscriptionForm.querySelector('[name="action"]').value;
+                try {
+                    // Отправляем POST-запрос на сервер
+                    console.log('Отправляем запрос на сервер');
+                    const response = await fetch('/users/manage_auto_subscription/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: JSON.stringify({
+                            action: action
+                        })
+                    });
+                    if (!response.ok) {
+                        throw new Error('Ошибка при обработке запроса');
+                    }
+                    const data = await response.json();
+                    alert(data.message || 'Настройки автопродления успешно обновлены.');
+                    // Обновляем текст кнопки
+                    const button = autoSubscriptionForm.querySelector('button');
+                    if (action === 'disable_auto_subscription') {
+                        button.textContent = 'Включить автопродление';
+                        autoSubscriptionForm.querySelector('[name="action"]').value = 'enable_auto_subscription';
+                    } else {
+                        button.textContent = 'Отключить автопродление';
+                        autoSubscriptionForm.querySelector('[name="action"]').value = 'disable_auto_subscription';
+                    }
+                } catch (error) {
+                    console.error('Ошибка:', error);
+                    alert('Произошла ошибка при обновлении настроек автопродления.');
+                }
+            });
+        }
+    });
+
+
 
     // Функции для работы с профилем
     window.showProfile = function() {

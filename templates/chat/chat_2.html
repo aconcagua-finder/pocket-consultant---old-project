@@ -75,7 +75,7 @@
             <form onsubmit="return false;">
                 <div class="input-row">
                     {% csrf_token %}
-                    <input type="text" id="message" placeholder="Задайте вопрос по налогам..." value=""
+                    <input type="text" id="message" placeholder="Задайте ваш юридический вопрос..." value=""
                            maxlength="60000">
                     <button onclick="sendMessage(event)" class="send-button">
                         <span class="button-text">Отправить</span>
@@ -128,13 +128,25 @@
                     <!-- Дата начала действия тарифа -->
                     <div class="info-row">
                         <span class="label">Дата начала:</span>
-                        <span class="value">{{ tariff_start_date }}</span>
+                        <span class="value">
+                          {% if tariff_start_date %}
+                            {{ tariff_start_date }}
+                          {% else %}
+                            —
+                          {% endif %}
+                        </span>
                     </div>
 
                     <!-- Дата истечения тарифа -->
                     <div class="info-row">
                         <span class="label">Дата окончания:</span>
-                        <span class="value">{{ tariff_expiration_date }}</span>
+                        <span class="value">
+                          {% if tariff_expiration_date %}
+                            {{ tariff_expiration_date }}
+                          {% else %}
+                            —
+                          {% endif %}
+                        </span>
                     </div>
 
                     <!-- Количество запросов реферера -->
@@ -158,21 +170,21 @@
                     </div>
                 </div>
                 <!-- Форма управления автопродлением подписки -->
-                <div class="auto-subscription-container">
-                    <h4>Автопродление подписки</h4>
-                    <form id="auto-subscription-form" class="tariff-form">
-                        {% csrf_token %}
-                        <input type="hidden" name="action"
-                               value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">
-                        <button type="submit" class="btn btn-secondary">
-                            {% if auto_subscription %}
-                            Отключить автопродление
-                            {% else %}
-                            Включить автопродление
-                            {% endif %}
-                        </button>
-                    </form>
-                </div>
+<!--                <div class="auto-subscription-container">-->
+<!--                    <h4>Автопродление подписки</h4>-->
+<!--                    <form id="auto-subscription-form" class="tariff-form">-->
+<!--                        {% csrf_token %}-->
+<!--                        <input type="hidden" name="action"-->
+<!--                               value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">-->
+<!--                        <button type="submit" class="btn btn-secondary">-->
+<!--                            {% if auto_subscription %}-->
+<!--                            Отключить автопродление-->
+<!--                            {% else %}-->
+<!--                            Включить автопродление-->
+<!--                            {% endif %}-->
+<!--                        </button>-->
+<!--                    </form>-->
+<!--                </div>-->
                 <!-- Форма активации промокода -->
                 <div class="promo-input-container">
                     <h4>Активировать промокод</h4>
@@ -184,8 +196,8 @@
                 <!-- Кнопки управления -->
                 <div class="modal-buttons">
                     <button onclick="applyPromoInProfile()" class="primary-button">Активировать промокод</button>
-                    <button onclick="logout()" class="secondary-button">Выйти</button>
-                    <button onclick="hideProfile()" class="secondary-button">Закрыть</button>
+                    <button onclick="logout()" class="secondary-button">Выйти из аккаунта</button>
+                    <button onclick="hideProfile()" class="secondary-button">Закрыть личный кабинет</button>
                 </div>
             </div>
         </div>
@@ -227,7 +239,7 @@
                             <!-- Скрытый input с значением по умолчанию -->
                             <!--                            <button type="submit" class="btn btn-primary">Подключить тариф</button>-->
                         </form>
-                        <!--                        <div class="coming-soon">Скоро</div>-->
+                                                <div class="coming-soon">Скоро</div>
                     </div>
                 </div>
 
