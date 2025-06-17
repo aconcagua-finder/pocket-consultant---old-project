@@ -95,7 +95,24 @@ def send_message(request):
         data = _validate_request_data(request)
         message_content = data['message_content']
         conversation_id = data.get('conversation_id')
-        
+
+        # Проверяем лимиты запросов
+        user = request.user
+        base_query_limit = user.base_query_quantity
+        referrer_query_quantity = user.referrer_query_quantity
+
+        if base_query_limit > 0:
+            base_query_limit -= 1
+        elif referrer_query_quantity > 0:
+            referrer_query_quantity -= 1
+        else:
+            return JsonResponse({'error': 'Request limit exceeded'}, status=400)
+
+        # Обновляем лимиты запросов
+        user.base_query_quantity = base_query_limit
+        user.referrer_query_quantity = referrer_query_quantity
+        user.save()
+
         # 2. Проверка существования диалога (если передан conversation_id)
         if conversation_id:
             try:
@@ -115,6 +132,7 @@ def send_message(request):
             conversation.create_message(content=message_content, is_user=True)
             user_messages_count = conversation.messages.filter(is_user=True).count()
             is_first_message = user_messages_count == 1
+            LOGGER.debug("Не Первое сообщение")
         else:
             # Создаем новый диалог с первым сообщением
             conversation = Conversation.objects.create_with_message(
@@ -122,6 +140,7 @@ def send_message(request):
                 message_content=message_content
             )
             is_first_message = True
+            LOGGER.debug("Первое сообщение")
         
         LOGGER.debug(f'Conversation {conversation.id}: first_message={is_first_message}')
         
@@ -158,6 +177,7 @@ def send_message(request):
             content=ai_response['content'],
             is_user=False
         )
+
         if existing_citations:
             ai_message.citations.add(*existing_citations)
 
@@ -165,7 +185,7 @@ def send_message(request):
             'pk': ai_message.pk,
             'content': ai_response['content'],
             'conversation_id': conversation.id,
-            'citations': ai_response.get('citations', [])
+            'citations': ai_response.get('citations', []) if not is_first_message else [],
         })
 
     except ValueError as e:
