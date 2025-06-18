@@ -175,11 +175,12 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('click', function(e) {
             e.preventDefault();
             console.log('Sending Metrika event: registration_click');
-            ym(99139090, 'reachGoal', 'registration_click');
+            ym(102726907, 'reachGoal', 'registration_click');
             console.log('Event sent, redirecting...');
-            window.location.href = baseUrl + 'users/register/';
+            window.location.href = baseUrl + 'users/register';
         });
     });
+
 });
 
 // Обработчик для логотипа
