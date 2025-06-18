@@ -117,7 +117,7 @@ function showTypingIndicator() {
     typingDiv.className = 'message assistant';
     typingDiv.id = 'typing';
     typingDiv.innerHTML = `
-        <div class="label">Налоговый консультант</div>
+        <div class="label">Карманный консультант</div>
         <div class="message-bubble">
             Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[0]}
         </div>
@@ -309,7 +309,7 @@ function startNewChat() {
 
     document.getElementById('chat').innerHTML = `
         <div class="message assistant">
-            <div class="label">Юридический консультант</div>
+            <div class="label">Карманный консультант</div>
             <div class="message-bubble">Здравствуйте! Задайте ваш вопрос по юридическим и административным вопросам. Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.</div>
         </div>
     `;
@@ -402,7 +402,7 @@ async function sendMessage(event) {
                            data.content.trim().toLowerCase().startsWith('[ask]');
         chat.innerHTML += `
             <div class="message assistant">
-                <div class="label">Юридический консультант</div>
+                <div class="label">Карманный консультант</div>
                 <div class="message-bubble">${formatMessage(data.content)}</div>
                 ${!shouldHide && data.citations?.length > 0 ? displayCitations(data.citations) : ''}
             </div>
@@ -417,7 +417,7 @@ async function sendMessage(event) {
         document.getElementById('typing')?.remove();
         chat.innerHTML += `
             <div class="message assistant">
-                <div class="label">Налоговый консультант</div>
+                <div class="label">Карманный консультант</div>
                 <div class="message-bubble">Извините, произошла ошибка. Попробуйте отправить сообщение еще раз. Возможно у вас закончился лимит запросов.</div>
             </div>
         `;
