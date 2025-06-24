@@ -115,7 +115,7 @@ def set_user_tariff(new_tariff, payment, user):
     LOGGER.info(f"Тариф пользователя {user.id} успешно обновлен до {new_tariff.name}.")
 
 
-@shared_task(name='legal_ai.check_recent_payments', queue='high_priority')
+@shared_task(name='legal_ai.check_recent_payments', queue='medium_priority')
 def check_recent_payments():
     # Получаем все платежи за последние 15 минут
     time_threshold = timezone.now() - datetime.timedelta(minutes=15)
@@ -139,7 +139,7 @@ def check_recent_payments():
             LOGGER.debug(f"Error processing payment {payment.id}: {e}")
 
 
-@shared_task(name='cleanup_expired_unpaid_payments', queue='low_priority')
+@shared_task(name='cleanup_expired_unpaid_payments', queue='medium_priority')
 def cleanup_expired_unpaid_payments():
     yookassa_service = YookassaService()
     yookassa_service.cleanup_expired_unpaid_payments()

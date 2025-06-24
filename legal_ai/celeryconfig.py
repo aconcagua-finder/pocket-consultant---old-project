@@ -24,10 +24,12 @@ CELERY_BEAT_SCHEDULE = {
     'check-recent-payments-every-minute': {
         'task': 'legal_ai.tasks.check_recent_payments',
         'schedule': 60.0,  # Каждые 60 секунд
+        'options': {'queue': 'medium_priority'},
     },
     'cleanup_expired_unpaid_payments': {
         'task': 'legal_ai.tasks.cleanup_expired_unpaid_payments',
         'schedule': crontab(day_of_week='sunday', hour=0, minute=0),  # Еженедельно по воскресеньям
+        'options': {'queue': 'medium_priority'},
     }
 }
 
@@ -39,10 +41,6 @@ CELERY_TASK_QUEUES = (
     Queue('notificator_priority', Exchange('notificator_priority'), routing_key='notificator_priority'),
 )
 #
-# Маршрутизация задач
-CELERY_TASK_ROUTES = {
-    'check-recent-payments-every-minute': {'queue': 'high_priority'},
-}
 
 # По умолчанию все задачи отправляются в очередь 'default'
 CELERY_TASK_DEFAULT_QUEUE = 'medium_priority'
