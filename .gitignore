@@ -10,10 +10,11 @@ media
 
 project_commands
 conversations
-
+staticfiles/
 
 flask_sessions
 .venv
+.vscode
 auth_templates.py
 db.sqlite3
 index_templates.py
@@ -24,8 +25,10 @@ nohup.out
 
 
 templates/core/landing_old.html
+templates/core/land_old.html
 templates/chat/chat_2_old.html
 
 project_commands.txt
+docker-compose.yml
 
 

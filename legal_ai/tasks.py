@@ -14,37 +14,19 @@ from datetime import timedelta
 from legal_ai.payments.services.yookassa_service import YookassaService
 from legal_ai.payments.models import Payment, Tariff
 from django.utils import timezone
+from legal_ai.chat.services.llm_service import LLMService
+from legal_ai.chat.models import Message
 
 from legal_ai.settings import LOGGER
 from legal_ai.users.models import User
+#from setuptools import names
 
 
-# @shared_task(name='set_basic_tariff_for_users_with_expiring_tariff', queue='notificator_priority')
-# def set_basic_tariff_for_users_with_expiring_tariff():
-#     """
-#     Устанавливает базовый тариф для пользователей с истекающим тарифом.
-#
-#     Эта задача выполняется асинхронно и находит всех пользователей, у которых срок действия текущего тарифа истекает
-#     (с учетом, что `expire_after_days` равно 0). Для каждого такого пользователя вызывается задача
-#     `set_basic_tariff_for_user_with_expiring_tariff` для установки базового тарифа.
-#
-#     Процесс выполнения:
-#     1. Получает список пользователей с истекающим тарифом с помощью метода `get_bot_users_with_expiring_tariffs`.
-#     2. Если таких пользователей нет, завершает выполнение.
-#     3. Для каждого пользователя в списке создает задачу установки базового тарифа.
-#
-#     Используемые методы:
-#     - BotUsersService.get_bot_users_with_expiring_tariffs(expire_after_days=0): Возвращает список пользователей
-#       с истекающим тарифом.
-#     - set_basic_tariff_for_user_with_expiring_tariff.delay(user): Создает асинхронную задачу для установки базового тарифа
-#       для каждого пользователя.
-#
-#     Примечание:
-#     Задача размещена в очереди с высоким приоритетом 'notificator_priority' для обеспечения своевременного выполнения.
-#     """
-#     today = timezone.now().date()
-#     users_with_expiring_tariffs = User.objects.filter(tariff_expire_date=today)
-#     if not users_with_expiring_tariffs:
+
+# @shared_task(queue='notificator_priority')
+# def check_tariffs_expiry():
+#     users_with_tariffs = BotUsersService.get_bot_users_with_expiring_tariffs(expire_after_days=14)
+#     if not users_with_tariffs:
 #         return
 #     for user in users_with_expiring_tariffs:
 #         set_freemium_tariff_for_user_with_expiring_tariff.delay(user)
@@ -224,3 +206,31 @@ def set_basic_tariff_for_users_with_expiring_tariff():
 
         except Exception as e:
             LOGGER.error(f"Ошибка при обработке пользователя {user.id}: {str(e)}")
+            
+@shared_task(name='compress_ai_message', queue='low_priority')
+def compress_ai_message(message_id):
+    """
+    Асинхронное сжатие сообщения AI и обновление записи в базе данных.
+    """
+    try:
+        # Получаем сообщение из БД
+        message = Message.objects.get(id=message_id)
+        
+        # Проверяем, что это сообщение от AI и еще не было сжато
+        if not message.is_user and message.content_compressed is None:
+            LOGGER.info(f"Compressing message {message_id}")
+            
+            # Сжимаем содержимое
+            compressed_content = LLMService.compress_message(message.content)
+            
+            # Обновляем запись в БД
+            message.content_compressed = compressed_content
+            message.save(update_fields=['content_compressed'])
+            
+            LOGGER.info(f"Message {message_id} compressed successfully: original {len(message.content)} chars, compressed {len(compressed_content)} chars")
+            return True
+        
+        return False
+    except Exception as e:
+        LOGGER.error(f"Error in compress_ai_message task for message {message_id}: {str(e)}")
+        return False

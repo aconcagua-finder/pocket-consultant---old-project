@@ -175,11 +175,12 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('click', function(e) {
             e.preventDefault();
             console.log('Sending Metrika event: registration_click');
-            ym(99139090, 'reachGoal', 'registration_click');
+            ym(102726907, 'reachGoal', 'registration_click');
             console.log('Event sent, redirecting...');
-            window.location.href = baseUrl + 'users/register/';
+            window.location.href = baseUrl + 'users/register';
         });
     });
+
 });
 
 // Обработчик для логотипа
@@ -187,11 +188,11 @@ const logo = document.querySelector('.gradient-text');
 if (logo) {
     logo.addEventListener('click', function(e) {
         e.preventDefault();
-        
+
         const startPosition = window.pageYOffset;
         const duration = 1500;
         let start = null;
-        
+
         function animation(currentTime) {
             if (start === null) start = currentTime;
             const timeElapsed = currentTime - start;
@@ -199,35 +200,35 @@ if (logo) {
             window.scrollTo(0, run);
             if (timeElapsed < duration) requestAnimationFrame(animation);
         }
-        
+
         function ease(t, b, c, d) {
             t /= d / 2;
             if (t < 1) return c / 2 * t * t + b;
             t--;
             return -c / 2 * (t * (t - 2) - 1) + b;
         }
-        
+
         requestAnimationFrame(animation);
     });
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    
+
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             e.preventDefault();
-            
+
             const targetId = this.getAttribute('href');
             const targetElement = document.querySelector(targetId);
-            
+
             if (!targetElement) return;
-            
+
             const targetPosition = targetElement.offsetTop;
             const startPosition = window.pageYOffset;
             const distance = targetPosition - startPosition;
-            const duration = 1500; 
+            const duration = 1500;
             let start = null;
-            
+
             function animation(currentTime) {
                 if (start === null) start = currentTime;
                 const timeElapsed = currentTime - start;
@@ -235,14 +236,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 window.scrollTo(0, run);
                 if (timeElapsed < duration) requestAnimationFrame(animation);
             }
-            
+
             function ease(t, b, c, d) {
                 t /= d / 2;
                 if (t < 1) return c / 2 * t * t + b;
                 t--;
                 return -c / 2 * (t * (t - 2) - 1) + b;
             }
-            
+
             requestAnimationFrame(animation);
         });
     });
@@ -272,12 +273,12 @@ function showTooltip(message) {
 document.addEventListener('DOMContentLoaded', function() {
     // Инициализация слайдера
     initHeroSlider();
-    
+
     // Добавляем обработчики для ссылок "в разработке"
     const devLinks = [
         'a[href="#"]:not([data-special])',  // Все ссылки без специального атрибута
     ];
-    
+
     devLinks.forEach(selector => {
         document.querySelectorAll(selector).forEach(link => {
             link.addEventListener('click', function(e) {
@@ -293,6 +294,53 @@ document.addEventListener('DOMContentLoaded', function() {
         statusLink.addEventListener('click', function(e) {
             e.preventDefault();
             showTooltip('Сервис работает в обычном режиме');
+        });
+    }
+
+    // Инициализация мобильного меню
+    const mobileMenu = document.querySelector('.mobile-menu');
+    const mobileDropdown = document.querySelector('.mobile-dropdown');
+    const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+    if (mobileMenu && mobileDropdown) {
+        // Переключение мобильного меню
+        mobileMenu.addEventListener('click', function() {
+            mobileMenu.classList.toggle('active');
+            mobileDropdown.classList.toggle('active');
+
+            // Предотвращаем скролл body когда открыто меню
+            if (mobileDropdown.classList.contains('active')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = '';
+            }
+        });
+
+        // Закрытие меню при клике на ссылку
+        mobileNavLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                mobileMenu.classList.remove('active');
+                mobileDropdown.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // Закрытие меню при клике вне его области
+        document.addEventListener('click', function(e) {
+            if (!mobileMenu.contains(e.target) && !mobileDropdown.contains(e.target)) {
+                mobileMenu.classList.remove('active');
+                mobileDropdown.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        // Закрытие меню при изменении размера экрана
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 768) {
+                mobileMenu.classList.remove('active');
+                mobileDropdown.classList.remove('active');
+                document.body.style.overflow = '';
+            }
         });
     }
 });

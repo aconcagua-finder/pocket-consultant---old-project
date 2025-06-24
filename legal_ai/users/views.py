@@ -26,20 +26,32 @@ def register(request):
         form = UserRegistrationForm(request.POST)
         if form.is_valid():
             user = form.save(commit=False)  # Не сохраняем пользователя сразу
+            promo_code = form.cleaned_data.get('promo_code')
             referrer_uuid = form.cleaned_data.get('referrer_uuid')  # Получаем UUID реферера из формы
             privacy_policy_accepted = form.cleaned_data.get('privacy_policy_accepted')
             public_offer_accepted = form.cleaned_data.get('public_offer_accepted')
             logging.debug(f"User registration with referrer_uuid: {referrer_uuid}")
-            tariff = Tariff.objects.filter(name='Freemium').first()  # Находим бесплатный тариф
+
+            now = datetime.datetime.now(tz=pytz.timezone(TIME_ZONE))
+            user.tariff_change_date = now
+            user.tariff_start_date = now
+
+            if promo_code and promo_code == 'CFU':
+                tariff = Tariff.objects.filter(name='Premium').first()
+                user.tariff = tariff
+                user.tariff_expiration_date = now + datetime.timedelta(days=30)
+                user.base_query_quantity = tariff.query_limit
+                user.promo_code = 'CFU'
+                user.save()  # Сохраняем пользователя
+            else:
+                tariff = Tariff.objects.filter(name='Freemium').first()  # Находим бесплатный тариф
+
             if referrer_uuid:
                 try:
                     referrer = User.objects.get(uuid=referrer_uuid)  # Находим реферера
                     user.referrer = referrer  # Привязываем реферера к пользователю
                     user.referrer_query_quantity += 5
                     user.tariff = tariff
-                    now = datetime.datetime.now(tz=pytz.timezone(TIME_ZONE))
-                    user.tariff_change_date = now
-                    user.tariff_start_date = now
                     user.base_query_quantity = tariff.query_limit
                     user.save()  # Сохраняем пользователя
                     # Создаём запись в истории начислений
@@ -57,6 +69,7 @@ def register(request):
                         amount=10
                     )
                     referrer_bonus.save()
+
                 except User.DoesNotExist:
                     pass  # Если реферер не найден, оставляем поле пустым
             user.public_offer_accepted = public_offer_accepted
