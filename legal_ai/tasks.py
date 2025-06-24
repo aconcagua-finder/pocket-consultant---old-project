@@ -115,7 +115,7 @@ def set_user_tariff(new_tariff, payment, user):
     LOGGER.info(f"Тариф пользователя {user.id} успешно обновлен до {new_tariff.name}.")
 
 
-@shared_task(name='check_recent_payments', queue='high_priority')
+@shared_task(name='legal_ai.check_recent_payments', queue='high_priority')
 def check_recent_payments():
     # Получаем все платежи за последние 15 минут
     time_threshold = timezone.now() - datetime.timedelta(minutes=15)
