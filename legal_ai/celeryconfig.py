@@ -39,10 +39,10 @@ CELERY_TASK_QUEUES = (
     Queue('notificator_priority', Exchange('notificator_priority'), routing_key='notificator_priority'),
 )
 #
-# # Маршрутизация задач
-# CELERY_TASK_ROUTES = {
-#     'gpt_interests_processing': {'queue': 'high_priority'},
-# }
+# Маршрутизация задач
+CELERY_TASK_ROUTES = {
+    'check-recent-payments-every-minute': {'queue': 'high_priority'},
+}
 
 # По умолчанию все задачи отправляются в очередь 'default'
 CELERY_TASK_DEFAULT_QUEUE = 'medium_priority'
