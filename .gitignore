@@ -30,5 +30,6 @@ templates/chat/chat_2_old.html
 
 project_commands.txt
 docker-compose.yml
+celerybeat-schedule
 
 
