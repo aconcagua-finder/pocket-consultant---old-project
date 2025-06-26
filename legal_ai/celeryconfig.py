@@ -2,6 +2,7 @@ from kombu import Exchange, Queue
 from pathlib import Path
 import environ
 from celery.schedules import crontab
+from legal_ai.settings import RABBITMQ_USER, RABBITMQ_PASSWORD
 
 env = environ.Env(
     # set casting, default value
@@ -17,7 +18,7 @@ environ.Env.read_env(BASE_DIR / '.env')
 REDIS_HOST = env('REDIS_HOST')
 REDIS_PORT = env('REDIS_PORT')
 #CELERY_BROKER_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}"  # Это адрес брокера сообщений (у нас Redis)
-CELERY_BROKER_URL = 'pyamqp://myuser:mypassword@localhost//'
+CELERY_BROKER_URL = f'pyamqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@localhost//'
 CELERY_RESULT_BACKEND = f"redis://{REDIS_HOST}:{REDIS_PORT}"  # Это адрес бэкэнда результатов (тоже у нас Redis)
 CELERY_TIMEZONE = "Europe/Moscow"  # Временная зона для Celery
 
