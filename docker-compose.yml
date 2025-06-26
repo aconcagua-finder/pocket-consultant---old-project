@@ -43,7 +43,7 @@ services:
     command: >
       sh -c "./wait-for-it.sh db:5432 --timeout=30 -- python manage.py migrate &&
              python manage.py collectstatic --noinput &&
-             gunicorn legal_ai.wsgi:application --bind localhost:8000 --workers 1"
+             gunicorn legal_ai.wsgi:application --bind 0.0.0.0:80 --workers 1"
     volumes:
       - .:/app
       - ./logs:/app/logs
