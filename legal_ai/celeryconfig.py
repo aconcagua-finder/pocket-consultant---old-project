@@ -21,7 +21,7 @@ CELERY_RESULT_BACKEND = f"redis://{REDIS_HOST}:{REDIS_PORT}"  # Это адре�
 CELERY_TIMEZONE = "Europe/Moscow"  # Временная зона для Celery
 
 CELERY_BEAT_SCHEDULE = {
-    'check-recent-payments-every-minute': {
+    'check_recent_payments': {
         'task': 'legal_ai.tasks.check_recent_payments',
         'schedule': 60.0,  # Каждые 60 секунд
         'options': {'queue': 'medium_priority'},
