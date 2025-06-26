@@ -222,7 +222,10 @@
                             <div class="feature">✓ Базовые консультации по налогам</div>
                             <div class="feature">✓ Базовая модель ИИ</div>
                         </div>
-                        <!--                        <div class="current-plan-badge">Ваш тариф</div>-->
+                        {% if tariff_name == 'Freemium' %}
+                        <div class="current-plan-badge">Ваш тариф</div>
+                        {% endif %}
+
                     </div>
 
                     <div class="tariff-card">
@@ -240,10 +243,11 @@
                             {% csrf_token %}
                             <input type="hidden" name="tariff_name" value="Premium">
                             <input type="hidden" name="payment_period" value="monthly">
-                            <!-- Скрытый input с значением по умолчанию -->
-                            <!--                            <button type="submit" class="btn btn-primary">Подключить тариф</button>-->
+                            <button type="submit" class="btn btn-primary">Подключить тариф</button>
                         </form>
-                                                <div class="coming-soon">Скоро</div>
+                        {% if tariff_name == 'Premium' %}
+                        <div class="current-plan-badge">Ваш тариф</div>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -267,6 +271,53 @@
 </div>
 
 <script src="/static/app.js"></script>
+<script>
+        // подключение тарифа
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('pro-tariff-form');
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            // Получаем CSRF-токен из формы
+            const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+            console.log('CSRF Token:', csrfToken);
+            // Получаем данные из формы
+            const formData = new FormData(form);
+            const tariffName = formData.get('tariff_name');
+            const paymentPeriod = formData.get('payment_period'); // Значение по умолчанию: "monthly"
+
+            try {
+                // Отправляем POST-запрос на сервер
+                const response = await fetch('/payments/add_tariff/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken // Передаем CSRF-токен
+                    },
+                    body: JSON.stringify({
+                        tariff_name: tariffName,
+                        payment_period: paymentPeriod
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Ошибка при отправке данных');
+                }
+
+                const data = await response.json();
+
+                // Перенаправляем пользователя на страницу подтверждения оплаты
+                window.location.href = data.confirmation_url;
+            } catch (error) {
+                console.error('Ошибка:', error);
+                alert('Произошла ошибка при подключении тарифа.');
+            }
+        });
+    });
+
+
+</script>
+
 <style>
 .feedback-icon {
   display: inline-flex;

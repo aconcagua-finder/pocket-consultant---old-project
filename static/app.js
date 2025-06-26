@@ -1240,4 +1240,5 @@ function sendFeedback(messageId, rating) {
         console.error('Ошибка:', error);
         alert('Произошла ошибка при отправке отзыва.');
     });
+
 }

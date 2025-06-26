@@ -96,17 +96,18 @@ def set_user_tariff(new_tariff, payment, user):
     LOGGER.info(f"Тариф пользователя {user.id} успешно обновлен до {new_tariff.name}.")
 
 
-@shared_task(name='legal_ai.tasks.check_recent_payments', queue='medium_priority')
+@shared_task(name='legal_ai.tasks.check_recent_payments', queue='high_priority')
 def check_recent_payments():
     # Получаем все платежи за последние 15 минут
     time_threshold = timezone.now() - datetime.timedelta(minutes=15)
     recent_payments = Payment.objects.filter(created_at__gte=time_threshold, status='pending')
     yookassa_service = YookassaService()
+    LOGGER.debug("Запущена задача для проверки последних платежей")
     for payment in recent_payments:
         try:
             # Получаем текущий статус платежа из YooKassa
             payment_data = yookassa_service.get_payment_status(payment_id=payment.yookassa_payment_id)
-
+            LOGGER.debug(payment_data)
             # Если статус изменился, обновляем его
             if payment.status != payment_data['status']:
                 payment.status = payment_data['status']
