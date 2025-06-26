@@ -22,6 +22,20 @@ services:
     networks:
       - backend
 
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rabbitmq
+    ports:
+      - "5672:5672"     # AMQP порт
+      - "15672:15672"   # Web UI
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - backend
+
   web:
     build: .
     env_file:
@@ -29,13 +43,10 @@ services:
     command: >
       sh -c "./wait-for-it.sh db:5432 --timeout=30 -- python manage.py migrate &&
              python manage.py collectstatic --noinput &&
-             gunicorn legal_ai.wsgi:application --bind 0.0.0.0:80 --workers 1"
+             gunicorn legal_ai.wsgi:application --bind localhost:8000 --workers 1"
     volumes:
       - .:/app
       - ./logs:/app/logs
-    # ports:
-      # - "80:80"  # Проброс порта для доступа через веб
-      # - "443:443"  # Проброс порта для доступа через веб
     depends_on:
       - db
     environment:
@@ -50,14 +61,14 @@ services:
 
   celery:
     build: .
-    command: celery -A legal_ai worker --loglevel=info --concurrency=2
+    command: celery -A legal_ai worker --loglevel=info --concurrency=2 -Q high_priority,medium_priority,notificator_priority,low_priority
     volumes:
       - .:/app
     depends_on:
       - db
-      - redis
+      - rabbitmq
     environment:
-      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=amqp://admin:admin@rabbitmq//
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -71,9 +82,9 @@ services:
     command: celery -A legal_ai beat --loglevel=info
     depends_on:
       - db
-      - redis
+      - rabbitmq
     environment:
-      - CELERY_BROKER_URL=redis://redis:6379/0
+      - CELERY_BROKER_URL=amqp://admin:admin@rabbitmq//
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -81,8 +92,6 @@ services:
       - POSTGRES_PORT=${DATABASE_PORT}
     networks:
       - backend
-
-
 
   nginx:
     image: nginx:latest
@@ -117,6 +126,7 @@ services:
 volumes:
   postgres_data:
   redis_data:
+  rabbitmq_data:
 
 networks:
   backend:
