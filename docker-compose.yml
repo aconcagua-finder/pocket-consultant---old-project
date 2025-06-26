@@ -26,13 +26,13 @@ services:
     image: rabbitmq:3-management
     hostname: rabbitmq
     ports:
-      - "5672:5672"     # AMQP порт
-      - "15672:15672"   # Web UI
-    environment:
-      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
-      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
+      - "5672:5672"
+      - "15672:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
+    environment:
+      - RABBIT_USER=${RABBITMQ_USER}
+      - RABBIT_PASS=${RABBITMQ_PASSWORD}
     networks:
       - backend
 
@@ -68,7 +68,7 @@ services:
       - db
       - rabbitmq
     environment:
-      - CELERY_BROKER_URL=pyamqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq//
+      - CELERY_BROKER_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq//
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -84,7 +84,7 @@ services:
       - db
       - rabbitmq
     environment:
-      - CELERY_BROKER_URL=pyamqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq//
+      - CELERY_BROKER_URL=amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq//
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
