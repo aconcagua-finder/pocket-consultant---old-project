@@ -239,12 +239,14 @@
                             <div class="feature">✓ Заполнение деклараций</div>
                             <div class="feature">✓ Тонкая настройка ИИ модели</div>
                         </div>
+                        {% if tariff_name != 'Premium' %}
                         <form id="pro-tariff-form" class="tariff-form">
                             {% csrf_token %}
                             <input type="hidden" name="tariff_name" value="Premium">
                             <input type="hidden" name="payment_period" value="monthly">
                             <button type="submit" class="btn btn-primary">Подключить тариф</button>
                         </form>
+                        {% endif %}
                         {% if tariff_name == 'Premium' %}
                         <div class="current-plan-badge">Ваш тариф</div>
                         {% endif %}
