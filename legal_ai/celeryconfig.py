@@ -2,6 +2,7 @@ from kombu import Exchange, Queue
 from pathlib import Path
 import environ
 from celery.schedules import crontab
+from legal_ai.settings import RABBITMQ_USER, RABBITMQ_PASSWORD
 
 env = environ.Env(
     # set casting, default value
@@ -16,18 +17,21 @@ environ.Env.read_env(BASE_DIR / '.env')
 # Celery settings
 REDIS_HOST = env('REDIS_HOST')
 REDIS_PORT = env('REDIS_PORT')
-CELERY_BROKER_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}"  # Это адрес брокера сообщений (у нас Redis)
+#CELERY_BROKER_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}"
+CELERY_BROKER_URL = f'pyamqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@rabbitmq//'
 CELERY_RESULT_BACKEND = f"redis://{REDIS_HOST}:{REDIS_PORT}"  # Это адрес бэкэнда результатов (тоже у нас Redis)
 CELERY_TIMEZONE = "Europe/Moscow"  # Временная зона для Celery
 
 CELERY_BEAT_SCHEDULE = {
-    'check-recent-payments-every-minute': {
+    'check_recent_payments': {
         'task': 'legal_ai.tasks.check_recent_payments',
         'schedule': 60.0,  # Каждые 60 секунд
+        'options': {'queue': 'medium_priority'},
     },
     'cleanup_expired_unpaid_payments': {
         'task': 'legal_ai.tasks.cleanup_expired_unpaid_payments',
         'schedule': crontab(day_of_week='sunday', hour=0, minute=0),  # Еженедельно по воскресеньям
+        'options': {'queue': 'medium_priority'},
     }
 }
 
@@ -39,10 +43,6 @@ CELERY_TASK_QUEUES = (
     Queue('notificator_priority', Exchange('notificator_priority'), routing_key='notificator_priority'),
 )
 #
-# # Маршрутизация задач
-# CELERY_TASK_ROUTES = {
-#     'gpt_interests_processing': {'queue': 'high_priority'},
-# }
 
 # По умолчанию все задачи отправляются в очередь 'default'
 CELERY_TASK_DEFAULT_QUEUE = 'medium_priority'
