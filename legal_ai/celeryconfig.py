@@ -2,13 +2,16 @@ from kombu import Exchange, Queue
 from pathlib import Path
 import environ
 from celery.schedules import crontab
-from legal_ai.settings import RABBITMQ_USER, RABBITMQ_PASSWORD
+
 
 env = environ.Env(
     # set casting, default value
     DEBUG=bool,  # Для переменной DEBUG указываем тип данных, когда достаём из .env
     REDIS_HOST=str,
     REDIS_PORT=str,
+    RABBITMQ_USER=str,
+    RABBITMQ_PASSWORD=str,
+
 )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -17,6 +20,9 @@ environ.Env.read_env(BASE_DIR / '.env')
 # Celery settings
 REDIS_HOST = env('REDIS_HOST')
 REDIS_PORT = env('REDIS_PORT')
+RABBITMQ_USER = env('RABBITMQ_USER')
+RABBITMQ_PASSWORD = env('RABBITMQ_PASSWORD')
+
 #CELERY_BROKER_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}"
 CELERY_BROKER_URL = f'pyamqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@rabbitmq//'
 CELERY_RESULT_BACKEND = f"redis://{REDIS_HOST}:{REDIS_PORT}"  # Это адрес бэкэнда результатов (тоже у нас Redis)
