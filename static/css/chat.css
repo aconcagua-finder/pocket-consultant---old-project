@@ -1115,3 +1115,18 @@
 .custom-sources-container {
     margin-top: 10px;
 }
+
+#new-expert-chat-form {
+    margin-top: 10px;
+}
+
+.dialog-button {
+    display: flex;
+    gap: 5px;
+    flex-direction: column;
+}
+
+.grey-small-text {
+    color: white;
+    font-size: 12px;
+}

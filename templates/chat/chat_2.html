@@ -64,7 +64,20 @@
                 </div>
                 <form id="new-chat-form" class="new-chat-form">
                     {% csrf_token %}
-                    <button type="button" onclick="startNewChat()" class="new-chat-btn">Новый диалог</button>
+                    <button type="button" onclick="startNewChat(is_expert=false)" class="new-chat-btn">
+                        <div class="dialog-button">
+                            <div>Новый диалог</div>
+                            <div class="grey-small-text">обычный режим</div>
+                        </div></button>
+                </form>
+                <form id="new-expert-chat-form" class="new-chat-form">
+                    {% csrf_token %}
+                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">
+                        <div class="dialog-button">
+                            <div>Новый диалог</div>
+                            <div class="grey-small-text">экспертный режим</div>
+                        </div>
+                    </button>
                 </form>
             </div>
         </div>
