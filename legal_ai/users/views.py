@@ -36,15 +36,27 @@ def register(request):
             user.tariff_change_date = now
             user.tariff_start_date = now
 
-            if promo_code and promo_code == 'CFU':
-                tariff = Tariff.objects.filter(name='Premium').first()
-                user.tariff = tariff
-                user.tariff_expiration_date = now + datetime.timedelta(days=30)
-                user.base_query_quantity = tariff.query_limit
-                user.promo_code = 'CFU'
-                user.save()  # Сохраняем пользователя
+            PREMIUM_PROMO_CODES = {'CFU', 'CFUNALOG', 'CFUGROUP', 'CFUPROMO'}  # множество промокодов для премиума
+
+            if promo_code:
+                if promo_code in PREMIUM_PROMO_CODES:
+                    # Проверяем, не активировал ли пользователь уже какой-то промокод из этой группы
+                    if user.promo_code in PREMIUM_PROMO_CODES:
+                        # Пользователь уже активировал промокод из этой группы
+                        raise ValueError("Вы уже активировали промокод для премиум-подписки")
+
+                    # Активируем промокод
+                    tariff = Tariff.objects.filter(name='Premium').first()
+                    user.tariff = tariff
+                    user.tariff_expiration_date = now + datetime.timedelta(days=30)
+                    user.base_query_quantity = tariff.query_limit
+                    user.promo_code = promo_code  # сохраняем конкретный промокод
+                    user.save()
+                else:
+                    # Обработка других промокодов (если есть)
+                    pass
             else:
-                tariff = Tariff.objects.filter(name='Freemium').first()  # Находим бесплатный тариф
+                tariff = Tariff.objects.filter(name='Freemium').first()
 
             if referrer_uuid:
                 try:
