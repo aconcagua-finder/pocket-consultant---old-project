@@ -8,6 +8,7 @@ from django.contrib.auth.admin import UserAdmin
 class CustomUserAdmin(UserAdmin):
     # Поля, отображаемые в списке пользователей
     list_display = (
+        'id',
         'email',
         'username',
         'privacy_policy_accepted',
