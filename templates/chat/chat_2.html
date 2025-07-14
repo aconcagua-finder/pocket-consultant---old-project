@@ -174,21 +174,21 @@
                     </div>
                 </div>
                 <!-- Форма управления автопродлением подписки -->
-<!--                <div class="auto-subscription-container">-->
-<!--                    <h4>Автопродление подписки</h4>-->
-<!--                    <form id="auto-subscription-form" class="tariff-form">-->
-<!--                        {% csrf_token %}-->
-<!--                        <input type="hidden" name="action"-->
-<!--                               value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">-->
-<!--                        <button type="submit" class="btn btn-secondary">-->
-<!--                            {% if auto_subscription %}-->
-<!--                            Отключить автопродление-->
-<!--                            {% else %}-->
-<!--                            Включить автопродление-->
-<!--                            {% endif %}-->
-<!--                        </button>-->
-<!--                    </form>-->
-<!--                </div>-->
+                <div class="auto-subscription-container">
+                    <h4>Автопродление подписки</h4>
+                    <form id="auto-subscription-form" class="tariff-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action"
+                               value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">
+                        <button type="submit" class="btn btn-secondary">
+                            {% if auto_subscription %}
+                            Отключить автопродление
+                            {% else %}
+                            Включить автопродление
+                            {% endif %}
+                        </button>
+                    </form>
+                </div>
                 <!-- Форма активации промокода -->
                 <div class="promo-input-container">
                     <h4>Активировать промокод</h4>
