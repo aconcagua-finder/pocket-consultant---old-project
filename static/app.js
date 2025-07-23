@@ -241,7 +241,7 @@ function addMessageToChat(pk, message, citations, sender) {
             <div class="message-bubble">
                 ${formatMessage(message)}
             </div>
-            ${!shouldHideSources && citations.length > 0 ? displayCitations(citations) : ''}
+            ${!shouldHideSources && citations && citations.length > 0 ? displayCitations(citations) : ''}
             <div class="feedback-form">
                 <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')"><i class="far fa-thumbs-up"></i></span>
                 <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')"><i class="far fa-thumbs-down"></i></span>
@@ -256,7 +256,6 @@ function addMessageToChat(pk, message, citations, sender) {
     chat.appendChild(messageElement);
     chat.scrollTop = chat.scrollHeight;
 }
-
 
    // Функция для загрузки диалога
     function loadConversation(chatId) {
@@ -402,13 +401,14 @@ async function sendMessage(event) {
         };
         currentMessages.push(assistantMessage);
 
-        const shouldHide = data.content.trim().toLowerCase().startsWith('[refusal]') ||
-                           data.content.trim().toLowerCase().startsWith('[ask]');
+        const shouldHideSources = data.content.trim().toLowerCase().startsWith('[refusal]') ||
+                                 data.content.trim().toLowerCase().startsWith('[ask]');
+
         chat.innerHTML += `
             <div class="message assistant">
                 <div class="label">Карманный консультант</div>
                 <div class="message-bubble">${formatMessage(data.content)}</div>
-                ${!shouldHide && data.citations?.length > 0 ? displayCitations(data.citations) : ''}
+                ${!shouldHideSources && data.citations?.length > 0 ? displayCitations(data.citations) : ''}
             </div>
         `;
 
