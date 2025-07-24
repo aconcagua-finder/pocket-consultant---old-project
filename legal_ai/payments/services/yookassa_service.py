@@ -132,9 +132,12 @@ class YookassaService:
     def cleanup_expired_unpaid_payments(self):
         expired_unpaid_payments = Payment.objects.filter(status='pending')
         for payment in expired_unpaid_payments:
-            payment_data = self.get_payment_status(payment.yookassa_payment_id)
-            if payment_data['status'] == 'pending':
-                payment.delete()
+            try:
+                payment_data = self.get_payment_status(payment.yookassa_payment_id)
+                if payment_data['status'] == 'pending':
+                    payment.delete()
+            except Exception as e:
+                LOGGER.debug(f'Ошибка при удалениии платежа {payment.id} статуса платежа: {str(e)}')
 
     def process_recurring_payment(self, user, tariff, amount):
         with transaction.atomic():

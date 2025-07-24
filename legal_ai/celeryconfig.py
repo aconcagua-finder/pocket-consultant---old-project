@@ -1,6 +1,7 @@
 from kombu import Exchange, Queue
 from pathlib import Path
 import environ
+import sys
 from celery.schedules import crontab
 
 
@@ -28,6 +29,12 @@ CELERY_BROKER_URL = f'pyamqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@rabbitmq//'
 CELERY_RESULT_BACKEND = f"redis://{REDIS_HOST}:{REDIS_PORT}"  # Это адрес бэкэнда результатов (тоже у нас Redis)
 CELERY_TIMEZONE = "Europe/Moscow"  # Временная зона для Celery
 
+if 'test' in sys.argv:
+    CELERY_TASK_ALWAYS_EAGER = True
+    CELERY_BROKER_BACKEND = 'memory'
+
+
+
 CELERY_BEAT_SCHEDULE = {
     'check_recent_payments': {
         'task': 'legal_ai.tasks.check_recent_payments',
@@ -38,6 +45,11 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'legal_ai.tasks.cleanup_expired_unpaid_payments',
         'schedule': crontab(day_of_week='sunday', hour=0, minute=0),  # Еженедельно по воскресеньям
         'options': {'queue': 'medium_priority'},
+    },
+    'set_basic_tariff_for_users_with_expiring_tariff': {
+        'task': 'legal_ai.tasks.set_basic_tariff_for_users_with_expiring_tariff',
+        'schedule': crontab(hour=23, minute=50),
+        'options': {'queue': 'high_priority'}
     }
 }
 

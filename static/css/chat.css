@@ -767,9 +767,7 @@
                overflow: hidden;
                display: block;
            }
-           #conversations-panel {
-               display: none;
-           }
+
            #chat {
                margin: 0;
                padding: 10px;
