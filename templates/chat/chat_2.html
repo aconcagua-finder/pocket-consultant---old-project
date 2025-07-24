@@ -32,6 +32,11 @@
                 <img src="{% static 'images/feedback.png' %}" alt="Обратная связь">
                 <span>Обратная связь</span>
             </div>
+
+            <div class="icon" onclick="toggleConversationsPanel()">
+                <img src="{% static 'images/chat-history.png' %}" alt="История диалогов">
+                <span>Диалоги</span>
+            </div>
         </div>
     </div>
 
@@ -43,6 +48,11 @@
             <div class="conversations-list">
                 {{ conversations_html | safe }}
             </div>
+            <form id="new-chat-form_mobile" class="new-chat-form">
+                    {% csrf_token %}
+                    <button type="button" onclick="startNewChat()" class="new-chat-btn">Новый диалог</button>
+            </form>
+
             <div class="control-buttons">
                 <div class="action-buttons">
                     <button class="action-button" onclick="showFeedbackModal()">
@@ -317,10 +327,37 @@
         });
     });
 
+        function toggleConversationsPanel() {
+        const panel = document.getElementById('conversations-panel');
+        panel.classList.toggle('visible');
+    }
+
+    // Скрытие панели при выборе диалога
+    document.addEventListener('click', function(event) {
+        const panel = document.getElementById('conversations-panel');
+        if (!panel.contains(event.target)) {
+            const conversationItems = document.querySelectorAll('.conversation-item');
+            conversationItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    panel.classList.remove('visible');
+                });
+            });
+        }
+    });
+
+    document.getElementById('modal-overlay').addEventListener('click', () => {
+        const panel = document.getElementById('conversations-panel');
+        panel.classList.remove('visible');
+    });
+
 
 </script>
 
 <style>
+#new-chat-form_mobile {
+    display: none;
+}
+
 .feedback-icon {
   display: inline-flex;
   align-items: center;
@@ -340,6 +377,37 @@
 .feedback-icon i {
   font-size: 18px;
   color: #8a8bb7;
+}
+
+
+    @media (max-width: 768px) {
+    #conversations-panel .app-title,
+    #conversations-panel .beta-badge,
+    #conversations-panel .control-buttons {
+        display: none;
+    }
+
+    #conversations-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 90%;
+        height: 100%;
+        background-color: white;
+        z-index: 9999;
+        display: none;
+        flex-direction: column;
+    }
+
+    #conversations-panel.visible {
+        display: flex;
+    }
+
+    #new-chat-form_mobile {
+        display: block;
+        position: fixed;
+        bottom: 15px;
+        width: 90%;
 }
 
 </style>
