@@ -371,6 +371,12 @@
         }
     });
 
+    document.querySelectorAll('.new-chat-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            document.getElementById('conversations-panel').classList.remove('visible');
+        });
+    });
+
     document.getElementById('modal-overlay').addEventListener('click', () => {
         const panel = document.getElementById('conversations-panel');
         panel.classList.remove('visible');
