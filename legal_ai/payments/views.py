@@ -56,8 +56,10 @@ class TariffAdded(APIView):
                         "value": amount,  # // Стоимость единицы товара (всегда строка с двумя знаками после запятой)
                         "currency": "RUB"  # // Валюта (например, RUB, USD, EUR)
                     },
-                    "tax_system_code": "1",
-                    "vat_code": "4",
+                    "tax_system_code": "3",
+                    "vat_code": "1",
+                    "payment_subject": "service",
+                    "payment_mode": "full_payment",
                 }
             ]
         }

@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>📊 Аналитика</h1>
+
+<hr>
+
+<h2>👥 Пользователи</h2>
+<br>
+<strong>Общее количество пользователей:</strong> {{ user_stats.total_users }}
+<br>
+<strong>Уникальных пользователей у которых был хотя бы один диалог:</strong> {{ user_stats.unique_users }}
+<br>
+<br>
+<h3>📅 Регистрация пользователей по дням</h3>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Дата</th>
+      <th>Новых пользователей</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for date, count in user_stats.users_by_day %}
+      <tr>
+        <td>{{ date }}</td>
+        <td>{{ count }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+
+
+<hr>
+
+<h2>🎁 Статистика по промокодам</h2>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Промокод</th>
+      <th>Количество пользователей</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for code, count in promo_stats.by_promo_code.items %}
+      <tr>
+        <td>{{ code }}</td>
+        <td>{{ count }}</td>
+      </tr>
+    {% endfor %}
+    <tr class="table-dark">
+      <td><strong>Всего с промокодом</strong></td>
+      <td><strong>{{ promo_stats.total_with_promo }}</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>👥 Реферальная статистика</h2>
+
+<p><strong>Всего пользователей, зарегистрированных по реферальной ссылке:</strong>
+    {{ referral_stats.total_referrals }}
+</p>
+
+{% if referral_stats.total_referrals > 0 %}
+    <h4>Распределение по реферерам:</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Реферер (email)</th>
+                <th>Количество приглашённых</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for email, count in referral_stats.referral_distribution.items %}
+                <tr>
+                    <td>{{ email }}</td>
+                    <td>{{ count }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+
+<h2>Диалоги</h2>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Метрика</th>
+      <th>Значение</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Всего диалогов</td>
+      <td>{{ conversation_stats.total_conversations }}</td>
+    </tr>
+    <tr>
+      <td>Среднее сообщений на диалог</td>
+      <td>{{ conversation_stats.avg_messages_per_conversation }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>🗨️ Диалоги на пользователя</h2>
+<table class="table table-bordered">
+  <tbody>
+    <tr>
+      <td>Всего пользователей</td>
+      <td>{{ conversation_per_user_stats.total_users }}</td>
+    </tr>
+    <tr>
+      <td>Всего диалогов</td>
+      <td>{{ conversation_per_user_stats.total_conversations }}</td>
+    </tr>
+    <tr class="table-info">
+      <td><strong>Среднее количество диалогов на пользователя</strong></td>
+      <td><strong>{{ conversation_per_user_stats.avg_conversations_per_user }}</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Сообщения</h2>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Тип сообщения</th>
+      <th>Количество</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Пользовательские</td>
+      <td>{{ message_stats.user_messages }}</td>
+    </tr>
+    <tr>
+      <td>AI-сообщения</td>
+      <td>{{ message_stats.ai_messages }}</td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+<h2>Активность по дням</h2>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Дата</th>
+      <th>Число пользователей</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for date, count in daily_users %}
+      <tr>
+        <td>{{ date }}</td>
+        <td>{{ count }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Возвращающиеся пользователи</h2>
+
+<h3>🕒 Возвращения по минутам</h3>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Интервал</th>
+      <th>Число возвращений</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for interval, count in returning_users_minutes %}
+      <tr>
+        <td>{{ interval }}</td>
+        <td>{{ count }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h3>🕓 Возвращения по часам</h3>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Интервал</th>
+      <th>Число возвращений</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for interval, count in returning_users_hours %}
+      <tr>
+        <td>{{ interval }}</td>
+        <td>{{ count }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+
+<h3>📅 Возвращения по дням</h3>
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Дней прошло</th>
+      <th>Число возвращений</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for days, count in returning_users_days %}
+      <tr>
+        <td>{{ days }}</td>
+        <td>{{ count }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+
+<hr>
+<h2>💬 Последние диалоги</h2>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Пользователь</th>
+                <th>Дата начала</th>
+                <th>Количество сообщений</th>
+                <th>Последнее сообщение</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for conv in recent_conversations %}
+                <tr>
+                    <td>{{ conv.user.email }}</td>
+                    <td>{{ conv.created_at|date:"d.m.Y H:i" }}</td>
+                    <td>{{ conv.messages.count }}</td>
+                    <td>
+                        {% if conv.messages.last %}
+                            {{ conv.messages.last.content|truncatechars:50 }}
+                        {% else %}
+                            Нет сообщений
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'analytics:view_conversation' conv.id %}" class="btn btn-sm btn-info">
+                            Посмотреть
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

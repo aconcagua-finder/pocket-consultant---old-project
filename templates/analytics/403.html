@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Доступ запрещён — 403{% endblock %}
+
+{% block content %}
+<div class="container mt-5 text-center">
+    <h1 class="display-4 text-danger">Ошибка 403</h1>
+    <h2 class="mb-4">Доступ запрещён</h2>
+    <p class="lead mb-4">У вас недостаточно прав для просмотра этой страницы.</p>
+
+    <a href="/" class="btn btn-primary">
+        <i class="bi bi-house-door"></i> Вернуться на главную
+    </a>
+</div>
+{% endblock %}

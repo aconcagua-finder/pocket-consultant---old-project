@@ -8,6 +8,7 @@ from django.contrib.auth.admin import UserAdmin
 class CustomUserAdmin(UserAdmin):
     # Поля, отображаемые в списке пользователей
     list_display = (
+        'id',
         'email',
         'username',
         'privacy_policy_accepted',
@@ -25,6 +26,7 @@ class CustomUserAdmin(UserAdmin):
 
     # Фильтры для списка пользователей
     list_filter = (
+        'promo_code',
         'is_staff',
         'is_active',
         'created_at',

@@ -46,7 +46,10 @@ services:
              gunicorn legal_ai.wsgi:application --bind 0.0.0.0:80 --workers 1"
     volumes:
       - .:/app
+      - ./staticfiles:/app/staticfiles
+      - ./staticfiles:/app/staticfiles- ./logs:/app/logs
       - ./logs:/app/logs
+
     depends_on:
       - db
     environment:
@@ -102,6 +105,7 @@ services:
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d
       - /etc/letsencrypt:/etc/letsencrypt:ro
+      - ./staticfiles:/app/staticfiles
     depends_on:
       - web
     networks:

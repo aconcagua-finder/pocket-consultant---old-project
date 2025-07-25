@@ -827,7 +827,7 @@ window.showCommentForm =  function showCommentForm(messageId) {
             autoSubscriptionForm.addEventListener('submit', async (event) => {
                 event.preventDefault();
                 // Получаем CSRF-токен из формы
-                const csrfToken = getCsrfTokenCommon();
+                const csrfToken =  autoSubscriptionForm.querySelector('[name="csrfmiddlewaretoken"]').value;
                 // Получаем действие (включение/отключение)
                 const action = autoSubscriptionForm.querySelector('[name="action"]').value;
                 try {

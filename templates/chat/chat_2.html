@@ -32,6 +32,11 @@
                 <img src="{% static 'images/feedback.png' %}" alt="Обратная связь">
                 <span>Обратная связь</span>
             </div>
+
+            <div class="icon" onclick="toggleConversationsPanel()">
+                <img src="{% static 'images/chat-history.png' %}" alt="История диалогов">
+                <span>Диалоги</span>
+            </div>
         </div>
     </div>
 
@@ -43,6 +48,11 @@
             <div class="conversations-list">
                 {{ conversations_html | safe }}
             </div>
+            <form id="new-chat-form_mobile" class="new-chat-form">
+                    {% csrf_token %}
+                    <button type="button" onclick="startNewChat()" class="new-chat-btn">Новый диалог</button>
+            </form>
+
             <div class="control-buttons">
                 <div class="action-buttons">
                     <button class="action-button" onclick="showFeedbackModal()">
@@ -187,21 +197,21 @@
                     </div>
                 </div>
                 <!-- Форма управления автопродлением подписки -->
-<!--                <div class="auto-subscription-container">-->
-<!--                    <h4>Автопродление подписки</h4>-->
-<!--                    <form id="auto-subscription-form" class="tariff-form">-->
-<!--                        {% csrf_token %}-->
-<!--                        <input type="hidden" name="action"-->
-<!--                               value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">-->
-<!--                        <button type="submit" class="btn btn-secondary">-->
-<!--                            {% if auto_subscription %}-->
-<!--                            Отключить автопродление-->
-<!--                            {% else %}-->
-<!--                            Включить автопродление-->
-<!--                            {% endif %}-->
-<!--                        </button>-->
-<!--                    </form>-->
-<!--                </div>-->
+                <div class="auto-subscription-container">
+                    <h4>Автопродление подписки</h4>
+                    <form id="auto-subscription-form" class="tariff-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action"
+                               value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">
+                        <button type="submit" class="btn btn-secondary">
+                            {% if auto_subscription %}
+                            Отключить автопродление
+                            {% else %}
+                            Включить автопродление
+                            {% endif %}
+                        </button>
+                    </form>
+                </div>
                 <!-- Форма активации промокода -->
                 <div class="promo-input-container">
                     <h4>Активировать промокод</h4>
@@ -229,7 +239,7 @@
                             <div class="tariff-price">0 ₽/мес</div>
                         </div>
                         <div class="tariff-features">
-                            <div class="feature">✓ 5 запросов в день</div>
+                            <div class="feature">✓ 5 запросов в месяц</div>
                             <div class="feature">✓ Юридические консультации для физлиц
                             </div>
                             <div class="feature">✓ Базовые консультации по налогам</div>
@@ -252,12 +262,14 @@
                             <div class="feature">✓ Заполнение деклараций</div>
                             <div class="feature">✓ Тонкая настройка ИИ модели</div>
                         </div>
+                        {% if tariff_name != 'Premium' %}
                         <form id="pro-tariff-form" class="tariff-form">
                             {% csrf_token %}
                             <input type="hidden" name="tariff_name" value="Premium">
                             <input type="hidden" name="payment_period" value="monthly">
                             <button type="submit" class="btn btn-primary">Подключить тариф</button>
                         </form>
+                        {% endif %}
                         {% if tariff_name == 'Premium' %}
                         <div class="current-plan-badge">Ваш тариф</div>
                         {% endif %}
@@ -328,10 +340,37 @@
         });
     });
 
+        function toggleConversationsPanel() {
+        const panel = document.getElementById('conversations-panel');
+        panel.classList.toggle('visible');
+    }
+
+    // Скрытие панели при выборе диалога
+    document.addEventListener('click', function(event) {
+        const panel = document.getElementById('conversations-panel');
+        if (!panel.contains(event.target)) {
+            const conversationItems = document.querySelectorAll('.conversation-item');
+            conversationItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    panel.classList.remove('visible');
+                });
+            });
+        }
+    });
+
+    document.getElementById('modal-overlay').addEventListener('click', () => {
+        const panel = document.getElementById('conversations-panel');
+        panel.classList.remove('visible');
+    });
+
 
 </script>
 
 <style>
+#new-chat-form_mobile {
+    display: none;
+}
+
 .feedback-icon {
   display: inline-flex;
   align-items: center;
@@ -351,6 +390,37 @@
 .feedback-icon i {
   font-size: 18px;
   color: #8a8bb7;
+}
+
+
+    @media (max-width: 768px) {
+    #conversations-panel .app-title,
+    #conversations-panel .beta-badge,
+    #conversations-panel .control-buttons {
+        display: none;
+    }
+
+    #conversations-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 90%;
+        height: 100%;
+        background-color: white;
+        z-index: 9999;
+        display: none;
+        flex-direction: column;
+    }
+
+    #conversations-panel.visible {
+        display: flex;
+    }
+
+    #new-chat-form_mobile {
+        display: block;
+        position: fixed;
+        bottom: 15px;
+        width: 90%;
 }
 
 </style>

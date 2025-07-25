@@ -10,4 +10,5 @@ urlpatterns = [
     path('chat/', include(('legal_ai.chat.urls', 'chat'), namespace='chat')),
     path('feedback/', include('legal_ai.feedback.urls')),
     path('payments/', include('legal_ai.payments.urls')),
+    path('analytics/', include('legal_ai.analytics.urls')),
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     'crispy_forms',
     'crispy_bootstrap5',
     'corsheaders',
+    'legal_ai.analytics',
     'legal_ai.core',
     'legal_ai.users',
     'legal_ai.chat',
