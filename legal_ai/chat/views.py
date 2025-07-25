@@ -85,6 +85,7 @@ def create_new_chat(request):
         LOGGER.error(f'Error creating new chat: {str(e)}')
         return JsonResponse({'success': False}, status=500)
 
+
 @login_required
 @require_POST
 def send_message(request):
@@ -96,6 +97,7 @@ def send_message(request):
         data = _validate_request_data(request)
         message_content = data['message_content']
         conversation_id = data.get('conversation_id')
+        is_expert = data.get('is_expert', False)  # Извлекаем флаг экспертного режима
 
         # Проверяем лимиты запросов
         user = request.user
@@ -123,6 +125,7 @@ def send_message(request):
         else:
             conversation = None
         LOGGER.debug(conversation_id)
+        
         # 3. Проверка тематики сообщения
         if not _is_message_relevant(message_content):
             return _create_refusal_response(conversation_id)
@@ -133,23 +136,22 @@ def send_message(request):
             conversation.create_message(content=message_content, is_user=True)
             user_messages_count = conversation.messages.filter(is_user=True).count()
             is_first_message = user_messages_count == 1
-            LOGGER.debug("Не Первое сообщение")
+            LOGGER.debug("Не первое сообщение")
         else:
             # Создаем новый диалог с первым сообщением
-            conversation = Conversation.objects.create_with_message(
-                user=request.user,
-                message_content=message_content
-            )
+            conversation = Conversation.objects.create(user=request.user, is_expert=is_expert)
+            conversation.create_message(content=message_content, is_user=True)
             is_first_message = True
             LOGGER.debug("Первое сообщение")
         
-        LOGGER.debug(f'Conversation {conversation.id}: first_message={is_first_message}')
+        LOGGER.debug(f'Conversation {conversation.id}: first_message={is_first_message}, is_expert={is_expert}')
         
         # 5. Получение ответа от AI
         ai_response = _process_ai_response(
             message_content, 
             conversation, 
-            is_first_message
+            is_first_message,
+            is_expert
         )
         
         citations = ai_response.get('citations', [])
@@ -186,7 +188,7 @@ def send_message(request):
             'pk': ai_message.pk,
             'content': ai_response['content'],
             'conversation_id': conversation.id,
-            'citations': ai_response.get('citations', []) if not is_first_message else [],
+            'citations': _get_citations_for_response(ai_response, is_expert, is_first_message),
         })
 
     except ValueError as e:
@@ -196,6 +198,27 @@ def send_message(request):
         LOGGER.error(f'Unexpected error: {str(e)}')
         return JsonResponse({'error': 'Internal server error'}, status=500)
 
+
+def _get_citations_for_response(ai_response, is_expert, is_first_message):
+    """
+    Определяет какие цитаты возвращать клиенту в зависимости от режима и этапа диалога
+    """
+    citations = ai_response.get('citations', [])
+    
+    if not citations:
+        return []
+    
+    if not is_expert:
+        LOGGER.debug('Citations: обычный режим - возвращаем все цитаты')
+        return citations
+    
+    elif is_first_message:
+        LOGGER.debug('Citations: экспертный режим, первое сообщение - скрываем цитаты')
+        return []
+    
+    else:
+        LOGGER.debug('Citations: экспертный режим, продолжение - возвращаем цитаты')
+        return citations
 
 def _validate_request_data(request):
     """Валидация входных данных запроса"""
@@ -210,9 +233,9 @@ def _validate_request_data(request):
     
     return {
         'message_content': messages[-1].get('content'),
-        'conversation_id': data.get('conversation_id')
+        'conversation_id': data.get('conversation_id'),
+        'is_expert': data.get('is_expert', False)  # Добавляем извлечение флага
     }
-
 
 def _is_message_relevant(message_content):
     """Проверка соответствия сообщения тематике сервиса"""
@@ -235,26 +258,20 @@ def _create_refusal_response(conversation_id):
     })
 
 
-def _process_ai_response(message_content, conversation, is_first_message):
+def _process_ai_response(message_content, conversation, is_first_message, is_expert):
     """Получение ответа от AI через Perplexity"""
-    LOGGER.debug(f'Sending request to PerplexityService (first_message={is_first_message})')
+    LOGGER.debug(f'Sending request to PerplexityService (first_message={is_first_message}, is_expert={is_expert})')
     
     try:
-        if is_first_message:
-            ai_response = PerplexityService.make_request(
-                message_content,
-                conversation=None,
-                is_first_message=True
-            )
-            LOGGER.debug('Used FIRST_MESSAGE mode')
-        else:
-            ai_response = PerplexityService.make_request(
-                message_content,
-                conversation=conversation,
-                is_first_message=False
-            )
-            LOGGER.debug('Used normal mode with context')
+        # Передаем флаг экспертного режима в PerplexityService
+        ai_response = PerplexityService.make_request(
+            message_content,
+            conversation=conversation if not is_first_message else None,
+            is_first_message=is_first_message,
+            is_expert=is_expert
+        )
         
+        LOGGER.debug(f'Used mode: {"EXPERT" if is_expert else "NORMAL"}, first_message={is_first_message}')
         return ai_response
         
     except Exception as e:

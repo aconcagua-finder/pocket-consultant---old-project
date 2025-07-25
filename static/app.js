@@ -5,6 +5,7 @@ const baseUrl = window.location.origin;
 
 let currentMessages = [];
 let currentConversationId = null;
+let is_expert = false;
 
 // Полностью новая реализация отображения источников
 function displayCitations(citations) {
@@ -240,7 +241,7 @@ function addMessageToChat(pk, message, citations, sender) {
             <div class="message-bubble">
                 ${formatMessage(message)}
             </div>
-            ${!shouldHideSources && citations.length > 0 ? displayCitations(citations) : ''}
+            ${!shouldHideSources && citations && citations.length > 0 ? displayCitations(citations) : ''}
             <div class="feedback-form">
                 <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')"><i class="far fa-thumbs-up"></i></span>
                 <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')"><i class="far fa-thumbs-down"></i></span>
@@ -255,7 +256,6 @@ function addMessageToChat(pk, message, citations, sender) {
     chat.appendChild(messageElement);
     chat.scrollTop = chat.scrollHeight;
 }
-
 
    // Функция для загрузки диалога
     function loadConversation(chatId) {
@@ -292,12 +292,13 @@ function addMessageToChat(pk, message, citations, sender) {
 
 
 
-function startNewChat() {
+function startNewChat(is_expert_chat) {
     console.log("Starting new chat...");
-    
+    console.log(is_expert)
+    is_expert = is_expert_chat;
     currentConversationId = null;
     currentMessages = [];
-    
+
     console.log("Reset conversation state:", {
         messagesCount: currentMessages.length,
         conversationId: currentConversationId
@@ -328,7 +329,8 @@ async function sendMessage(event) {
     console.log('Состояние перед отправкой:', {
         conversationId: currentConversationId,
         messagesCount: currentMessages.length,
-        isNewConversation: currentConversationId === null
+        isNewConversation: currentConversationId === null,
+        is_expert: is_expert,
     });
 
     messageInput.blur();
@@ -345,9 +347,10 @@ async function sendMessage(event) {
 
     const payload = {
         messages: currentMessages,
+        is_expert: is_expert,
         settings: { max_tokens: 4096, temperature: 0.7 }
     };
-    
+
     if (currentConversationId != null) {
         payload.conversation_id = currentConversationId;
         console.log('Отправляем с существующим conversation_id:', currentConversationId);
@@ -398,13 +401,14 @@ async function sendMessage(event) {
         };
         currentMessages.push(assistantMessage);
 
-        const shouldHide = data.content.trim().toLowerCase().startsWith('[refusal]') ||
-                           data.content.trim().toLowerCase().startsWith('[ask]');
+        const shouldHideSources = data.content.trim().toLowerCase().startsWith('[refusal]') ||
+                                 data.content.trim().toLowerCase().startsWith('[ask]');
+
         chat.innerHTML += `
             <div class="message assistant">
                 <div class="label">Карманный консультант</div>
                 <div class="message-bubble">${formatMessage(data.content)}</div>
-                ${!shouldHide && data.citations?.length > 0 ? displayCitations(data.citations) : ''}
+                ${!shouldHideSources && data.citations?.length > 0 ? displayCitations(data.citations) : ''}
             </div>
         `;
 
@@ -441,7 +445,7 @@ async function updateConversationsList() {
         const conversationsList = doc.querySelector('.conversations-list');
         if (conversationsList) {
             document.querySelector('.conversations-list').innerHTML = conversationsList.innerHTML;
-            
+
             // Переподключаем обработчики для новых элементов
             document.querySelectorAll('.conversation-item').forEach(item => {
                 item.addEventListener('click', function() {
@@ -557,58 +561,58 @@ document.addEventListener('DOMContentLoaded', function() {
             background: rgba(0, 0, 0, 0.2);
             border-radius: 10px;
         }
-        
+
         .custom-sources-title {
             font-size: 16px;
             font-weight: bold;
             margin-bottom: 12px;
             color: #E2E8F0;
         }
-        
+
         .custom-sources-list {
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
-        
+
         .custom-source-item {
             display: flex;
             padding: 5px 8px;
             border-radius: 6px;
             transition: background-color 0.3s;
         }
-        
+
         .custom-source-item:hover {
             background: rgba(255, 255, 255, 0.1);
         }
-        
+
         .custom-hidden-source {
             display: none;
         }
-        
+
         .custom-source-number {
             color: #94A3B8;
             margin-right: 8px;
             flex-shrink: 0;
         }
-        
+
         .custom-source-link {
             color: #93C5FD;
             text-decoration: none;
             word-break: break-all;
         }
-        
+
         .custom-source-link:hover {
             text-decoration: underline;
         }
-        
+
         /* Стили для кнопки "Показать все источники" */
         .custom-show-more {
             margin-top: 10px;
             display: flex;
             justify-content: flex-start;
         }
-        
+
         .custom-show-more-btn {
             background: rgba(255, 255, 255, 0.1);
             border: none;
@@ -619,18 +623,18 @@ document.addEventListener('DOMContentLoaded', function() {
             font-size: 14px;
             transition: background-color 0.3s;
         }
-        
+
         .custom-show-more-btn:hover {
             background: rgba(255, 255, 255, 0.2);
         }
-        
+
         /* Стили для ссылок в тексте */
         .custom-source-ref {
             color: #93C5FD;
             text-decoration: none;
             font-weight: bold;
         }
-        
+
         .custom-source-ref:hover {
             text-decoration: underline;
         }
@@ -719,7 +723,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Запускаем новый чат при загрузке
-    startNewChat();
+    startNewChat(is_expert_chat=false);
 
     // Глобальные функции для работы с модальным окном обратной связи
     window.showFeedbackModal = function() {
