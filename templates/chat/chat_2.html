@@ -50,7 +50,20 @@
             </div>
             <form id="new-chat-form_mobile" class="new-chat-form">
                     {% csrf_token %}
-                    <button type="button" onclick="startNewChat()" class="new-chat-btn">Новый диалог</button>
+                    <button type="button" onclick="startNewChat(is_expert=false)" class="new-chat-btn">
+                        <div class="dialog-button">
+                            <div>Новый диалог</div>
+                            <div class="grey-small-text">обычный режим</div>
+                        </div></button>
+            </form>
+            <form id="new-expert-chat-form_mobile" class="new-chat-form">
+                    {% csrf_token %}
+                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">
+                        <div class="dialog-button">
+                            <div>Новый диалог</div>
+                            <div class="grey-small-text">экспертный режим</div>
+                        </div>
+                    </button>
             </form>
 
             <div class="control-buttons">
@@ -282,15 +295,15 @@
             </div>
         </div>
 
-        <div id="mobile-notice" class="mobile-notice" style="display: none;">
-            <div class="mobile-notice-content">
-                <div class="notice-text">
-                    История диалогов и обратная связь по консультанту временно доступны только в версии для настольных
-                    компьютеров.
-                </div>
-                <button onclick="closeMobileNotice()" class="notice-button">Хорошо</button>
-            </div>
-        </div>
+<!--        <div id="mobile-notice" class="mobile-notice" style="display: none;">-->
+<!--            <div class="mobile-notice-content">-->
+<!--                <div class="notice-text">-->
+<!--                    История диалогов и обратная связь по консультанту временно доступны только в версии для настольных-->
+<!--                    компьютеров.-->
+<!--                </div>-->
+<!--                <button onclick="closeMobileNotice()" class="notice-button">Хорошо</button>-->
+<!--            </div>-->
+<!--        </div>-->
 
     </div>
 </div>
@@ -367,7 +380,7 @@
 </script>
 
 <style>
-#new-chat-form_mobile {
+#new-chat-form_mobile, #new-expert-chat-form_mobile {
     display: none;
 }
 
@@ -419,8 +432,16 @@
     #new-chat-form_mobile {
         display: block;
         position: fixed;
+        bottom: 100px;
+        width: 90%;
+    }
+
+    #new-expert-chat-form_mobile {
+        display: block;
+        position: fixed;
         bottom: 15px;
         width: 90%;
+    }
 }
 
 </style>
