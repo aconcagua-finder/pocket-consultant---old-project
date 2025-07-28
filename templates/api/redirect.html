@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<body>
+<script>
+  // Безопасная передача токена через postMessage
+  window.opener.postMessage({
+    type: 'AUTH_SUCCESS',
+    token: '{{ access_token }}'
+  }, '{{ react_chat_url }}');
+
+  window.close();
+</script>
+</body>
+</html>

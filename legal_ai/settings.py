@@ -4,6 +4,7 @@ import sys
 import loguru
 from pathlib import Path
 from dotenv import load_dotenv
+from datetime import timedelta
 
 # Загрузка переменных окружения
 load_dotenv()
@@ -31,6 +32,7 @@ INSTALLED_APPS = [
     'crispy_bootstrap5',
     'corsheaders',
     'legal_ai.analytics',
+    'legal_ai.api',
     'legal_ai.core',
     'legal_ai.users',
     'legal_ai.chat',
@@ -232,8 +234,11 @@ CSRF_TRUSTED_ORIGINS = [
 
 CORS_ALLOWED_ORIGINS = [
     env('BASE_URL'),
+    "http://localhost:3000",
     "https://peaceful-severely-quail.ngrok-free.app",
 ]
+
+CORS_ALLOW_CREDENTIALS = True  # Для cookie
 
 OPENAI_PROXY_URL = 'https://turkish.cfu24.ru/get-gpt-answer/'
 
@@ -262,3 +267,21 @@ PERPLEXITY_SEARCH_DOMAINS = [
     "its.1c.ru",
     "moedelo.org"
 ]
+
+REST_FRAMEWORK = {
+    'DEFAULT_RENDERER_CLASSES': [
+        'legal_ai.api.renderers.ApiRenderer',
+    ],
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ]
+}
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+    'AUTH_COOKIE': 'access_token',  # Название cookie
+    'AUTH_COOKIE_HTTP_ONLY': True,
+    'AUTH_COOKIE_SECURE': not DEBUG,
+    'AUTH_COOKIE_SAMESITE': 'Lax',
+}
