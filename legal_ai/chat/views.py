@@ -311,13 +311,12 @@ def get_conversation_history(request, conversation_id):
                 ]
             })
 
-        # LOGGER.debug(f'Fetched messages for conversation {conversation_id}: {data}')
         return JsonResponse({
-            'messages': data
+            'messages': data,
+            'is_expert': conversation.is_expert  # Возвращаем режим диалога
         })
     except Conversation.DoesNotExist:
         return JsonResponse({'error': 'Conversation not found'}, status=404)
-
 
 @method_decorator(login_required, name='dispatch')
 @method_decorator(require_http_methods(["POST"]), name='dispatch')

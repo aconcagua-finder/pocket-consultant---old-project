@@ -24,8 +24,8 @@ REDIS_PORT = env('REDIS_PORT')
 RABBITMQ_USER = env('RABBITMQ_USER')
 RABBITMQ_PASSWORD = env('RABBITMQ_PASSWORD')
 
-#CELERY_BROKER_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}"
-CELERY_BROKER_URL = f'pyamqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@rabbitmq//'
+CELERY_BROKER_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}"
+#CELERY_BROKER_URL = f'pyamqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@rabbitmq//'
 CELERY_RESULT_BACKEND = f"redis://{REDIS_HOST}:{REDIS_PORT}"  # Это адрес бэкэнда результатов (тоже у нас Redis)
 CELERY_TIMEZONE = "Europe/Moscow"  # Временная зона для Celery
 

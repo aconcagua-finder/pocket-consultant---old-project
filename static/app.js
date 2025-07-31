@@ -257,61 +257,59 @@ function addMessageToChat(pk, message, citations, sender) {
     chat.scrollTop = chat.scrollHeight;
 }
 
-   // Функция для загрузки диалога
-    function loadConversation(chatId) {
-        fetch(`/chat/get_conversation_history/${chatId}/`, {
-            method: 'GET',
-            headers: {
-                'X-CSRFToken': getCsrfTokenCommon()
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.messages) {
-                // Обновляем текущий диалог
-                console.log('Данные диалога:', data);
-                currentChatId = chatId;
-                currentConversationId = chatId;
-                // Очищаем чат
-                document.getElementById('chat').innerHTML = '';
-                // Добавляем сообщения в чат
-                data.messages.forEach(msg => {
-                    addMessageToChat(msg.pk, msg.content, msg.citations, msg.is_user ? 'human' : 'assistant');
-                });
-            } else {
-                alert('Не удалось загрузить диалог.');
-            }
-        })
-        .catch(error => {
-            console.error('Ошибка:', error);
-            alert('Произошла ошибка при загрузке диалога.');
-        });
-    }
-
-
-
-
+ function loadConversation(chatId) {
+    fetch(`/chat/get_conversation_history/${chatId}/`, {
+        method: 'GET',
+        headers: {
+            'X-CSRFToken': getCsrfTokenCommon()
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.messages) {
+            // Обновляем текущий диалог
+            console.log('Данные диалога:', data);
+            currentChatId = chatId;
+            currentConversationId = chatId;
+            
+            is_expert = data.is_expert || false;
+            console.log(`Загружен диалог ${chatId}, режим: ${is_expert ? 'ЭКСПЕРТНЫЙ' : 'ОБЫЧНЫЙ'}`);
+            
+            document.getElementById('chat').innerHTML = '';
+            data.messages.forEach(msg => {
+                addMessageToChat(msg.pk, msg.content, msg.citations, msg.is_user ? 'human' : 'assistant');
+            });
+        } else {
+            alert('Не удалось загрузить диалог.');
+        }
+    })
+    .catch(error => {
+        console.error('Ошибка:', error);
+        alert('Произошла ошибка при загрузке диалога.');
+    });
+}
 
 function startNewChat(is_expert_chat) {
     console.log("Starting new chat...");
-    console.log(is_expert)
     is_expert = is_expert_chat;
     currentConversationId = null;
     currentMessages = [];
 
     console.log("Reset conversation state:", {
         messagesCount: currentMessages.length,
-        conversationId: currentConversationId
+        conversationId: currentConversationId,
+        expertMode: is_expert
     });
 
     document.querySelectorAll('.conversation-item').forEach(item => {
         item.style.background = 'rgba(255, 255, 255, 0.05)';
     });
 
+    const modeText = is_expert ? 'экспертном' : 'обычном';
     document.getElementById('chat').innerHTML = `
         <div class="message assistant">
             <div class="label">Карманный консультант</div>
-            <div class="message-bubble">Здравствуйте! Задайте ваш вопрос по юридическим и административным вопросам. Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.</div>
+            <div class="message-bubble">Здравствуйте! Задайте ваш вопрос по юридическим и административным вопросам в ${modeText} режиме. Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.</div>
         </div>
     `;
 
