@@ -46,9 +46,9 @@ def register(request):
                         raise ValueError("Вы уже активировали промокод для премиум-подписки")
 
                     # Активируем промокод
-                    tariff = Tariff.objects.filter(name='Premium').first()
+                    tariff = Tariff.objects.filter(name='Promo').first()
                     user.tariff = tariff
-                    user.tariff_expiration_date = now + datetime.timedelta(days=30)
+                    user.tariff_expiration_date = now + datetime.timedelta(days=365)
                     user.base_query_quantity = tariff.query_limit
                     user.promo_code = promo_code  # сохраняем конкретный промокод
                     user.save()
@@ -161,7 +161,6 @@ def login_view(request):
     return render(request, 'users/login.html', {'form': form})
 
 
-
 @login_required
 def logout_view(request):
     logout(request)
@@ -188,8 +187,20 @@ def apply_promo(request):
         # valid_promo = PromoCode.objects.get(code=promo_code, is_active=True)
         # Проверяем, существует ли промокод (добавьте свою логику проверки)
         # Например, предположим, что у вас есть модель PromoCode
-        if promo_code == 'CFU' and user.promo_code != 'CFU':
-            TariffService.set_tariff(user, 'Premium', 30)
+        PREMIUM_PROMO_CODES = {'CFU', 'CFUNALOG', 'CFUGROUP', 'CFUPROMO'}  # множество промокодов для премиума
+
+        if promo_code:
+            if promo_code in PREMIUM_PROMO_CODES:
+                # Проверяем, не активировал ли пользователь уже какой-то промокод из этой группы
+                if user.promo_code in PREMIUM_PROMO_CODES:
+                    # Пользователь уже активировал промокод из этой группы
+                    raise ValueError("Вы уже активировали промокод для премиум-подписки")
+
+                # Активируем промокод
+
+                TariffService.set_tariff(user, 'Promo', 365)
+                user.promo_code = promo_code
+                user.save()
     except Exception as e:
         LOGGER.warning(f"Недействительный промокод: {promo_code} \n {e}")
         return JsonResponse({'status': 'error', 'message': 'Недействительный промокод'}, status=400)
