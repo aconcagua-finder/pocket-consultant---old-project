@@ -42,7 +42,7 @@ from rest_framework_simplejwt.views import (
 from legal_ai.api.views.auth import HybridLoginView
 # from api.views.chat import ConversationListView, ConversationDetailView
 # from api.views.payment import PaymentCheckoutView
-# from api.views.user import UserProfileView
+from legal_ai.api.views.users import UserProfileView, FeedbackView
 
 urlpatterns = [
     # Аутентификация
@@ -51,5 +51,8 @@ urlpatterns = [
     path('v2/auth/token/refresh/', TokenRefreshView.as_view(), name='token-refresh'),
     path('v2/auth/token/verify/', TokenVerifyView.as_view(), name='token-verify'),
 
+    # users
+    path('v2/users/me/', UserProfileView.as_view(), name='user-profile'),
+    path('v2/users/feedback/', FeedbackView.as_view(), name='user-feedback'),
     # Другие ваши эндпоинты...
 ]
