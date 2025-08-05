@@ -40,9 +40,19 @@ from rest_framework_simplejwt.views import (
     TokenVerifyView
 )
 from legal_ai.api.views.auth import HybridLoginView
-# from api.views.chat import ConversationListView, ConversationDetailView
-# from api.views.payment import PaymentCheckoutView
+from legal_ai.api.views.chat import (
+    ConversationListView,
+    ConversationDetailView,
+    MessageGenerateView,
+    MessageRateView
+)
 from legal_ai.api.views.users import UserProfileView, FeedbackView
+from legal_ai.api.views.payments import (
+    PromoCodeView,
+    PaymentCheckoutView,
+    SubscriptionView
+)
+
 
 urlpatterns = [
     # Аутентификация
@@ -54,5 +64,15 @@ urlpatterns = [
     # users
     path('v2/users/me/', UserProfileView.as_view(), name='user-profile'),
     path('v2/users/feedback/', FeedbackView.as_view(), name='user-feedback'),
-    # Другие ваши эндпоинты...
+
+    # chat
+    path('v2/chat/conversations/', ConversationListView.as_view(), name='chat-list'),
+    path('v2/chat/conversations/<int:id>/', ConversationDetailView.as_view(), name='chat-detail'),
+    path('v2/chat/generate/', MessageGenerateView.as_view(), name='message-generate'),
+    path('v2/chat/messages/<int:id>/rate/', MessageRateView.as_view(), name='message-rate'),
+
+    # payments
+    path('v2/payment/promo/', PromoCodeView.as_view(), name='apply-promo'),
+    path('v2/payment/checkout/', PaymentCheckoutView.as_view(), name='payment-checkout'),
+    path('v2/subscription/', SubscriptionView.as_view(), name='subscription-info'),
 ]

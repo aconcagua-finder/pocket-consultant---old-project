@@ -5,3 +5,8 @@ www
 dev-pocket-consultant
 172.16.30.42
 www
+
+
+sudo ssh -p 22 -i /home/igor/.ssh/turkish_openai_server www@172.16.12.16 прод
+
+sudo ssh -p 22 -i /home/igor/.ssh/turkish_openai_server www@172.16.30.42 дев
