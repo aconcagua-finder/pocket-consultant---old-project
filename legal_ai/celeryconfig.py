@@ -1,39 +1,27 @@
+import os
 from kombu import Exchange, Queue
 from pathlib import Path
-import environ
 import sys
 from celery.schedules import crontab
+from dotenv import load_dotenv
 
-
-env = environ.Env(
-    # set casting, default value
-    DEBUG=bool,  # Для переменной DEBUG указываем тип данных, когда достаём из .env
-    REDIS_HOST=str,
-    REDIS_PORT=str,
-    RABBITMQ_USER=str,
-    RABBITMQ_PASSWORD=str,
-
-)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-environ.Env.read_env(BASE_DIR / '.env')
+load_dotenv(BASE_DIR / '.env')
 
-# Celery settings
-REDIS_HOST = env('REDIS_HOST')
-REDIS_PORT = env('REDIS_PORT')
-RABBITMQ_USER = env('RABBITMQ_USER')
-RABBITMQ_PASSWORD = env('RABBITMQ_PASSWORD')
+REDIS_HOST = os.getenv('REDIS_HOST', 'localhost')
+REDIS_PORT = os.getenv('REDIS_PORT', '6379')
+RABBITMQ_USER = os.getenv('RABBITMQ_USER', 'test')
+RABBITMQ_PASSWORD = os.getenv('RABBITMQ_PASSWORD', 'test')
 
 CELERY_BROKER_URL = f"redis://{REDIS_HOST}:{REDIS_PORT}"
-#CELERY_BROKER_URL = f'pyamqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@rabbitmq//'
-CELERY_RESULT_BACKEND = f"redis://{REDIS_HOST}:{REDIS_PORT}"  # Это адрес бэкэнда результатов (тоже у нас Redis)
-CELERY_TIMEZONE = "Europe/Moscow"  # Временная зона для Celery
+# CELERY_BROKER_URL = f'pyamqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@rabbitmq//'
+CELERY_RESULT_BACKEND = f"redis://{REDIS_HOST}:{REDIS_PORT}"
+CELERY_TIMEZONE = "Europe/Moscow"
 
 if 'test' in sys.argv:
     CELERY_TASK_ALWAYS_EAGER = True
     CELERY_BROKER_BACKEND = 'memory'
-
-
 
 CELERY_BEAT_SCHEDULE = {
     'check_recent_payments': {
@@ -53,14 +41,13 @@ CELERY_BEAT_SCHEDULE = {
     }
 }
 
-# # Определение очередей
+# Определение очередей
 CELERY_TASK_QUEUES = (
     Queue('medium_priority', Exchange('medium_priority'), routing_key='medium_priority'),
     Queue('high_priority', Exchange('high_priority'), routing_key='high_priority'),
     Queue('low_priority', Exchange('low_priority'), routing_key='low_priority'),
     Queue('notificator_priority', Exchange('notificator_priority'), routing_key='notificator_priority'),
 )
-#
 
 # По умолчанию все задачи отправляются в очередь 'default'
 CELERY_TASK_DEFAULT_QUEUE = 'medium_priority'

@@ -93,7 +93,10 @@ class PerplexityService:
         payload = {
             'model': PerplexityService.model,
             'messages': messages,
-            'search_domain_filter': PerplexityService.search_domains
+            'search_domain_filter': PerplexityService.search_domains,
+            'web_search_options': {
+                'search_context_size': 'high'  # глубина поиска Perplexity
+            }
         }
 
         try:
@@ -181,7 +184,6 @@ class ExpertAnalysisService:
     @classmethod
     def _build_context_for_expert(cls, conversation, current_message: str) -> Dict[str, Any]:
         """
-        Формирует контекст диалога для экспертного анализа
         """
         # Получаем все сообщения диалога, исключая текущее
         all_messages = list(conversation.messages.order_by('created_at'))
