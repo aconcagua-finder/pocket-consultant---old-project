@@ -67,15 +67,6 @@ class PerplexityService:
     def make_request(message_content: str, conversation=None, is_first_message=False, is_expert=False) -> Dict[str, Any]:
         """
         Отправка запроса к Perplexity API с выбором правильного промпта
-        
-        Args:
-            message_content: текст сообщения пользователя
-            conversation: объект диалога для получения контекста
-            is_first_message: флаг первого сообщения в диалоге
-            is_expert: флаг экспертного режима
-            
-        Returns:
-            Dict с ответом и цитатами от Perplexity
         """
         headers = {
             'Authorization': f'Bearer {PerplexityService.api_key}',
@@ -136,13 +127,6 @@ class PerplexityService:
     def _select_system_prompt(is_expert: bool, is_first_message: bool) -> str:
         """
         Выбор системного промпта в зависимости от режима и этапа диалога
-        
-        Args:
-            is_expert: флаг экспертного режима
-            is_first_message: флаг первого сообщения
-            
-        Returns:
-            Текст выбранного системного промпта
         """
         if not is_expert:
             # Обычный режим: всегда базовый промпт
@@ -172,14 +156,6 @@ class ExpertAnalysisService:
     def analyze_with_context(cls, user_message: str, search_results: Dict[str, Any], conversation) -> Dict[str, Any]:
         """
         Проводит экспертный анализ на основе результатов поиска и контекста диалога
-        
-        Args:
-            user_message: исходный запрос пользователя
-            search_results: результаты поиска от Perplexity (content + citations)
-            conversation: объект диалога для получения контекста
-            
-        Returns:
-            Dict с экспертным анализом и цитатами
         """
         try:
             # Формируем контекст диалога
@@ -206,13 +182,6 @@ class ExpertAnalysisService:
     def _build_context_for_expert(cls, conversation, current_message: str) -> Dict[str, Any]:
         """
         Формирует контекст диалога для экспертного анализа
-        
-        Args:
-            conversation: объект диалога
-            current_message: текущее сообщение пользователя
-            
-        Returns:
-            Dict с контекстом: recent_pairs (3 полных) + compressed_pairs (до 12 сжатых)
         """
         # Получаем все сообщения диалога, исключая текущее
         all_messages = list(conversation.messages.order_by('created_at'))
@@ -256,14 +225,6 @@ class ExpertAnalysisService:
     def _prepare_expert_request(cls, user_message: str, search_results: Dict[str, Any], context: Dict[str, Any]) -> List[Dict[str, str]]:
         """
         Подготавливает запрос для GPT с системным промптом, контекстом и результатами поиска
-        
-        Args:
-            user_message: исходный запрос пользователя
-            search_results: результаты поиска от Perplexity
-            context: контекст диалога
-            
-        Returns:
-            List сообщений для GPT API
         """
         from .prompts import EXPERT_SYSTEM_PROMPT
         
@@ -307,12 +268,6 @@ class ExpertAnalysisService:
     def _send_to_gpt(cls, messages: List[Dict[str, str]]) -> str:
         """
         Отправляет запрос к GPT-4.1 через OpenAI прокси
-        
-        Args:
-            messages: список сообщений для GPT API
-            
-        Returns:
-            Ответ от GPT-4.1
         """
         try:
             headers = {
@@ -391,13 +346,6 @@ class LLMService:
 def should_use_expert_analysis(is_expert: bool, is_first_message: bool) -> bool:
     """
     Определяет нужно ли использовать двухэтапную обработку (Perplexity → GPT)
-    
-    Args:
-        is_expert: флаг экспертного режима
-        is_first_message: флаг первого сообщения в диалоге
-        
-    Returns:
-        True если нужна двухэтапная обработка, False для обычной
     """
     # Двухэтапная обработка только для экспертного режима и НЕ первого сообщения
     use_expert = is_expert and not is_first_message
@@ -409,12 +357,6 @@ def should_use_expert_analysis(is_expert: bool, is_first_message: bool) -> bool:
 def is_first_user_message_in_conversation(conversation) -> bool:
     """
     Точно определяет является ли текущее сообщение первым от пользователя в диалоге
-    
-    Args:
-        conversation: объект диалога
-        
-    Returns:
-        True если это первое сообщение пользователя, False иначе
     """
     if not conversation:
         # Если диалога нет, значит он будет создан и это первое сообщение
@@ -430,16 +372,6 @@ def is_first_user_message_in_conversation(conversation) -> bool:
 def get_processing_mode(is_expert: bool, conversation) -> Dict[str, Any]:
     """
     Определяет режим обработки сообщения и возвращает параметры
-    
-    Args:
-        is_expert: флаг экспертного режима
-        conversation: объект диалога
-        
-    Returns:
-        Dict с параметрами обработки:
-        - use_expert_analysis: нужна ли двухэтапная обработка
-        - is_first_message: первое ли это сообщение
-        - mode_description: описание режима для логов
     """
     is_first_message = is_first_user_message_in_conversation(conversation)
     use_expert_analysis = should_use_expert_analysis(is_expert, is_first_message)
