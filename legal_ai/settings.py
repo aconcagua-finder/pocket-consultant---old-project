@@ -38,6 +38,8 @@ INSTALLED_APPS = [
     'legal_ai.chat',
     'legal_ai.feedback',
     'legal_ai.payments',
+    'drf_spectacular',
+    'drf_spectacular_sidecar',
 ]
 
 MIDDLEWARE = [
@@ -269,6 +271,7 @@ PERPLEXITY_SEARCH_DOMAINS = [
 ]
 
 REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_RENDERER_CLASSES': [
         'legal_ai.api.renderers.ApiRenderer',
     ],
@@ -284,4 +287,25 @@ SIMPLE_JWT = {
     'AUTH_COOKIE_HTTP_ONLY': True,
     'AUTH_COOKIE_SECURE': not DEBUG,
     'AUTH_COOKIE_SAMESITE': 'Lax',
+}
+
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Legal AI API',
+    'DESCRIPTION': 'API для системы юридического ассистента',
+    'VERSION': '2.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'SWAGGER_UI_DIST': 'SIDECAR',
+    'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
+    'REDOC_DIST': 'SIDECAR',
+
+    # Для JWT авторизации в Swagger UI
+    'SECURITY': [{
+        'bearerAuth': {
+            'type': 'http',
+            'scheme': 'bearer',
+            'bearerFormat': 'JWT',
+        }
+    }],
+    'SERVERS': [{'url': 'http://localhost:8000'}],
 }

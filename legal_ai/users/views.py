@@ -1,6 +1,8 @@
 import logging
 import json
 import datetime
+from email.policy import default
+
 import pytz
 
 from django.views import View
@@ -39,6 +41,8 @@ def register(request):
             user.tariff_start_date = now
 
             PREMIUM_PROMO_CODES = {'CFU', 'CFUNALOG', 'CFUGROUP', 'CFUPROMO'}  # множество промокодов для премиума
+            promo_tariff = Tariff.objects.filter(name='Promo').first()
+            default_tariff = Tariff.objects.filter(name='Freemium').first()
 
             if promo_code:
                 if promo_code in PREMIUM_PROMO_CODES:
@@ -48,17 +52,16 @@ def register(request):
                         raise ValueError("Вы уже активировали промокод для премиум-подписки")
 
                     # Активируем промокод
-                    tariff = Tariff.objects.filter(name='Promo').first()
-                    user.tariff = tariff
+                    user.tariff = promo_tariff
                     user.tariff_expiration_date = now + datetime.timedelta(days=365)
-                    user.base_query_quantity = tariff.query_limit
+                    user.base_query_quantity = promo_tariff.query_limit
                     user.promo_code = promo_code  # сохраняем конкретный промокод
                     user.save()
                 else:
                     # Обработка других промокодов (если есть)
                     pass
             else:
-                tariff = Tariff.objects.filter(name='Freemium').first()
+                tariff = default_tariff
 
             if referrer_uuid:
                 try:
