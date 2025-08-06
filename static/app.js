@@ -495,7 +495,7 @@ window.applyPromoInProfile = function() {
         showPromoErrorInProfile('Введите промокод');
         return;
     }
-    if (promoCode !== 'CFU') {
+    if (!['CFU', 'CFUNALOG', 'CFUGROUP', 'CFUPROMO'].includes(promoCode)) {
         showPromoErrorInProfile('Неверный промокод.', false);
         return;
     }
