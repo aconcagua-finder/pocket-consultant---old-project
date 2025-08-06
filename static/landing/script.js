@@ -175,12 +175,11 @@ document.addEventListener('DOMContentLoaded', function() {
         button.addEventListener('click', function(e) {
             e.preventDefault();
             console.log('Sending Metrika event: registration_click');
-            ym(102726907, 'reachGoal', 'registration_click');
+            ym(99139090, 'reachGoal', 'registration_click');
             console.log('Event sent, redirecting...');
-            window.location.href = baseUrl + 'users/register';
+            window.location.href = '/users/register/';
         });
     });
-
 });
 
 // Обработчик для логотипа
@@ -344,3 +343,32 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
+
+// Show registration tooltip
+function showRegistrationTooltip(event) {
+    event.preventDefault();
+    const tooltip = document.getElementById('registration-tooltip');
+
+    // Show tooltip
+    tooltip.classList.remove('opacity-0', 'pointer-events-none');
+    tooltip.classList.add('opacity-100');
+
+    // Hide tooltip after 3 seconds
+    setTimeout(() => {
+        tooltip.classList.add('opacity-0', 'pointer-events-none');
+        tooltip.classList.remove('opacity-100');
+    }, 3000);
+
+    // Also hide on click outside
+    const hideTooltip = (e) => {
+        if (!e.target.closest('.relative.group')) {
+            tooltip.classList.add('opacity-0', 'pointer-events-none');
+            tooltip.classList.remove('opacity-100');
+            document.removeEventListener('click', hideTooltip);
+        }
+    };
+
+    setTimeout(() => {
+        document.addEventListener('click', hideTooltip);
+    }, 100);
+}
