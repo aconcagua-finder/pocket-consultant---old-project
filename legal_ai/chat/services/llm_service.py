@@ -65,16 +65,15 @@ class PerplexityService:
     search_domains = PERPLEXITY_SEARCH_DOMAINS  # домены для поиска
 
     @staticmethod
-    def make_request(message_content: str, conversation=None, is_first_message=False, is_expert=False, is_second_message=False) -> Dict[str, Any]:
+    def make_request(message_content: str, conversation=None, is_first_message=False, is_expert=False) -> Dict[str, Any]:
         """
-        Отправка запроса к Perplexity API с выбором правильного промпта и модели
+        Отправка запроса к Perplexity API с выбором правильного промпта
         
         Args:
             message_content: текст сообщения пользователя
             conversation: объект диалога для получения контекста
             is_first_message: флаг первого сообщения в диалоге
             is_expert: флаг экспертного режима
-            is_second_message: флаг второго сообщения в экспертном режиме (для Deep Research)
             
         Returns:
             Dict с ответом и цитатами от Perplexity
@@ -84,10 +83,8 @@ class PerplexityService:
             'Content-Type': 'application/json'
         }
 
-        # Логика выбора модели и системного промпта
-        model, selected_system_prompt = PerplexityService._select_model_and_prompt(
-            is_expert, is_first_message, is_second_message
-        )
+        # Логика выбора системного промпта
+        selected_system_prompt = PerplexityService._select_system_prompt(is_expert, is_first_message)
         
         # Формирование сообщений для API
         if conversation and not is_first_message:
@@ -103,24 +100,15 @@ class PerplexityService:
             ]
             LOGGER.debug('Using message without context')
 
-        # Базовый payload
+        # Payload с высоким контекстом поиска
         payload = {
-            'model': model,
-            'messages': messages
-        }
-        
-        # Добавляем параметры в зависимости от модели
-        if model == 'sonar-deep-research':
-            # Для Deep Research используем medium reasoning effort по умолчанию
-            payload['reasoning_effort'] = 'medium'
-            LOGGER.debug('Using Sonar Deep Research with medium reasoning effort')
-        else:
-            # Для обычных моделей добавляем фильтры поиска
-            payload['search_domain_filter'] = PerplexityService.search_domains
-            payload['web_search_options'] = {
-                'search_context_size': 'high'
+            'model': PerplexityService.model,
+            'messages': messages,
+            'search_domain_filter': PerplexityService.search_domains,
+            'web_search_options': {
+                'search_context_size': 'high'  # Максимальная глубина поиска для качественных результатов
             }
-            LOGGER.debug('Using Sonar Pro with high search context size')
+        }
 
         try:
             response = requests.post(
@@ -138,10 +126,7 @@ class PerplexityService:
             ai_response_content = ai_response['choices'][0]['message']['content']
             citations = ai_response.get('citations', [])
             
-            if model == 'sonar-deep-research':
-                LOGGER.debug(f'🔍 Deep Research: {ai_response.get("usage", {}).get("num_search_queries", 0)} поисков выполнено')
-            else:
-                LOGGER.debug(f'🔍 Perplexity поиск ограничен доменами: {", ".join(PerplexityService.search_domains)}')
+            LOGGER.debug(f'🔍 Perplexity поиск с высоким контекстом, домены: {", ".join(PerplexityService.search_domains)}')
 
             return {
                 'content': ai_response_content,
@@ -153,37 +138,31 @@ class PerplexityService:
             raise 
 
     @staticmethod
-    def _select_model_and_prompt(is_expert: bool, is_first_message: bool, is_second_message: bool) -> tuple[str, str]:
+    def _select_system_prompt(is_expert: bool, is_first_message: bool) -> str:
         """
-        Выбор модели и системного промпта в зависимости от режима и этапа диалога
+        Выбор системного промпта в зависимости от режима и этапа диалога
         
         Args:
             is_expert: флаг экспертного режима
             is_first_message: флаг первого сообщения
-            is_second_message: флаг второго сообщения в экспертном режиме
             
         Returns:
-            Tuple (model_name, system_prompt)
+            Текст выбранного системного промпта
         """
         if not is_expert:
-            # Обычный режим: всегда Sonar Pro с базовым промптом
-            LOGGER.debug('Selected: Sonar Pro + BASE_SYSTEM_PROMPT (обычный режим)')
-            return PerplexityService.model, BASE_SYSTEM_PROMPT
+            # Обычный режим: всегда базовый промпт
+            LOGGER.debug('Selected: BASE_SYSTEM_PROMPT (обычный режим)')
+            return BASE_SYSTEM_PROMPT
         
         elif is_first_message:
-            # Экспертный режим, первое сообщение: Sonar Pro с уточняющими вопросами
-            LOGGER.debug('Selected: Sonar Pro + FIRST_MESSAGE_SYSTEM_PROMPT (экспертный режим, первое сообщение)')
-            return PerplexityService.model, FIRST_MESSAGE_SYSTEM_PROMPT
-        
-        elif is_second_message:
-            # Экспертный режим, второе сообщение: Sonar Deep Research для глубокого анализа
-            LOGGER.debug('Selected: Sonar Deep Research (экспертный режим, второе сообщение - глубокий поиск)')
-            return 'sonar-deep-research', EXPERT_SEARCH_PROMPT
+            # Экспертный режим, первое сообщение: промпт с уточняющими вопросами
+            LOGGER.debug('Selected: FIRST_MESSAGE_SYSTEM_PROMPT (экспертный режим, первое сообщение)')
+            return FIRST_MESSAGE_SYSTEM_PROMPT
         
         else:
-            # Экспертный режим, остальные сообщения: Sonar Pro с поисковым промптом
-            LOGGER.debug('Selected: Sonar Pro + EXPERT_SEARCH_PROMPT (экспертный режим, продолжение)')
-            return PerplexityService.model, EXPERT_SEARCH_PROMPT
+            # Экспертный режим, продолжение: поисковый промпт
+            LOGGER.debug('Selected: EXPERT_SEARCH_PROMPT (экспертный режим, продолжение)')
+            return EXPERT_SEARCH_PROMPT
 
 class ExpertAnalysisService:
     """
@@ -486,9 +465,7 @@ def get_processing_mode(is_expert: bool, conversation) -> Dict[str, Any]:
     Returns:
         Dict с параметрами обработки:
         - use_expert_analysis: нужна ли двухэтапная обработка (Perplexity → GPT)
-        - use_deep_research: использовать ли Sonar Deep Research
         - is_first_message: первое ли это сообщение
-        - is_second_message: второе ли это сообщение в экспертном режиме
         - mode_description: описание режима для логов
     """
     is_first_message = is_first_user_message_in_conversation(conversation)
@@ -498,39 +475,26 @@ def get_processing_mode(is_expert: bool, conversation) -> Dict[str, Any]:
     if conversation and is_expert:
         user_message_number = conversation.messages.filter(is_user=True).count()
     
-    is_second_message = (user_message_number == 2) and is_expert
-    
     # Логика выбора режима обработки
     if not is_expert:
         # Обычный режим: всегда простая обработка через Sonar Pro
         use_expert_analysis = False
-        use_deep_research = False
         mode_description = "ОБЫЧНЫЙ режим"
         
     elif is_first_message:
         # Экспертный режим, первое сообщение: уточняющие вопросы через Sonar Pro
         use_expert_analysis = False
-        use_deep_research = False
         mode_description = "ЭКСПЕРТНЫЙ режим, ПЕРВОЕ сообщение (уточняющие вопросы)"
-        
-    elif is_second_message:
-        # Экспертный режим, второе сообщение: Sonar Deep Research → GPT
-        use_expert_analysis = True
-        use_deep_research = True
-        mode_description = "ЭКСПЕРТНЫЙ режим, ВТОРОЕ сообщение (Deep Research → GPT на изначальный вопрос)"
         
     else:
         # Экспертный режим, остальные сообщения: всегда используем экспертный анализ
-        # LLM сам определит в промпте, нужен ли полный поиск или достаточно контекста
+        # Sonar Pro с high search context → GPT анализ
         use_expert_analysis = True
-        use_deep_research = False
         mode_description = "ЭКСПЕРТНЫЙ режим, ПРОДОЛЖЕНИЕ (Sonar Pro → GPT анализ)"
     
     result = {
         'use_expert_analysis': use_expert_analysis,
-        'use_deep_research': use_deep_research,
         'is_first_message': is_first_message,
-        'is_second_message': is_second_message,
         'mode_description': mode_description,
         'user_message_number': user_message_number
     }
