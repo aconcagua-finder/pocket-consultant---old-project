@@ -8,6 +8,7 @@ from .prompts import (
     BASE_SYSTEM_PROMPT, 
     FIRST_MESSAGE_SYSTEM_PROMPT, 
     EXPERT_SEARCH_PROMPT,
+    EXPERT_SYSTEM_PROMPT,
     PROMPT_COMPRESSION
 )
 
@@ -64,17 +65,29 @@ class PerplexityService:
     search_domains = PERPLEXITY_SEARCH_DOMAINS  # домены для поиска
 
     @staticmethod
-    def make_request(message_content: str, conversation=None, is_first_message=False, is_expert=False) -> Dict[str, Any]:
+    def make_request(message_content: str, conversation=None, is_first_message=False, is_expert=False, is_second_message=False) -> Dict[str, Any]:
         """
-        Отправка запроса к Perplexity API с выбором правильного промпта
+        Отправка запроса к Perplexity API с выбором правильного промпта и модели
+        
+        Args:
+            message_content: текст сообщения пользователя
+            conversation: объект диалога для получения контекста
+            is_first_message: флаг первого сообщения в диалоге
+            is_expert: флаг экспертного режима
+            is_second_message: флаг второго сообщения в экспертном режиме (для Deep Research)
+            
+        Returns:
+            Dict с ответом и цитатами от Perplexity
         """
         headers = {
             'Authorization': f'Bearer {PerplexityService.api_key}',
             'Content-Type': 'application/json'
         }
 
-        # Логика выбора системного промпта
-        selected_system_prompt = PerplexityService._select_system_prompt(is_expert, is_first_message)
+        # Логика выбора модели и системного промпта
+        model, selected_system_prompt = PerplexityService._select_model_and_prompt(
+            is_expert, is_first_message, is_second_message
+        )
         
         # Формирование сообщений для API
         if conversation and not is_first_message:
@@ -90,14 +103,24 @@ class PerplexityService:
             ]
             LOGGER.debug('Using message without context')
 
+        # Базовый payload
         payload = {
-            'model': PerplexityService.model,
-            'messages': messages,
-            'search_domain_filter': PerplexityService.search_domains,
-            'web_search_options': {
-                'search_context_size': 'high'  # глубина поиска Perplexity
-            }
+            'model': model,
+            'messages': messages
         }
+        
+        # Добавляем параметры в зависимости от модели
+        if model == 'sonar-deep-research':
+            # Для Deep Research используем medium reasoning effort по умолчанию
+            payload['reasoning_effort'] = 'medium'
+            LOGGER.debug('Using Sonar Deep Research with medium reasoning effort')
+        else:
+            # Для обычных моделей добавляем фильтры поиска
+            payload['search_domain_filter'] = PerplexityService.search_domains
+            payload['web_search_options'] = {
+                'search_context_size': 'high'
+            }
+            LOGGER.debug('Using Sonar Pro with high search context size')
 
         try:
             response = requests.post(
@@ -115,7 +138,10 @@ class PerplexityService:
             ai_response_content = ai_response['choices'][0]['message']['content']
             citations = ai_response.get('citations', [])
             
-            LOGGER.debug(f'🔍 Perplexity поиск ограничен доменами: {", ".join(PerplexityService.search_domains)}')
+            if model == 'sonar-deep-research':
+                LOGGER.debug(f'🔍 Deep Research: {ai_response.get("usage", {}).get("num_search_queries", 0)} поисков выполнено')
+            else:
+                LOGGER.debug(f'🔍 Perplexity поиск ограничен доменами: {", ".join(PerplexityService.search_domains)}')
 
             return {
                 'content': ai_response_content,
@@ -127,24 +153,37 @@ class PerplexityService:
             raise 
 
     @staticmethod
-    def _select_system_prompt(is_expert: bool, is_first_message: bool) -> str:
+    def _select_model_and_prompt(is_expert: bool, is_first_message: bool, is_second_message: bool) -> tuple[str, str]:
         """
-        Выбор системного промпта в зависимости от режима и этапа диалога
+        Выбор модели и системного промпта в зависимости от режима и этапа диалога
+        
+        Args:
+            is_expert: флаг экспертного режима
+            is_first_message: флаг первого сообщения
+            is_second_message: флаг второго сообщения в экспертном режиме
+            
+        Returns:
+            Tuple (model_name, system_prompt)
         """
         if not is_expert:
-            # Обычный режим: всегда базовый промпт
-            LOGGER.debug('Selected: BASE_SYSTEM_PROMPT (обычный режим)')
-            return BASE_SYSTEM_PROMPT
+            # Обычный режим: всегда Sonar Pro с базовым промптом
+            LOGGER.debug('Selected: Sonar Pro + BASE_SYSTEM_PROMPT (обычный режим)')
+            return PerplexityService.model, BASE_SYSTEM_PROMPT
         
         elif is_first_message:
-            # Экспертный режим, первое сообщение: промпт с уточняющими вопросами
-            LOGGER.debug('Selected: FIRST_MESSAGE_SYSTEM_PROMPT (экспертный режим, первое сообщение)')
-            return FIRST_MESSAGE_SYSTEM_PROMPT
+            # Экспертный режим, первое сообщение: Sonar Pro с уточняющими вопросами
+            LOGGER.debug('Selected: Sonar Pro + FIRST_MESSAGE_SYSTEM_PROMPT (экспертный режим, первое сообщение)')
+            return PerplexityService.model, FIRST_MESSAGE_SYSTEM_PROMPT
+        
+        elif is_second_message:
+            # Экспертный режим, второе сообщение: Sonar Deep Research для глубокого анализа
+            LOGGER.debug('Selected: Sonar Deep Research (экспертный режим, второе сообщение - глубокий поиск)')
+            return 'sonar-deep-research', EXPERT_SEARCH_PROMPT
         
         else:
-            # Экспертный режим, продолжение: поисковый промпт
-            LOGGER.debug('Selected: EXPERT_SEARCH_PROMPT (экспертный режим, продолжение)')
-            return EXPERT_SEARCH_PROMPT
+            # Экспертный режим, остальные сообщения: Sonar Pro с поисковым промптом
+            LOGGER.debug('Selected: Sonar Pro + EXPERT_SEARCH_PROMPT (экспертный режим, продолжение)')
+            return PerplexityService.model, EXPERT_SEARCH_PROMPT
 
 class ExpertAnalysisService:
     """
@@ -159,6 +198,14 @@ class ExpertAnalysisService:
     def analyze_with_context(cls, user_message: str, search_results: Dict[str, Any], conversation) -> Dict[str, Any]:
         """
         Проводит экспертный анализ на основе результатов поиска и контекста диалога
+        
+        Args:
+            user_message: исходный запрос пользователя
+            search_results: результаты поиска от Perplexity (content + citations)
+            conversation: объект диалога для получения контекста
+            
+        Returns:
+            Dict с экспертным анализом и цитатами
         """
         try:
             # Формируем контекст диалога
@@ -184,6 +231,14 @@ class ExpertAnalysisService:
     @classmethod
     def _build_context_for_expert(cls, conversation, current_message: str) -> Dict[str, Any]:
         """
+        Формирует контекст диалога для экспертного анализа
+        
+        Args:
+            conversation: объект диалога
+            current_message: текущее сообщение пользователя
+            
+        Returns:
+            Dict с контекстом: recent_pairs (3 полных) + compressed_pairs (до 12 сжатых)
         """
         # Получаем все сообщения диалога, исключая текущее
         all_messages = list(conversation.messages.order_by('created_at'))
@@ -227,6 +282,14 @@ class ExpertAnalysisService:
     def _prepare_expert_request(cls, user_message: str, search_results: Dict[str, Any], context: Dict[str, Any]) -> List[Dict[str, str]]:
         """
         Подготавливает запрос для GPT с системным промптом, контекстом и результатами поиска
+        
+        Args:
+            user_message: текущий запрос пользователя
+            search_results: результаты поиска от Perplexity
+            context: контекст диалога
+            
+        Returns:
+            List сообщений для GPT API
         """
         from .prompts import EXPERT_SYSTEM_PROMPT
         
@@ -248,10 +311,32 @@ class ExpertAnalysisService:
                 context_text += f"Вопрос {i}: {pair['user_content']}\n"
                 context_text += f"Ответ {i}: {pair['ai_content']}\n\n"
         
+        # КЛЮЧЕВОЕ ИЗМЕНЕНИЕ: Определяем что анализировать
+        if context['recent_pairs'] and len(context['recent_pairs']) >= 1:
+            # Если есть история диалога, значит это продолжение после уточняющих вопросов
+            first_user_question = context['recent_pairs'][0]['user_content']  # Изначальный вопрос
+            current_user_response = user_message  # Ответ на уточняющие вопросы
+            
+            analysis_instruction = f"""
+=== ЗАДАЧА АНАЛИЗА ===
+ИЗНАЧАЛЬНЫЙ ВОПРОС КЛИЕНТА: {first_user_question}
+
+ОТВЕТ КЛИЕНТА НА УТОЧНЯЮЩИЕ ВОПРОСЫ: {current_user_response}
+
+ВАЖНО: Вы должны дать экспертный ответ на ИЗНАЧАЛЬНЫЙ вопрос клиента, используя информацию из его ответов на уточняющие вопросы и результаты поиска. НЕ отвечайте только на уточняющие вопросы - отвечайте на главный вопрос с учетом всех деталей.
+"""
+        else:
+            # Первый экспертный анализ (редкий случай)
+            analysis_instruction = f"""
+=== ЗАДАЧА АНАЛИЗА ===
+ВОПРОС КЛИЕНТА: {user_message}
+
+Проведите полный экспертный анализ этого вопроса на основе результатов поиска.
+"""
+        
         # Формируем полный запрос пользователя
         user_request = f"""
-=== ТЕКУЩИЙ ЗАПРОС ПОЛЬЗОВАТЕЛЯ ===
-{user_message}
+{analysis_instruction}
 
 === РЕЗУЛЬТАТЫ ПОИСКА ОТ PERPLEXITY ===
 {search_results.get('content', '')}
@@ -270,6 +355,12 @@ class ExpertAnalysisService:
     def _send_to_gpt(cls, messages: List[Dict[str, str]]) -> str:
         """
         Отправляет запрос к GPT-4.1 через OpenAI прокси
+        
+        Args:
+            messages: список сообщений для GPT API
+            
+        Returns:
+            Ответ от GPT-4.1
         """
         try:
             headers = {
@@ -348,6 +439,13 @@ class LLMService:
 def should_use_expert_analysis(is_expert: bool, is_first_message: bool) -> bool:
     """
     Определяет нужно ли использовать двухэтапную обработку (Perplexity → GPT)
+    
+    Args:
+        is_expert: флаг экспертного режима
+        is_first_message: флаг первого сообщения в диалоге
+        
+    Returns:
+        True если нужна двухэтапная обработка, False для обычной
     """
     # Двухэтапная обработка только для экспертного режима и НЕ первого сообщения
     use_expert = is_expert and not is_first_message
@@ -359,6 +457,12 @@ def should_use_expert_analysis(is_expert: bool, is_first_message: bool) -> bool:
 def is_first_user_message_in_conversation(conversation) -> bool:
     """
     Точно определяет является ли текущее сообщение первым от пользователя в диалоге
+    
+    Args:
+        conversation: объект диалога
+        
+    Returns:
+        True если это первое сообщение пользователя, False иначе
     """
     if not conversation:
         # Если диалога нет, значит он будет создан и это первое сообщение
@@ -374,23 +478,62 @@ def is_first_user_message_in_conversation(conversation) -> bool:
 def get_processing_mode(is_expert: bool, conversation) -> Dict[str, Any]:
     """
     Определяет режим обработки сообщения и возвращает параметры
+    
+    Args:
+        is_expert: флаг экспертного режима
+        conversation: объект диалога
+        
+    Returns:
+        Dict с параметрами обработки:
+        - use_expert_analysis: нужна ли двухэтапная обработка (Perplexity → GPT)
+        - use_deep_research: использовать ли Sonar Deep Research
+        - is_first_message: первое ли это сообщение
+        - is_second_message: второе ли это сообщение в экспертном режиме
+        - mode_description: описание режима для логов
     """
     is_first_message = is_first_user_message_in_conversation(conversation)
-    use_expert_analysis = should_use_expert_analysis(is_expert, is_first_message)
     
-    # Определяем описание режима для логов
+    # Определяем номер сообщения пользователя в экспертном режиме
+    user_message_number = 1  # по умолчанию первое
+    if conversation and is_expert:
+        user_message_number = conversation.messages.filter(is_user=True).count()
+    
+    is_second_message = (user_message_number == 2) and is_expert
+    
+    # Логика выбора режима обработки
     if not is_expert:
+        # Обычный режим: всегда простая обработка через Sonar Pro
+        use_expert_analysis = False
+        use_deep_research = False
         mode_description = "ОБЫЧНЫЙ режим"
+        
     elif is_first_message:
+        # Экспертный режим, первое сообщение: уточняющие вопросы через Sonar Pro
+        use_expert_analysis = False
+        use_deep_research = False
         mode_description = "ЭКСПЕРТНЫЙ режим, ПЕРВОЕ сообщение (уточняющие вопросы)"
+        
+    elif is_second_message:
+        # Экспертный режим, второе сообщение: Sonar Deep Research → GPT
+        use_expert_analysis = True
+        use_deep_research = True
+        mode_description = "ЭКСПЕРТНЫЙ режим, ВТОРОЕ сообщение (Deep Research → GPT на изначальный вопрос)"
+        
     else:
-        mode_description = "ЭКСПЕРТНЫЙ режим, ПРОДОЛЖЕНИЕ (двухэтапная обработка)"
+        # Экспертный режим, остальные сообщения: всегда используем экспертный анализ
+        # LLM сам определит в промпте, нужен ли полный поиск или достаточно контекста
+        use_expert_analysis = True
+        use_deep_research = False
+        mode_description = "ЭКСПЕРТНЫЙ режим, ПРОДОЛЖЕНИЕ (Sonar Pro → GPT анализ)"
     
     result = {
         'use_expert_analysis': use_expert_analysis,
+        'use_deep_research': use_deep_research,
         'is_first_message': is_first_message,
-        'mode_description': mode_description
+        'is_second_message': is_second_message,
+        'mode_description': mode_description,
+        'user_message_number': user_message_number
     }
     
-    LOGGER.info(f"Режим обработки: {mode_description}")
+    LOGGER.info(f"Режим обработки: {mode_description} (сообщение #{user_message_number})")
     return result
