@@ -10,6 +10,12 @@ class UserRegistrationForm(UserCreationForm):
         label="Адрес электронной почты"
     )
 
+    phone = forms.CharField(
+        required=True,
+        max_length=15,
+        label="Телефон"
+    )
+
     promo_code = forms.CharField(required=False, max_length=10, label="Промо-код")
 
     privacy_policy_accepted = forms.BooleanField(

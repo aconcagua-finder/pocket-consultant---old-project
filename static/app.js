@@ -309,7 +309,9 @@ function startNewChat(is_expert_chat) {
     document.getElementById('chat').innerHTML = `
         <div class="message assistant">
             <div class="label">Карманный консультант</div>
-            <div class="message-bubble">Здравствуйте! Задайте ваш вопрос по юридическим и административным вопросам в ${modeText} режиме. Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.</div>
+            <div class="message-bubble">Здравствуйте! Ответ на какой юридический вопрос Вас интересует?
+
+В настоящее время готовим версию 2.0 с новым функционалом и улучшенными ответами. До релиза — безлимит по промокоду CFU (активировать можно в личном кабинете). Используйте все возможности ИИ без ограничений!</div>
         </div>
     `;
 
@@ -493,7 +495,7 @@ window.applyPromoInProfile = function() {
         showPromoErrorInProfile('Введите промокод');
         return;
     }
-    if (promoCode !== 'CFU') {
+    if (!['CFU', 'CFUNALOG', 'CFUGROUP', 'CFUPROMO'].includes(promoCode)) {
         showPromoErrorInProfile('Неверный промокод.', false);
         return;
     }

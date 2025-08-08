@@ -8,6 +8,7 @@ from django.http import JsonResponse
 from django.utils.safestring import mark_safe
 from django.utils.decorators import method_decorator
 from .models import Conversation, Message, Feedback, Citation
+from .services.chat_service import ChatService
 from legal_ai.settings import LOGGER
 from legal_ai.chat.services.llm_service import (
     PerplexityService, 

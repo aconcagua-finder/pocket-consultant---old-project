@@ -1,17 +1,21 @@
 import logging
 import json
 import datetime
+from email.policy import default
+
 import pytz
 
 from django.views import View
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
-
+from django.contrib import messages
+from rest_framework_simplejwt.tokens import RefreshToken
+from django.http import HttpResponseRedirect
+from django.conf import settings
 from django.views.decorators.http import require_http_methods
 from django.utils.decorators import method_decorator
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
-from django.contrib import messages
 from django.http import JsonResponse
 from .forms import UserRegistrationForm, UserLoginForm
 from .models import User, BonusHistory, Feedback
@@ -37,6 +41,8 @@ def register(request):
             user.tariff_start_date = now
 
             PREMIUM_PROMO_CODES = {'CFU', 'CFUNALOG', 'CFUGROUP', 'CFUPROMO'}  # множество промокодов для премиума
+            promo_tariff = Tariff.objects.filter(name='Promo').first()
+            default_tariff = Tariff.objects.filter(name='Freemium').first()
 
             if promo_code:
                 if promo_code in PREMIUM_PROMO_CODES:
@@ -46,17 +52,16 @@ def register(request):
                         raise ValueError("Вы уже активировали промокод для премиум-подписки")
 
                     # Активируем промокод
-                    tariff = Tariff.objects.filter(name='Premium').first()
-                    user.tariff = tariff
-                    user.tariff_expiration_date = now + datetime.timedelta(days=30)
-                    user.base_query_quantity = tariff.query_limit
+                    user.tariff = promo_tariff
+                    user.tariff_expiration_date = now + datetime.timedelta(days=365)
+                    user.base_query_quantity = promo_tariff.query_limit
                     user.promo_code = promo_code  # сохраняем конкретный промокод
                     user.save()
                 else:
                     # Обработка других промокодов (если есть)
                     pass
             else:
-                tariff = Tariff.objects.filter(name='Freemium').first()
+                tariff = default_tariff
 
             if referrer_uuid:
                 try:
@@ -98,6 +103,23 @@ def register(request):
     return render(request, 'users/register.html', {'form': form})
 
 
+# def login_view(request):
+#     if request.method == 'POST':
+#         form = UserLoginForm(request.POST)
+#         if form.is_valid():
+#             email = form.cleaned_data.get('email')
+#             password = form.cleaned_data.get('password')
+#             user = User.objects.filter(email=email).first()
+#             if user and user.check_password(password):
+#                 login(request, user)
+#                 return redirect('chat:chat_view')
+#             else:
+#                 messages.error(request, 'Неверный email или пароль')
+#     else:
+#         form = UserLoginForm()
+#     return render(request, 'users/login.html', {'form': form})
+
+
 def login_view(request):
     if request.method == 'POST':
         form = UserLoginForm(request.POST)
@@ -105,14 +127,37 @@ def login_view(request):
             email = form.cleaned_data.get('email')
             password = form.cleaned_data.get('password')
             user = User.objects.filter(email=email).first()
+
             if user and user.check_password(password):
+                # 1. Стандартный Django login
                 login(request, user)
-                return redirect('chat:chat_view')
+
+                # 2. Генерация JWT токена
+                refresh = RefreshToken.for_user(user)
+                access_token = str(refresh.access_token)
+
+                # 3. Перенаправление на страницу редиректа с токеном
+                redirect_url = f"/chat" # тут будет урл страницы с чатом
+                response = HttpResponseRedirect(redirect_url)
+
+                # 4. Дополнительно устанавливаем cookie (опционально)
+                response.set_cookie(
+                    'access_token',
+                    access_token,
+                    httponly=True,
+                    secure=not settings.DEBUG,
+                    samesite='Lax',
+                    max_age=3600
+                )
+
+                return response
             else:
                 messages.error(request, 'Неверный email или пароль')
     else:
         form = UserLoginForm()
+
     return render(request, 'users/login.html', {'form': form})
+
 
 @login_required
 def logout_view(request):
@@ -140,8 +185,20 @@ def apply_promo(request):
         # valid_promo = PromoCode.objects.get(code=promo_code, is_active=True)
         # Проверяем, существует ли промокод (добавьте свою логику проверки)
         # Например, предположим, что у вас есть модель PromoCode
-        if promo_code == 'CFU' and user.promo_code != 'CFU':
-            TariffService.set_tariff(user, 'Premium', 30)
+        PREMIUM_PROMO_CODES = {'CFU', 'CFUNALOG', 'CFUGROUP', 'CFUPROMO'}  # множество промокодов для премиума
+
+        if promo_code:
+            if promo_code in PREMIUM_PROMO_CODES:
+                # Проверяем, не активировал ли пользователь уже какой-то промокод из этой группы
+                if user.promo_code in PREMIUM_PROMO_CODES:
+                    # Пользователь уже активировал промокод из этой группы
+                    raise ValueError("Вы уже активировали промокод для премиум-подписки")
+
+                # Активируем промокод
+
+                TariffService.set_tariff(user, 'Promo', 365)
+                user.promo_code = promo_code
+                user.save()
     except Exception as e:
         LOGGER.warning(f"Недействительный промокод: {promo_code} \n {e}")
         return JsonResponse({'status': 'error', 'message': 'Недействительный промокод'}, status=400)
