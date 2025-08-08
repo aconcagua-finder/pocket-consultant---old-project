@@ -11,7 +11,7 @@ class UserRegistrationForm(UserCreationForm):
     )
 
     phone = forms.CharField(
-        required=False,
+        required=True,
         max_length=15,
         label="Телефон"
     )
