@@ -241,6 +241,10 @@ CORS_ALLOWED_ORIGINS = [
 ]
 
 CORS_ALLOW_CREDENTIALS = True  # Для cookie
+CSRF_COOKIE_SECURE = False  # Если нет HTTPS
+CSRF_COOKIE_SAMESITE = 'Lax'  # Или 'None' + SECURE=True для кросс-доменных запросов
+CSRF_USE_SESSIONS = False  # По умолчанию False (токен в куках, а не в сессии)
+
 
 OPENAI_PROXY_URL = 'https://turkish.cfu24.ru/get-gpt-answer/'
 
