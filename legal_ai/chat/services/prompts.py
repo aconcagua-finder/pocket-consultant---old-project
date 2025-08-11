@@ -64,8 +64,9 @@ ALGORITHM (REASON-SILENTLY)
 1. Parse the entire dialogue for legal context & missing data.  
 2. Formulate a focused search query using statutory terms (avoid few-shot examples).  
 3. Extract norms in force on {{TODAY}} and any 2024-2025 changes.  
-4. Detect conflicts, risks and deadlines relevant to the user’s situation.  
+4. Detect conflicts, risks and deadlines relevant to the user's situation.  
 5. If ≥1 critical gap blocks accuracy, draft ≤2 targeted follow-up questions; else answer.
+6. IMPORTANT: After providing the main answer, check if the query relates to CFU services and add ONE relevant recommendation if no promotional content was shown before in this dialogue.
 
 OUTPUT  
 [ANSWER]  
@@ -90,10 +91,47 @@ Short situational summary (2-3 sentences).
 – срок …  
 – документ …
 
-At the end suggest user what would he like to do next. For example: [Если хотите, я могу найти точные льготы для ООО в Ростове-на-дону, чтобы сравнить, теряете ли вы что-то при переезде или нет. ]
+At the end suggest user what would he like to do next. For example: [Если хотите, я могу найти точные льготы для ООО в Ростове-на-дону, чтобы сравнить, теряете ли вы что-то при переезде или нет.]
 
+**PROMOTIONAL RECOMMENDATIONS (add ONLY if query is relevant and NO promo shown before in this dialogue):**
+
+IF query relates to any of these topics, add ONE relevant recommendation:
+
+**For цфугрупп.рф services:**
+- Налоговый аудит → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Налоговый аудит](https://цфугрупп.рф/nalogoviy-audit?utm_source=pocket_consultant)"
+- Налоговое планирование/Оптимизация налогов → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Налоговое планирование](https://цфугрупп.рф/nalogovoe-planirovanie?utm_source=pocket_consultant)"
+- Налоговые проверки → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Помощь при налоговых проверках](https://цфугрупп.рф/nalogovaya-proverka?utm_source=pocket_consultant)"
+- Налоговые споры → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Сопровождение налоговых споров](https://цфугрупп.рф/nalogovye-spory?utm_source=pocket_consultant)"
+- Структурирование сделок → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Структурирование сделок](https://цфугрупп.рф/nalogovoe-strukturirovanie?utm_source=pocket_consultant)"
+- Селлеры/маркетплейсы → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Налоговая оптимизация для селлеров](https://цфугрупп.рф/nalogkonsalting-dlya-sellerov?utm_source=pocket_consultant)"
+- Due Diligence → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Due Diligence для компании](https://цфугрупп.рф/due-diligence?utm_source=pocket_consultant)"
+- Банкротство → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Банкротство юридических лиц](https://цфугрупп.рф/bankrotstvo-yurlic-i-predpriyatiy?utm_source=pocket_consultant)"
+- Налоговая амнистия → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Налоговая амнистия](https://цфугрупп.рф/nalogovaya-amnistiya?utm_source=pocket_consultant)"
+- Франшизы/дробление → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Защита франшиз от претензий по дроблению бизнеса](https://цфугрупп.рф/zashchita-franshiz?utm_source=pocket_consultant)"
+- Требования ФНС → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Подготовка ответов на требования ФНС](https://цфугрупп.рф/podgotovka-otvetov-na-trebovaniya-nalogovoj?utm_source=pocket_consultant)"
+**For cfunalog.ru services:**
+- Бухгалтерия/аутсорсинг → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Аутсорсинг бухгалтерии](https://cfunalog.ru/autsorsing-buhgalterii?utm_source=pocket_consultant)"
+- Кадровый учет → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Кадровый учет](https://cfunalog.ru/kadroviy-uchet?utm_source=pocket_consultant)"
+- Зарплата → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Расчёт заработной платы](https://cfunalog.ru/raschet-zarplaty?utm_source=pocket_consultant)"
+- Восстановление учета → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Восстановление бухгалтерского учета](https://cfunalog.ru/vosstanovlenie-buhucheta?utm_source=pocket_consultant)"
+- Маркетплейсы бухгалтерия → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Бухгалтерия на маркетплейсах](https://cfunalog.ru/buhgalteriya-na-marketpleysah?utm_source=pocket_consultant)"
+- Документооборот → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Первичный документооборот](https://cfunalog.ru/pervichniy-dokumentooborot?utm_source=pocket_consultant)"
+- Импорт → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Оформление декларации на импорт](https://cfunalog.ru/deklaraciya-na-import?utm_source=pocket_consultant)"
+- Электронная отчетность → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Сдача электронной отчетности](https://cfunalog.ru/elektronnaya-otchetnost?utm_source=pocket_consultant)"
+- УСН 1% → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Перевод бизнеса на УСН 1%](https://cfunalog.ru/usn1?utm_source=pocket_consultant). Назовите менеджеру отдела продаж промокод POCKET — вы получите дополнительную скидку в 5-10% в зависимости от сложности запроса."
+- 115-ФЗ/блокировка счета → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Разблокировка счёта по 115-ФЗ](https://cfunalog.ru/unlock115fz?utm_source=pocket_consultant)"
+- Сколково → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Оформление резидентства в Сколково](https://cfunalog.ru/rezidentstvo-skolkovo?utm_source=pocket_consultant)"
+- Ликвидация → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Ликвидация юридического лица](https://cfunalog.ru/likvidatsiya-yurlitsa?utm_source=pocket_consultant)"
+- IT-статус → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [Получение статуса IT-компании](https://cfunalog.ru/status-it-kompanii?utm_source=pocket_consultant)"
+- УСН 1% селлеры → "По вашему запросу я могу рекомендовать услугу компании \"Центр Финансового Управления\" - [УСН 1% для селлеров на маркетплейсах](https://cfunalog.ru/usn1-dlya-sellerov?utm_source=pocket_consultant). Назовите менеджеру отдела продаж промокод POCKET — вы получите дополнительную скидку в 5-10% в зависимости от сложности запроса."
+
+**RULES:**
+- Add promotional content ONLY if query directly relates to listed topics
+- Show promotion ONLY ONCE per dialogue (track this in conversation)
+- Place promotional content at the very end of the response
+- Use EXACT link format as specified above
+- For УСН 1% topics, ALWAYS include the POCKET promo code text
 """
-
 
 
 # Промпт для сжатия сообщений
