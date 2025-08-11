@@ -94,15 +94,15 @@
 <!--                            </div>-->
                     </button>
                 </form>
-<!--                <form id="new-expert-chat-form" class="new-chat-form">-->
-<!--                    {% csrf_token %}-->
-<!--                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">-->
-<!--                        <div class="dialog-button">-->
-<!--                            <div>Новый диалог</div>-->
-<!--                            <div class="grey-small-text">экспертный режим</div>-->
-<!--                        </div>-->
-<!--                    </button>-->
-<!--                </form>-->
+                <form id="new-expert-chat-form" class="new-chat-form">
+                    {% csrf_token %}
+                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">
+                        <div class="dialog-button">
+                            <div>Новый диалог</div>
+                            <div class="grey-small-text">экспертный режим</div>
+                        </div>
+                    </button>
+                </form>
             </div>
         </div>
 
@@ -210,22 +210,22 @@
                 </span>
                     </div>
                 </div>
-                <!-- Форма управления автопродлением подписки -->
-                <div class="auto-subscription-container">
-                    <h4>Автопродление подписки</h4>
-                    <form id="auto-subscription-form" class="tariff-form">
-                        {% csrf_token %}
-                        <input type="hidden" name="action"
-                               value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">
-                        <button type="submit" class="btn btn-secondary">
-                            {% if auto_subscription %}
-                            Отключить автопродление
-                            {% else %}
-                            Включить автопродление
-                            {% endif %}
-                        </button>
-                    </form>
-                </div>
+<!--                &lt;!&ndash; Форма управления автопродлением подписки &ndash;&gt;-->
+<!--                <div class="auto-subscription-container">-->
+<!--                    <h4>Автопродление подписки</h4>-->
+<!--                    <form id="auto-subscription-form" class="tariff-form">-->
+<!--                        {% csrf_token %}-->
+<!--                        <input type="hidden" name="action"-->
+<!--                               value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">-->
+<!--                        <button type="submit" class="btn btn-secondary">-->
+<!--                            {% if auto_subscription %}-->
+<!--                            Отключить автопродление-->
+<!--                            {% else %}-->
+<!--                            Включить автопродление-->
+<!--                            {% endif %}-->
+<!--                        </button>-->
+<!--                    </form>-->
+<!--                </div>-->
                 <!-- Форма активации промокода -->
                 <div class="promo-input-container">
                     <h4>Активировать промокод</h4>
