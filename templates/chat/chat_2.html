@@ -94,15 +94,15 @@
 <!--                            </div>-->
                     </button>
                 </form>
-                <form id="new-expert-chat-form" class="new-chat-form">
-                    {% csrf_token %}
-                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">
-                        <div class="dialog-button">
-                            <div>Новый диалог</div>
-                            <div class="grey-small-text">экспертный режим</div>
-                        </div>
-                    </button>
-                </form>
+<!--                <form id="new-expert-chat-form" class="new-chat-form">-->
+<!--                    {% csrf_token %}-->
+<!--                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">-->
+<!--                        <div class="dialog-button">-->
+<!--                            <div>Новый диалог</div>-->
+<!--                            <div class="grey-small-text">экспертный режим</div>-->
+<!--                        </div>-->
+<!--                    </button>-->
+<!--                </form>-->
             </div>
         </div>
 
@@ -244,51 +244,52 @@
         </div>
 
         <div id="pro-modal" class="modal-window" style="display: none;">
-            <div class="modal-content">
-                <h3>Тарифы</h3>
-                <div class="tariff-container">
-                    <div class="tariff-card current">
-                        <div class="tariff-header">
-                            <h4>Базовый</h4>
-                            <div class="tariff-price">0 ₽/мес</div>
-                        </div>
-                        <div class="tariff-features">
-                            <div class="feature">✓ 5 запросов в месяц</div>
-                            <div class="feature">✓ Юридические консультации для физлиц
-                            </div>
-                            <div class="feature">✓ Базовые консультации по налогам</div>
-                            <div class="feature">✓ Базовая модель ИИ</div>
-                        </div>
-                        {% if tariff_name == 'Freemium' %}
-                        <div class="current-plan-badge">Ваш тариф</div>
-                        {% endif %}
+            <div class="modal-content" style="display:flex; justify-content:center; flex-direction:column;">
+                <h2 style="text-align:center">Сервис бесплатен до релиза 2.0!</h2>
+<!--                <h3>Тарифы</h3>-->
+<!--                <div class="tariff-container">-->
+<!--                    <div class="tariff-card current">-->
+<!--                        <div class="tariff-header">-->
+<!--                            <h4>Базовый</h4>-->
+<!--                            <div class="tariff-price">0 ₽/мес</div>-->
+<!--                        </div>-->
+<!--                        <div class="tariff-features">-->
+<!--                            <div class="feature">✓ 5 запросов в месяц</div>-->
+<!--                            <div class="feature">✓ Юридические консультации для физлиц-->
+<!--                            </div>-->
+<!--                            <div class="feature">✓ Базовые консультации по налогам</div>-->
+<!--                            <div class="feature">✓ Базовая модель ИИ</div>-->
+<!--                        </div>-->
+<!--                        {% if tariff_name == 'Freemium' %}-->
+<!--                        <div class="current-plan-badge">Ваш тариф</div>-->
+<!--                        {% endif %}-->
 
-                    </div>
+<!--                    </div>-->
 
-                    <div class="tariff-card">
-                        <div class="tariff-header">
-                            <h4>Premium</h4>
-                            <div class="tariff-price">890 ₽/мес</div>
-                        </div>
-                        <div class="tariff-features">
-                            <div class="feature">✓ 300 консультаций с источниками в месяц</div>
-                            <div class="feature">✓ Все виды юридических вопросов</div>
-                            <div class="feature">✓ Заполнение деклараций</div>
-                            <div class="feature">✓ Тонкая настройка ИИ модели</div>
-                        </div>
-                        {% if tariff_name != 'Premium' %}
-                        <form id="pro-tariff-form" class="tariff-form">
-                            {% csrf_token %}
-                            <input type="hidden" name="tariff_name" value="Premium">
-                            <input type="hidden" name="payment_period" value="monthly">
-                            <button type="submit" class="btn btn-primary">Подключить тариф</button>
-                        </form>
-                        {% endif %}
-                        {% if tariff_name == 'Premium' %}
-                        <div class="current-plan-badge">Ваш тариф</div>
-                        {% endif %}
-                    </div>
-                </div>
+<!--                    <div class="tariff-card">-->
+<!--                        <div class="tariff-header">-->
+<!--                            <h4>Premium</h4>-->
+<!--                            <div class="tariff-price">890 ₽/мес</div>-->
+<!--                        </div>-->
+<!--                        <div class="tariff-features">-->
+<!--                            <div class="feature">✓ 300 консультаций с источниками в месяц</div>-->
+<!--                            <div class="feature">✓ Все виды юридических вопросов</div>-->
+<!--                            <div class="feature">✓ Заполнение деклараций</div>-->
+<!--                            <div class="feature">✓ Тонкая настройка ИИ модели</div>-->
+<!--                        </div>-->
+<!--                        {% if tariff_name != 'Premium' %}-->
+<!--                        <form id="pro-tariff-form" class="tariff-form">-->
+<!--                            {% csrf_token %}-->
+<!--                            <input type="hidden" name="tariff_name" value="Premium">-->
+<!--                            <input type="hidden" name="payment_period" value="monthly">-->
+<!--                            <button type="submit" class="btn btn-primary">Подключить тариф</button>-->
+<!--                        </form>-->
+<!--                        {% endif %}-->
+<!--                        {% if tariff_name == 'Premium' %}-->
+<!--                        <div class="current-plan-badge">Ваш тариф</div>-->
+<!--                        {% endif %}-->
+<!--                    </div>-->
+<!--                </div>-->
 
                 <div class="modal-actions">
                     <button onclick="hidePro()" class="modal-button">Закрыть</button>
@@ -385,7 +386,57 @@
 
 
 </script>
+<script>
+    // Закрываем модалки при клике по оверлею
+document.getElementById('modal-overlay').addEventListener('click', () => {
+    // Скрыть все модальные окна
+    document.querySelectorAll('.modal-window, #feedback-modal').forEach(modal => {
+        modal.style.display = 'none';
+    });
+    // Скрыть оверлей
+    document.getElementById('modal-overlay').style.display = 'none';
+});
 
+// Пример функции для показа модалки с оверлеем (если у вас еще нет)
+function showModal(modalId) {
+    document.getElementById(modalId).style.display = 'block';
+    document.getElementById('modal-overlay').style.display = 'block';
+}
+
+// Пример функции для скрытия модалки и оверлея
+function hideModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+    document.getElementById('modal-overlay').style.display = 'none';
+}
+
+// Для ваших конкретных модалок можно переопределить существующие show/hide функции:
+// Например:
+
+function showFeedbackModal() {
+    showModal('feedback-modal');
+}
+
+function hideFeedback() {
+    hideModal('feedback-modal');
+}
+
+function showProfile() {
+    showModal('profile-modal');
+}
+
+function hideProfile() {
+    hideModal('profile-modal');
+}
+
+function showPro() {
+    showModal('pro-modal');
+}
+
+function hidePro() {
+    hideModal('pro-modal');
+}
+
+</script>
 <style>
 #new-chat-form_mobile, #new-expert-chat-form_mobile {
     display: none;
