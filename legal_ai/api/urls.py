@@ -56,7 +56,7 @@ from legal_ai.api.views.payments import (
 
 urlpatterns = [
     # Аутентификация
-    path('v2/auth/login/', HybridLoginView.as_view(), name='api-login'),
+    #path('v2/auth/login/', HybridLoginView.as_view(), name='api-login'),
     # path('v2/auth/logout/', HybridLogoutView.as_view(), name='api-logout'),
     path('v2/auth/token/refresh/', TokenRefreshView.as_view(), name='token-refresh'),
     path('v2/auth/token/verify/', TokenVerifyView.as_view(), name='token-verify'),

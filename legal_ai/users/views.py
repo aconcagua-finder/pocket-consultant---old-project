@@ -95,7 +95,36 @@ def register(request):
             user.base_query_quantity = tariff.query_limit
             user.save()
             login(request, user)
-            return redirect('chat:chat_view')
+
+            #return redirect('chat:chat_view')
+            # 2. Генерация JWT токена
+            refresh = RefreshToken.for_user(user)
+            access_token = str(refresh.access_token)
+
+            # 3. Перенаправление на страницу редиректа с токеном
+            redirect_url = f"/chat"  # тут будет урл страницы с чатом
+            response = HttpResponseRedirect(redirect_url)
+
+            # 4. Дополнительно устанавливаем cookie (опционально)
+            response.set_cookie(
+                'access_token',
+                access_token,
+                httponly=True,
+                secure=not settings.DEBUG,
+                samesite='Lax',
+                max_age=3600
+            )
+            response.set_cookie(
+                'refresh_token',
+                str(refresh),
+                httponly=True,
+                secure=not settings.DEBUG,
+                samesite='Lax',
+                max_age=7 * 24 * 3600  # например, 7 дней
+            )
+
+            return response
+
     else:
         # Передаём UUID реферера в форму через начальные данные
         initial_data = {'referrer_uuid': referrer_uuid} if referrer_uuid else {}
@@ -148,6 +177,14 @@ def login_view(request):
                     secure=not settings.DEBUG,
                     samesite='Lax',
                     max_age=3600
+                )
+                response.set_cookie(
+                    'refresh_token',
+                    str(refresh),
+                    httponly=True,
+                    secure=not settings.DEBUG,
+                    samesite='Lax',
+                    max_age=7 * 24 * 3600  # например, 7 дней
                 )
 
                 return response
