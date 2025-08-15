@@ -14,10 +14,10 @@ class MessageInline(admin.TabularInline):
 
 @admin.register(Conversation)
 class ConversationAdmin(admin.ModelAdmin):
-    list_display = ('user', 'created_at', 'updated_at', 'message_count')
+    list_display = ('user', 'created_at', 'updated_at', 'message_count', 'deleted')
     list_filter = ('created_at', 'updated_at')
     search_fields = ('user__email', 'user__username')
-    readonly_fields = ('created_at', 'updated_at')
+    readonly_fields = ('created_at', 'updated_at', 'deleted')
     inlines = [MessageInline]
     
     def message_count(self, obj):
@@ -50,7 +50,7 @@ class CitationInline(admin.TabularInline):  # Или admin.StackedInline
 @admin.register(Message)
 class MessageAdmin(admin.ModelAdmin):
     inlines = [CitationInline]  # Добавляем inline
-    list_display = ('conversation', 'content', 'is_user', 'created_at')
+    list_display = ('conversation', 'content', 'is_user', 'created_at', 'deleted')
     list_filter = ('created_at',)
     search_fields = ('content',)
-    readonly_fields = ('created_at',)
+    readonly_fields = ('created_at', 'deleted')
