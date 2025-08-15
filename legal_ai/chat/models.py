@@ -1,3 +1,5 @@
+from safedelete.models import SafeDeleteModel, SOFT_DELETE, SOFT_DELETE_CASCADE
+from safedelete.managers import SafeDeleteManager
 from django.db import models
 from django.conf import settings
 from loguru import logger
@@ -5,7 +7,7 @@ from loguru import logger
 LOGGER = logger
 
 
-class ConversationManager(models.Manager):
+class ConversationManager(SafeDeleteManager):
     """Менеджер для оптимизированных запросов к диалогам"""
 
     def get_user_conversations(self, user, limit=30):
@@ -25,14 +27,18 @@ class ConversationManager(models.Manager):
         return conversation
 
 
-class Conversation(models.Model):
+class Conversation(SafeDeleteModel):
     """Модель диалога между пользователем и AI"""
+
+    _safedelete_policy = SOFT_DELETE_CASCADE
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     is_expert = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     objects = ConversationManager()
+    all_objects = SafeDeleteManager()
 
     class Meta:
         ordering = ['-updated_at']
@@ -148,8 +154,11 @@ class Citation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
-class Message(models.Model):
+class Message(SafeDeleteModel):
     """Модель сообщения в диалоге"""
+
+    _safedelete_policy = SOFT_DELETE
+
     conversation = models.ForeignKey(
         Conversation,
         on_delete=models.CASCADE,
