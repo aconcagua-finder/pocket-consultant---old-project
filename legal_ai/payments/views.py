@@ -10,9 +10,13 @@ from legal_ai.payments.models import Payment, Tariff
 from legal_ai.payments.services.yookassa_service import YookassaService
 from legal_ai.payments.serializers import TariffAddedSerializer
 from legal_ai.settings import LOGGER, BASE_URL
+from drf_spectacular.utils import extend_schema, extend_schema_view
 
-
+@extend_schema_view(
+    post=extend_schema(exclude=True)
+)
 class TariffAdded(APIView):
+    serializer = TariffAddedSerializer
 
     def post(self, request):
         ser = TariffAddedSerializer(data=request.data)

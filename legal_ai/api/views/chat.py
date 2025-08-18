@@ -9,7 +9,7 @@ from legal_ai.api.schemas.chat import ConversationCreateSchema,MessageGenerateSc
 from legal_ai.chat.models import Conversation, Message, Citation, Feedback
 from django.shortcuts import get_object_or_404
 from legal_ai.settings import LOGGER
-from legal_ai.api.serializers.chat import ConversationDetailSerializer
+from legal_ai.api.serializers.chat import ConversationDetailSerializer, MessageGenerateSerializer, MessageRateSerializer
 from drf_spectacular.utils import (
     extend_schema,
     extend_schema_view,
@@ -61,7 +61,7 @@ from drf_spectacular.utils import (
                 ]
             )
         },
-        tags=["Chat"]
+        # tags=["Chat"]
     )
 )
 class ConversationListView(APIView):
@@ -167,8 +167,82 @@ class ConversationDetailView(RetrieveAPIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
+
+@extend_schema_view(
+    post=extend_schema(
+        summary="Сгенерировать сообщение от AI",
+        description=(
+            "Принимает текст сообщения пользователя и необязательный ID диалога. "
+            "Если conversation_id не передан — создаёт новый диалог. "
+            "Возвращает сгенерированное сообщение AI и список цитат."
+        ),
+
+        parameters=[
+            OpenApiParameter(
+                name="conversation_id",
+                type=int,
+                location=OpenApiParameter.QUERY,
+                required=False,
+                description="ID диалога (если не указан — создаётся новый)"
+            ),
+            OpenApiParameter(
+                name="message_content",
+                type=str,
+                location=OpenApiParameter.QUERY,
+                required=True,
+                description="Текст сообщения пользователя"
+            ),
+        ],
+        request=MessageGenerateSerializer,  # тело запроса
+        responses={
+            status.HTTP_200_OK: OpenApiResponse(
+                description="Успешная генерация ответа",
+                examples=[
+                    OpenApiExample(
+                        "Пример успешного ответа",
+                        value={
+                            "data": {
+                                "id": 12,
+                                "content": "Здравствуйте! Чем могу помочь?",
+                                "conversation_id": 3,
+                                "citations": ["Источник 1", "Источник 2"]
+                            },
+                            "error": None
+                        }
+                    )
+                ]
+            ),
+            status.HTTP_400_BAD_REQUEST: OpenApiResponse(
+                description="Ошибка валидации данных",
+                examples=[
+                    OpenApiExample(
+                        "Пример 400",
+                        value={
+                            "data": None,
+                            "error": "message_content: Это поле обязательно."
+                        }
+                    )
+                ]
+            ),
+            status.HTTP_500_INTERNAL_SERVER_ERROR: OpenApiResponse(
+                description="Внутренняя ошибка генерации",
+                examples=[
+                    OpenApiExample(
+                        "Пример 500",
+                        value={
+                            "data": None,
+                            "error": "Failed to generate response"
+                        }
+                    )
+                ]
+            ),
+        },
+        # tags=["Chat"]
+    )
+)
 class MessageGenerateView(APIView):
     permission_classes = [IsAuthenticated]
+    serializer = MessageGenerateSerializer
 
     def post(self, request):
         try:
@@ -210,7 +284,64 @@ class MessageGenerateView(APIView):
         # Ваш код генерации ответа AI
         pass
 
-
+@extend_schema_view(
+    post=extend_schema(
+        summary="Оценить сообщение AI",
+        description=(
+            "Позволяет пользователю выставить рейтинг для конкретного сообщения AI. "
+            "ID сообщения передается в URL. Поле `comment` необязательное."
+        ),
+        parameters=[
+            OpenApiParameter(
+                name="id",
+                type=int,
+                location=OpenApiParameter.PATH,
+                required=True,
+                description="ID сообщения, которое нужно оценить"
+            )
+        ],
+        request=MessageRateSerializer,
+        responses={
+            status.HTTP_200_OK: OpenApiResponse(
+                description="Рейтинг успешно сохранён",
+                examples=[
+                    OpenApiExample(
+                        "Пример успешного ответа",
+                        value={
+                            "data": {"message": "Rating saved"},
+                            "error": None
+                        }
+                    )
+                ]
+            ),
+            status.HTTP_400_BAD_REQUEST: OpenApiResponse(
+                description="Ошибка валидации данных",
+                examples=[
+                    OpenApiExample(
+                        "Пример 400",
+                        value={
+                            "data": None,
+                            "error": "rating: Значение должно быть 'good' или 'bad'"
+                        }
+                    )
+                ]
+            ),
+            status.HTTP_500_INTERNAL_SERVER_ERROR: OpenApiResponse(
+                description="Ошибка сервера",
+                examples=[
+                    OpenApiExample(
+                        "Пример 500",
+                        value={
+                            "data": None,
+                            "error": "Failed to save rating"
+                        }
+                    )
+                ]
+            ),
+        },
+        # tags=["Chat"]
+    )
+)
 class MessageRateView(APIView):
     permission_classes = [IsAuthenticated]
 
