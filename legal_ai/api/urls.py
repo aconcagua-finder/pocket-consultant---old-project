@@ -57,7 +57,7 @@ from legal_ai.api.views.payments import (
 urlpatterns = [
     # Аутентификация
     #path('v2/auth/login/', HybridLoginView.as_view(), name='api-login'),
-    # path('v2/auth/logout/', HybridLogoutView.as_view(), name='api-logout'),
+    #path('v2/auth/logout/', HybridLogoutView.as_view(), name='api-logout'),
     path('v2/auth/token/refresh/', TokenRefreshView.as_view(), name='token-refresh'),
     path('v2/auth/token/verify/', TokenVerifyView.as_view(), name='token-verify'),
 
@@ -74,5 +74,5 @@ urlpatterns = [
     # payments
     path('v2/payment/promo/', PromoCodeView.as_view(), name='apply-promo'),
     path('v2/payment/checkout/', PaymentCheckoutView.as_view(), name='payment-checkout'),
-    path('v2/subscription/', SubscriptionView.as_view(), name='subscription-info'),
+    # path('v2/subscription/', SubscriptionView.as_view(), name='subscription-info'),
 ]
