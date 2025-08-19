@@ -1,8 +1,13 @@
+from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiResponse
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from django.contrib.auth import logout
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework import status
 from django.http import HttpResponseRedirect
 from django.conf import settings
+from rest_framework.permissions import IsAuthenticated
+from legal_ai.api.serializers.auth import LogoutResponseSerializer
 
 
 class HybridLoginView(APIView):
@@ -76,3 +81,35 @@ class HybridLoginView(APIView):
     #                 max_age=3600
     #             )
     #         return response
+
+
+class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+    serializer_class = LogoutResponseSerializer
+
+    @extend_schema(
+        operation_id="logout",
+        description="Logout user and clear authentication cookies.",
+        responses={
+            200: OpenApiResponse(
+                response={
+                    "type": "object",
+                    "properties": {
+                        "detail": {"type": "string", "example": "Successfully logged out"},
+                        "redirect_url": {"type": "string", "example": "/users/login"},
+                    },
+                },
+                description="Successfully logged out"
+            ),
+            401: OpenApiResponse(description="Unauthorized"),
+        },
+    )
+    def post(self, request, *args, **kwargs):
+        logout(request)
+        response = Response(
+            {"detail": "Successfully logged out", "redirect_url": "/users/login"},
+            status=status.HTTP_200_OK
+        )
+        response.delete_cookie("access_token")
+        response.delete_cookie("refresh_token")
+        return response
