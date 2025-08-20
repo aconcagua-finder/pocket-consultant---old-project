@@ -4,6 +4,7 @@ from django.conf import settings
 
 class Conversation(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    is_expert = models.BooleanField(default=False)  # Добавляем поле is_expert
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

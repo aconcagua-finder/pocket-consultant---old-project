@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   db:
     image: postgres:13
@@ -33,9 +31,8 @@ services:
     volumes:
       - .:/app
       - ./logs:/app/logs
-    # ports:
-      # - "80:80"  # Проброс порта для доступа через веб
-      # - "443:443"  # Проброс порта для доступа через веб
+    ports:
+      - "8000:80"  # Проброс порта для доступа через веб
     depends_on:
       - db
     environment:
@@ -68,7 +65,7 @@ services:
 
   celery-beat:
     build: .
-    command: celery -A collector beat --loglevel=info
+    command: celery -A legal_ai beat --loglevel=info
     depends_on:
       - db
       - redis
@@ -82,41 +79,40 @@ services:
     networks:
       - backend
 
-
-
-  nginx:
-    image: nginx:latest
-    container_name: nginx
+  rabbitmq:
+    image: rabbitmq:3-management
     ports:
-      - "80:80"
-      - "443:443"
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD}
     volumes:
-      - ./nginx/conf.d:/etc/nginx/conf.d
-      - /etc/letsencrypt:/etc/letsencrypt:ro
-    depends_on:
-      - web
+      - rabbitmq_data:/var/lib/rabbitmq
     networks:
       - backend
 
-  migrate:
-    build: .
-    command: python manage.py migrate
-    depends_on:
-      - web
-    networks:
-      - backend
 
-  collectstatic:
-    build: .
-    command: python manage.py collectstatic --noinput
-    depends_on:
-      - web
-    networks:
-      - backend
+
+  # nginx:
+  #   image: nginx:latest
+  #   container_name: nginx
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./nginx/conf.d:/etc/nginx/conf.d
+  #     - /etc/letsencrypt:/etc/letsencrypt:ro
+  #   depends_on:
+  #     - web
+  #   networks:
+  #     - backend
+
 
 volumes:
   postgres_data:
   redis_data:
+  rabbitmq_data:
 
 networks:
   backend:

@@ -72,7 +72,20 @@ class PerplexityService:
 
             # Извлекаем содержимое ответа и цитаты
             ai_response_content = ai_response['choices'][0]['message']['content']
+            
+            # Perplexity возвращает цитаты в корне ответа
             citations = ai_response.get('citations', [])
+            
+            # Если цитаты пустые, проверяем альтернативные места
+            if not citations and 'choices' in ai_response:
+                # Иногда цитаты могут быть в choices[0]
+                choice = ai_response['choices'][0]
+                if 'citations' in choice:
+                    citations = choice.get('citations', [])
+                elif 'message' in choice and 'citations' in choice['message']:
+                    citations = choice['message'].get('citations', [])
+            
+            LOGGER.debug(f'Extracted citations: {citations}')
 
             return {
                 'content': ai_response_content,

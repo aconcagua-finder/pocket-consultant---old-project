@@ -76,8 +76,10 @@ def chat_view(request):
 def create_new_chat(request):
     LOGGER.debug(f'Request received: {request.body}')
     try:
+        data = json.loads(request.body) if request.body else {}
         user = request.user
-        conversation = Conversation.objects.create(user=user)
+        is_expert = data.get('is_expert', False)
+        conversation = Conversation.objects.create(user=user, is_expert=is_expert)
         return JsonResponse({'success': True, 'chat_id': conversation.id})
     except Exception as e:
         LOGGER.error(f'Error creating new chat: {str(e)}')
@@ -86,11 +88,15 @@ def create_new_chat(request):
 @login_required
 @require_POST
 def send_message(request):
-
+    LOGGER.debug(f'=== START send_message ===')
+    LOGGER.debug(f'User authenticated: {request.user.is_authenticated}')
+    LOGGER.debug(f'User: {request.user.email if request.user.is_authenticated else "Anonymous"}')
+    
     try:
         data = json.loads(request.body)
         LOGGER.debug(f'Request received: {request.body}')
-        chat_id = data.get('chat_id')
+        LOGGER.debug(f'Parsed data: {data}')
+        chat_id = data.get('conversation_id')  # Изменено с chat_id на conversation_id
         message_text = data.get('messages')
 
         if not message_text:
@@ -100,7 +106,8 @@ def send_message(request):
 
         # Получаем или создаем диалог
         if not chat_id:
-            conversation = Conversation.objects.create(user=user)
+            is_expert = data.get('is_expert', False)
+            conversation = Conversation.objects.create(user=user, is_expert=is_expert)
         else:
             conversation = Conversation.objects.filter(id=chat_id, user=user).first()
 
@@ -128,9 +135,16 @@ def send_message(request):
 
         # Отправляем запрос к Perplexity API через сервис
         try:
+            LOGGER.debug(f'Calling PerplexityService with message_text: {message_text}')
             ai_response = PerplexityService.make_request(message_text)
+            LOGGER.debug(f'PerplexityService returned: {ai_response}')
+            
+            if not ai_response or 'content' not in ai_response:
+                LOGGER.error(f'Invalid response from PerplexityService: {ai_response}')
+                return JsonResponse({'error': 'Invalid response from AI service'}, status=500)
+                
         except Exception as e:
-            LOGGER.error(f'Error in PerplexityService: {str(e)}')
+            LOGGER.error(f'Error in PerplexityService: {str(e)}', exc_info=True)
             return JsonResponse({'error': 'Internal server error'}, status=500)
 
         citations = ai_response.get('citations', [])
@@ -164,13 +178,21 @@ def send_message(request):
         if existing_citations:
             assistant_message.citations.add(*existing_citations)
 
-        return JsonResponse({
+        response_data = {
             'success': True,
             'message': user_message.content,
             'message_id': user_message.pk,
             'citations': citations,
-            'assistant_message': assistant_message.content
-        })
+            'assistant_message': assistant_message.content,
+            'content': assistant_message.content,  # Добавляем для совместимости с фронтендом
+            'conversation_id': conversation.id  # Добавляем conversation_id
+        }
+        
+        LOGGER.debug(f'=== SENDING RESPONSE TO CLIENT ===')
+        LOGGER.debug(f'Response data: {response_data}')
+        LOGGER.debug(f'=== END send_message ===')
+        
+        return JsonResponse(response_data)
 
     except json.JSONDecodeError:
         return JsonResponse({'error': 'Invalid JSON'}, status=400)
@@ -238,3 +260,108 @@ class SaveUsersFeedbackView(View):
         )
 
         return JsonResponse({'status': 'success', 'message': 'Отзыв успешно отправлен'})
+
+
+def _save_ai_response(conversation, ai_response):
+    """Сохранение ответа AI и связанных цитат"""
+    # Создание сообщения AI
+    ai_message = conversation.create_message(
+        content=ai_response['content'],
+        is_user=False
+    )
+    
+    # Обработка цитат
+    citations = ai_response.get('citations', [])
+    if citations:
+        unique_citations = list(set(citations))
+        
+        # Создание объектов Citation
+        citation_objs = [Citation(content=text.strip()) for text in unique_citations]
+        Citation.objects.bulk_create(citation_objs, ignore_conflicts=True)
+        
+        # Связывание с сообщением
+        existing_citations = Citation.objects.filter(content__in=unique_citations)
+        ai_message.citations.add(*existing_citations)
+    
+    return ai_message
+
+
+def _schedule_compression_if_needed(ai_message, is_first_message):
+    """Планирование асинхронного сжатия сообщения"""
+    if ai_message.should_compress():
+        from legal_ai.tasks import compress_ai_message
+        compress_ai_message.delay(ai_message.id)
+        LOGGER.debug(f'Scheduled compression for message {ai_message.id}')
+
+
+def _get_citations_for_response(ai_response, is_expert, is_first_message):
+    """Определение цитат для отправки клиенту"""
+    citations = ai_response.get('citations', [])
+    
+    if not citations:
+        return []
+    
+    if not is_expert:
+        LOGGER.debug('Citations: обычный режим - возвращаем все цитаты')
+        return citations
+    elif is_first_message:
+        LOGGER.debug('Citations: экспертный режим, первое сообщение - скрываем цитаты')
+        return []
+    else:
+        LOGGER.debug('Citations: экспертный режим, продолжение - возвращаем цитаты')
+        return citations
+
+
+def _create_refusal_response(conversation_id):
+    """Создание ответа с отказом при нерелевантном вопросе"""
+    refusal_message = (
+        "Извините, я специализируюсь только на юридических и административных "
+        "вопросах граждан РФ. Этот вопрос выходит за рамки моей экспертизы."
+    )
+    
+    return JsonResponse({
+        'content': refusal_message,
+        'conversation_id': conversation_id,
+        'citations': []
+    })
+
+
+def _build_conversations_html(conversations):
+    """Генерация HTML для списка диалогов"""
+    conversations_html = ""
+    for conv in conversations:
+        first_message = conv.first_user_message[0] if conv.first_user_message else None
+        title = first_message.content[:50] if first_message else "Новый диалог"
+        title = title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
+        
+        conversations_html += f"""
+            <div class="conversation-item" data-id="{conv.id}">
+                <div class="conversation-content" onclick='loadConversation({conv.id})'>
+                    <div class="conversation-title">{title}</div>
+                </div>
+                <div class="conversation-menu-trigger" onclick="event.stopPropagation(); showConversationMenu(event, {conv.id})">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="3" r="1.5" fill="currentColor"/>
+                        <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+                        <circle cx="8" cy="13" r="1.5" fill="currentColor"/>
+                    </svg>
+                </div>
+            </div>
+        """
+    return conversations_html
+
+
+class ValidationError(Exception):
+    """Исключение для ошибок валидации входных данных"""
+    pass
+
+
+class ProcessingError(Exception):
+    """Исключение для ошибок обработки сообщений"""
+    pass
+
+
+@login_required
+def test_markdown_view(request):
+    """Тестовая страница для проверки markdown рендеринга"""
+    return render(request, 'chat/test_markdown.html')
