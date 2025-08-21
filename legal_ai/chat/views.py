@@ -11,7 +11,15 @@ from django.utils.decorators import method_decorator
 from django.conf import settings
 from .models import Conversation, Message, Feedback, Citation
 from legal_ai.settings import LOGGER
-from legal_ai.chat.services.llm_service import PerplexityService
+# Импортируем расширенные сервисы если доступны, иначе базовые
+from legal_ai.chat.services.llm_service import (
+    PerplexityService,
+    QuestionValidator,
+    ExpertAnalysisService,
+    LLMService,
+    get_processing_mode,
+    should_use_expert_analysis
+)
 
 @login_required
 def chat_view(request):
@@ -111,10 +119,28 @@ def send_message(request):
         else:
             conversation = Conversation.objects.filter(id=chat_id, user=user).first()
 
+        # Извлекаем последнее сообщение пользователя из массива
+        # Фронтенд может отправить всю историю, берем последнее сообщение с role='user'
+        user_message_content = None
+        if isinstance(message_text, list):
+            # Ищем последнее сообщение пользователя
+            for msg in reversed(message_text):
+                if msg.get('role') == 'user':
+                    user_message_content = msg.get('content')
+                    break
+            # Если не нашли, берем последнее сообщение вообще
+            if not user_message_content and message_text:
+                user_message_content = message_text[-1].get('content')
+        else:
+            user_message_content = message_text
+        
+        if not user_message_content:
+            return JsonResponse({'error': 'No user message found'}, status=400)
+            
         # Сохраняем сообщение пользователя
         user_message = Message.objects.create(
             conversation=conversation,
-            content=message_text[0].get('content'),
+            content=user_message_content,
             is_user=True
         )
         # Проверяем лимиты запросов
@@ -133,13 +159,64 @@ def send_message(request):
         user.referrer_query_quantity = referrer_query_quantity
         user.save()
 
-        # Отправляем запрос к Perplexity API через сервис
+        # ВАЛИДАЦИЯ ВОПРОСА (если OpenAI ключ настроен)
+        if settings.OPENAI_API_KEY:
+            LOGGER.debug('Validating question with OpenAI...')
+            # Используем уже извлеченный текст сообщения пользователя
+            validation_result = QuestionValidator.validate_question(user_message_content)
+            
+            if not validation_result.get('should_answer', True):
+                LOGGER.info(f'Question rejected by validator: {user_message_content[:50]}...')
+                refusal_message = "[REFUSAL] Извините, я могу помочь только с юридическими и административными вопросами граждан РФ."
+                assistant_message = Message.objects.create(
+                    conversation=conversation,
+                    content=refusal_message,
+                    is_user=False
+                )
+                return JsonResponse({
+                    'success': True,
+                    'message': user_message.content,
+                    'message_id': user_message.pk,
+                    'assistant_message_id': assistant_message.pk,
+                    'assistant_message': refusal_message,
+                    'content': refusal_message,
+                    'conversation_id': conversation.id,
+                    'citations': []
+                })
+
+        # Отправляем запрос к AI сервису
         try:
-            # Получаем флаг is_expert из conversation
             is_expert_mode = conversation.is_expert if conversation else False
-            LOGGER.debug(f'Calling PerplexityService with message_text: {message_text}, is_expert: {is_expert_mode}')
-            ai_response = PerplexityService.make_request(message_text, is_expert=is_expert_mode)
-            LOGGER.debug(f'PerplexityService returned: {ai_response}')
+            
+            # Используем расширенный сервис с контекстом
+            processing_mode = get_processing_mode(is_expert_mode, conversation)
+            LOGGER.info(f'Processing mode: {processing_mode["mode_description"]}')
+            
+            # Используем уже извлеченный текст сообщения пользователя
+            if processing_mode['use_expert_analysis']:
+                # Двухэтапная обработка: Perplexity → GPT
+                LOGGER.debug('Using expert analysis mode')
+                search_results = PerplexityService.make_request(
+                    user_message_content,
+                    conversation=conversation,
+                    is_first_message=False,
+                    is_expert=True
+                )
+                ai_response = ExpertAnalysisService.analyze_with_context(
+                    user_message_content,
+                    search_results,
+                    conversation
+                )
+            else:
+                # Стандартная обработка с контекстом
+                ai_response = PerplexityService.make_request(
+                    user_message_content,
+                    conversation=conversation if not processing_mode['is_first_message'] else None,
+                    is_first_message=processing_mode['is_first_message'],
+                    is_expert=is_expert_mode
+                )
+            
+            LOGGER.debug(f'AI service returned: {ai_response}')
             
             if not ai_response or 'content' not in ai_response:
                 LOGGER.error(f'Invalid response from PerplexityService: {ai_response}')
@@ -179,6 +256,15 @@ def send_message(request):
         )
         if existing_citations:
             assistant_message.citations.add(*existing_citations)
+        
+        # АСИНХРОННОЕ СЖАТИЕ (если настроен Celery и OpenAI)
+        if settings.OPENAI_API_KEY and not assistant_message_content.startswith('[REFUSAL]'):
+            try:
+                from legal_ai.chat.tasks import compress_ai_message
+                compress_ai_message.delay(assistant_message.pk)
+                LOGGER.debug(f'Compression task scheduled for message {assistant_message.pk}')
+            except ImportError:
+                LOGGER.debug('Celery task not available, skipping compression')
 
         response_data = {
             'success': True,

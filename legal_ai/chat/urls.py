@@ -4,6 +4,7 @@ from .views import SaveUsersFeedbackView
 
 
 urlpatterns = [
+    # Основные endpoints с полной функциональностью
     path('', views.chat_view, name='chat_view'),
     path('create_new_chat/', views.create_new_chat, name='create_new_chat'),
     path('send_message/', views.send_message, name='send_message'),

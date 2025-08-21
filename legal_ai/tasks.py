@@ -50,7 +50,7 @@ from legal_ai.users.models import User
 #         set_freemium_tariff_for_user_with_expiring_tariff.delay(user)
 
 
-@shared_task(name='set_freemium_tariff_for_user_with_expiring_tariff', queue='high_priority')
+@shared_task(name='legal_ai.tasks.set_freemium_tariff_for_user_with_expiring_tariff', queue='high_priority')
 def set_freemium_tariff_for_user_with_expiring_tariff(user):
     """
     Устанавливает базовый тариф для пользователя с истекающим тарифом.
@@ -87,7 +87,7 @@ def set_freemium_tariff_for_user_with_expiring_tariff(user):
         LOGGER.error(f"Ошибка при установке базового тарифа для пользователя {user}: {e}")
 
 
-@shared_task(name='check_payment_status', queue='high_priority')
+@shared_task(name='legal_ai.tasks.check_payment_status', queue='high_priority')
 def check_payment_status(payment_id):
     try:
         # Получаем объект платежа
@@ -133,7 +133,7 @@ def set_user_tariff(new_tariff, payment, user):
     LOGGER.info(f"Тариф пользователя {user.id} успешно обновлен до {new_tariff.name}.")
 
 
-@shared_task(name='check_recent_payments', queue='high_priority')
+@shared_task(name='legal_ai.tasks.check_recent_payments', queue='high_priority')
 def check_recent_payments():
     # Получаем все платежи за последние 15 минут
     time_threshold = timezone.now() - datetime.timedelta(minutes=15)
@@ -157,14 +157,14 @@ def check_recent_payments():
             LOGGER.debug(f"Error processing payment {payment.id}: {e}")
 
 
-@shared_task(name='cleanup_expired_unpaid_payments', queue='low_priority')
+@shared_task(name='legal_ai.tasks.cleanup_expired_unpaid_payments', queue='low_priority')
 def cleanup_expired_unpaid_payments():
     yookassa_service = YookassaService()
     yookassa_service.cleanup_expired_unpaid_payments()
 
 
 
-@shared_task(name='set_basic_tariff_for_users_with_expiring_tariff', queue='notificator_priority')
+@shared_task(name='legal_ai.tasks.set_basic_tariff_for_users_with_expiring_tariff', queue='notificator_priority')
 def set_basic_tariff_for_users_with_expiring_tariff():
     """
     Устанавливает базовый тариф для пользователей с истекающим тарифом.

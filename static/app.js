@@ -22,7 +22,7 @@ function escapeHtml(unsafe) {
 }
 
 // Fetch with timeout wrapper
-async function fetchWithTimeout(url, options = {}, timeout = 90000) { // Увеличен таймаут до 90 секунд для AI запросов
+async function fetchWithTimeout(url, options = {}, timeout = 120000) { // Увеличен таймаут до 120 секунд для AI запросов
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeout);
     
@@ -147,13 +147,24 @@ window.retryLastMessage = function() {
         errorMessage.remove();
     }
     
-    // Удаляем последнее сообщение из массива (неудавшийся ответ)
+    // Проверяем что у нас есть последнее сообщение пользователя
     if (currentMessages.length > 0 && currentMessages[currentMessages.length - 1].role === 'user') {
         // Берём последнее пользовательское сообщение
         const lastUserMessage = currentMessages[currentMessages.length - 1].content;
-        currentMessages.pop(); // Удаляем его из массива
         
-        // Отправляем заново
+        // НЕ удаляем сообщение из массива, чтобы не потерять контекст диалога
+        // currentMessages.pop(); // УБИРАЕМ эту строку
+        
+        // Удаляем последнее сообщение пользователя из DOM, чтобы не было дубликата
+        const chatMessages = document.querySelectorAll('#chat .message.human');
+        if (chatMessages.length > 0) {
+            chatMessages[chatMessages.length - 1].remove();
+        }
+        
+        // Уменьшаем массив сообщений на 1, чтобы убрать последнее сообщение пользователя
+        currentMessages.pop();
+        
+        // Отправляем заново с сохранением conversation_id
         document.getElementById('message').value = lastUserMessage;
         sendMessage(new Event('submit'));
     }
@@ -166,30 +177,104 @@ function showTypingIndicator() {
         return null;
     }
     
-    const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
-    let i = 0;
+    let seconds = 0;
+    const startTime = Date.now();
+    
     const typingDiv = document.createElement('div');
     typingDiv.className = 'message assistant';
     typingDiv.id = 'typing';
     typingDiv.innerHTML = `
         <div class="label">Карманный консультант</div>
-        <div class="message-bubble">
-            Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[0]}
+        <div class="message-bubble" style="padding: 20px;">
+            <div style="color: #9CA3AF; font-size: 13px; margin-bottom: 16px;">
+                Подготовка ответа занимает в среднем 25 секунд
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="loading-spinner" style="
+                    border: 2px solid rgba(99, 102, 241, 0.2);
+                    border-radius: 50%;
+                    border-top: 2px solid #6366F1;
+                    width: 16px;
+                    height: 16px;
+                    animation: spin 1s linear infinite;
+                    display: inline-block;
+                    flex-shrink: 0;
+                "></span>
+                <span class="loading-text" style="color: #E2E8F0; font-size: 15px; line-height: 1.4; transition: opacity 1s ease;">
+                    Ищу информацию <span class="timer" style="color: #9CA3AF; font-size: 14px; margin-left: 8px;">0 сек</span>
+                </span>
+            </div>
         </div>
     `;
     chat.appendChild(typingDiv);
     
+    // Добавляем стили для анимации если их еще нет
+    if (!document.querySelector('#typing-spinner-keyframes')) {
+        const style = document.createElement('style');
+        style.id = 'typing-spinner-keyframes';
+        style.innerHTML = `
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
     // Вызываем скролл сразу после добавления элемента
     scrollToBottom();
 
-    return setInterval(() => {
-        i = (i + 1) % frames.length;
-        const typingBubble = document.querySelector('#typing .message-bubble');
-        if (typingBubble) {
-            typingBubble.innerHTML =
-                `Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[i]}`;
+    // Обновляем таймер каждую секунду
+    const timerInterval = setInterval(() => {
+        seconds = Math.floor((Date.now() - startTime) / 1000);
+        const timerElement = typingDiv.querySelector('.timer');
+        if (timerElement) {
+            timerElement.textContent = `${seconds} сек`;
+            
+            // Меняем сообщение в зависимости от времени
+            const loadingText = typingDiv.querySelector('.loading-text');
+            if (loadingText) {
+                let newText = '';
+                let newTimerColor = '#9CA3AF';
+                
+                if (seconds < 10) {
+                    newText = `Ищу информацию`;
+                } else if (seconds < 20) {
+                    newText = `Анализирую данные`;
+                } else if (seconds < 30) {
+                    newText = `Подготавливаю ответ`;
+                } else if (seconds < 40) {
+                    newText = `Почти готово`;
+                    newTimerColor = '#FCD34D';
+                } else {
+                    newText = `Обработка сложного запроса`;
+                    newTimerColor = '#F87171';
+                }
+                
+                // Проверяем, изменился ли текст
+                const currentText = loadingText.childNodes[0]?.textContent?.trim();
+                if (currentText !== newText) {
+                    // Плавное исчезновение
+                    loadingText.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingText.innerHTML = `${newText} <span class="timer" style="color: ${newTimerColor}; font-size: 14px; margin-left: 8px; transition: color 0.5s ease;">${seconds} сек</span>`;
+                        // Плавное появление
+                        loadingText.style.opacity = '1';
+                    }, 1000);
+                } else {
+                    // Просто обновляем таймер без анимации
+                    const timerSpan = loadingText.querySelector('.timer');
+                    if (timerSpan) {
+                        timerSpan.textContent = `${seconds} сек`;
+                        timerSpan.style.color = newTimerColor;
+                    }
+                }
+            }
         }
-    }, 100);
+    }, 1000);
+
+    // Возвращаем интервал для последующей очистки
+    return timerInterval;
 }
 
 function formatMessage(text) {
@@ -657,7 +742,7 @@ async function sendMessage(event) {
     messageInput.blur();
     const chat = document.getElementById('chat');
     chat.innerHTML += `
-        <div class="message user">
+        <div class="message human">
             <div class="label">Вы</div>
             <div class="message-bubble">${message}</div>
         </div>
@@ -695,7 +780,7 @@ async function sendMessage(event) {
                 'X-CSRFToken': csrfToken
             },
             body: JSON.stringify(payload)
-        }, 90000); // 90 seconds timeout для долгих AI запросов
+        }, 120000); // 120 seconds timeout для долгих AI запросов
 
         console.log('Response status:', response.status);
         console.log('Response ok:', response.ok);
@@ -751,11 +836,29 @@ async function sendMessage(event) {
         const shouldHideSources = responseContent.trim().toLowerCase().startsWith('[refusal]') ||
                                  responseContent.trim().toLowerCase().startsWith('[ask]');
 
+        // Generate unique ID for this message
+        const messageId = data.assistant_message_id || data.message_id || `msg_${Date.now()}`;
+        
         chat.innerHTML += `
             <div class="message assistant">
                 <div class="label">Карманный консультант</div>
                 <div class="message-bubble">${formatMessage(responseContent)}</div>
                 ${!shouldHideSources && data.citations?.length > 0 ? displayCitations(data.citations) : ''}
+                <div class="feedback-form">
+                    <span class="feedback-icon copy-message" onclick="copyMessageToClipboard('${messageId}', '${responseContent.replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/"/g, "&quot;")}')">
+                        <i class="far fa-copy"></i>
+                    </span>
+                    <span class="feedback-icon thumbs-up" onclick="sendFeedback('${messageId}', 'good')">
+                        <i class="far fa-thumbs-up"></i>
+                    </span>
+                    <span class="feedback-icon thumbs-down" onclick="showCommentForm('${messageId}')">
+                        <i class="far fa-thumbs-down"></i>
+                    </span>
+                    <div id="comment-form-${messageId}" style="display:none;">
+                        <textarea id="comment-${messageId}" placeholder="Введите комментарий..."></textarea>
+                        <button onclick="sendFeedback('${messageId}', 'bad')">Отправить</button>
+                    </div>
+                </div>
             </div>
         `;
 
@@ -772,33 +875,58 @@ async function sendMessage(event) {
         document.getElementById('typing')?.remove();
         
         let errorMessage = 'Произошла ошибка при отправке сообщения.';
+        let errorDetails = '';
         
         // Детализированные сообщения об ошибках
         if (error.message.includes('timeout') || error.message.includes('Timeout')) {
-            errorMessage = '⏱️ Превышено время ожидания ответа (90 секунд). Perplexity перегружен или запрос слишком сложный. Попробуйте упростить вопрос.';
+            errorMessage = 'Превышено время ожидания ответа';
+            errorDetails = 'Возможные причины: сервис Perplexity перегружен или запрос слишком сложный. Попробуйте упростить вопрос или повторить позже.';
         } else if (error.message.includes('DNS') || error.message.includes('resolve')) {
-            errorMessage = '🔌 Проблема с соединением. Проверьте интернет-подключение и VPN настройки.';
+            errorMessage = 'Проблема с соединением';
+            errorDetails = 'Проверьте интернет-подключение и настройки VPN/прокси.';
         } else if (error.message.includes('limit') || error.message.includes('лимит')) {
-            errorMessage = '📊 Достигнут лимит запросов. Проверьте ваш тариф или используйте промокод CFU.';
+            errorMessage = 'Достигнут лимит запросов';
+            errorDetails = 'Проверьте ваш текущий тариф в профиле или используйте промокод CFU для получения дополнительных запросов.';
         } else if (error.message.includes('недоступен')) {
-            errorMessage = '🔧 Сервис временно недоступен. Мы уже работаем над решением проблемы.';
+            errorMessage = 'Сервис временно недоступен';
+            errorDetails = 'Мы уже работаем над решением проблемы. Попробуйте повторить запрос через несколько минут.';
+        } else if (error.message.includes('500') || error.message.includes('502') || error.message.includes('503')) {
+            errorMessage = 'Ошибка сервера';
+            errorDetails = `Код ошибки: ${error.message}. Проблема на стороне сервера, попробуйте повторить позже.`;
+        } else if (error.message.includes('429')) {
+            errorMessage = 'Слишком много запросов';
+            errorDetails = 'Превышен лимит частоты запросов. Подождите несколько секунд перед повтором.';
+        } else {
+            errorDetails = `Техническая информация: ${error.message}`;
         }
         
         chat.innerHTML += `
             <div class="message assistant error-message">
                 <div class="label">Карманный консультант</div>
-                <div class="message-bubble error-bubble" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);">
-                    <p>${errorMessage}</p>
+                <div class="message-bubble error-bubble" style="
+                    background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(239, 68, 68, 0.1));
+                    border: 1px solid rgba(239, 68, 68, 0.2);
+                    padding: 15px 20px;
+                    border-radius: 12px;
+                ">
+                    <div style="font-weight: 600; color: #EF4444; margin-bottom: 8px; font-size: 16px;">
+                        ${errorMessage}
+                    </div>
+                    ${errorDetails ? `<div style="color: #9CA3AF; font-size: 14px; line-height: 1.5; margin-bottom: 12px;">${errorDetails}</div>` : ''}
                     <button onclick="retryLastMessage()" class="retry-button" style="
-                        background: var(--primary);
+                        background: linear-gradient(135deg, #6366F1, #8B5CF6);
                         color: white;
                         border: none;
-                        padding: 8px 16px;
-                        border-radius: 6px;
+                        padding: 10px 20px;
+                        border-radius: 8px;
                         cursor: pointer;
-                        margin-top: 10px;
-                    ">
-                        🔄 Повторить попытку
+                        font-size: 14px;
+                        font-weight: 500;
+                        transition: all 0.3s ease;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                    " onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(99,102,241,0.3)'" 
+                       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.1)'">
+                        Повторить попытку
                     </button>
                 </div>
             </div>

@@ -178,6 +178,24 @@ PERPLEXITY_CONFIG = {
     'search_mode_normal': os.getenv('PERPLEXITY_SEARCH_MODE_NORMAL', 'web'),
 }
 
+# OpenAI API Configuration (через прокси)
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')  # None если нет ключа
+OPENAI_PROXY_URL = os.getenv('OPENAI_PROXY_URL', 'https://turkish.cfu24.ru/get-gpt-answer/')
+
+# Search Domains for Perplexity (extended list)
+PERPLEXITY_SEARCH_DOMAINS = [
+    "ivo.garant.ru",
+    "consultant.ru",
+    "glavbukh.ru",
+    "kontur.ru",
+    "1jur.ru",
+    "cntd.ru",
+    "its.1c.ru",
+    "moedelo.org",
+    "pravo.gov.ru",
+    "pravo.minjust.ru"
+]
+
 # Logging
 
 # LOGGING = {

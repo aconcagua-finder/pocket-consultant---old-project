@@ -20,7 +20,12 @@ app.conf.update(
     task_track_started=True,  # Отслеживание начала задач
 )
 # Load task modules from all registered Django apps.
-app.autodiscover_tasks(['legal_ai'])
+# Используем lambda для получения installed_apps из settings
+from django.conf import settings
+app.autodiscover_tasks(lambda: settings.INSTALLED_APPS)
+
+# Явно импортируем задачи
+app.autodiscover_tasks(['legal_ai', 'legal_ai.chat'])
 
 
 @app.task(bind=True)

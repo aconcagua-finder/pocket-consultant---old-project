@@ -10,6 +10,52 @@ class Conversation(models.Model):
 
     class Meta:
         ordering = ['-updated_at']
+    
+    def format_message_history_for_api(self, current_message: str, limit: int = 15) -> list:
+        """
+        Форматирует историю сообщений для отправки в API
+        
+        Args:
+            current_message: текущее сообщение пользователя
+            limit: максимальное количество пар сообщений для включения
+            
+        Returns:
+            Список сообщений в формате для API
+        """
+        messages = []
+        all_messages = list(self.messages.order_by('created_at'))
+        
+        # Формируем пары сообщений (user -> assistant)
+        message_pairs = []
+        i = 0
+        while i < len(all_messages) - 1:
+            current_msg = all_messages[i]
+            next_msg = all_messages[i + 1]
+            
+            # Ищем пару user -> assistant
+            if current_msg.is_user and not next_msg.is_user:
+                # Пропускаем отказы
+                if '[REFUSAL]' not in next_msg.content:
+                    message_pairs.append({
+                        'user': current_msg.content,
+                        'assistant': next_msg.get_clean_content()
+                    })
+                i += 2
+            else:
+                i += 1
+        
+        # Берем последние N пар
+        recent_pairs = message_pairs[-limit:] if len(message_pairs) > limit else message_pairs
+        
+        # Формируем список сообщений для API
+        for pair in recent_pairs:
+            messages.append({"role": "user", "content": pair['user']})
+            messages.append({"role": "assistant", "content": pair['assistant']})
+        
+        # Добавляем текущее сообщение
+        messages.append({"role": "user", "content": current_message})
+        
+        return messages
 
 
 class Citation(models.Model):
@@ -20,16 +66,19 @@ class Citation(models.Model):
 class Message(models.Model):
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='messages')
     content = models.TextField()
+    content_compressed = models.TextField(blank=True, null=True)  # Сжатая версия для контекста
     citations = models.ManyToManyField(Citation, related_name='messages')
     is_user = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['created_at']
-
-
-    class Meta:
-        ordering = ['-created_at']
+    
+    def get_clean_content(self):
+        """Возвращает сжатое содержимое если есть, иначе оригинальное"""
+        if self.content_compressed:
+            return self.content_compressed
+        return self.content
 
 
 class Feedback(models.Model):
