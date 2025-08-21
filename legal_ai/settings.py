@@ -166,6 +166,18 @@ AUTH_USER_MODEL = 'users.User'
 # Perplexity API
 PERPLEXITY_API_KEY = os.getenv('PERPLEXITY_API_KEY')
 
+# Perplexity API Configuration
+PERPLEXITY_CONFIG = {
+    'search_context_size_expert': os.getenv('PERPLEXITY_SEARCH_CONTEXT_EXPERT', 'high'),
+    'search_context_size_normal': os.getenv('PERPLEXITY_SEARCH_CONTEXT_NORMAL', 'high'),
+    'search_recency_filter': os.getenv('PERPLEXITY_SEARCH_RECENCY', 'year'),
+    'temperature': float(os.getenv('PERPLEXITY_TEMPERATURE', '0.2')),
+    'max_tokens_expert': int(os.getenv('PERPLEXITY_MAX_TOKENS_EXPERT', '16000')),
+    'max_tokens_normal': int(os.getenv('PERPLEXITY_MAX_TOKENS_NORMAL', '8000')),
+    'search_mode_expert': os.getenv('PERPLEXITY_SEARCH_MODE_EXPERT', 'academic'),
+    'search_mode_normal': os.getenv('PERPLEXITY_SEARCH_MODE_NORMAL', 'web'),
+}
+
 # Logging
 
 # LOGGING = {

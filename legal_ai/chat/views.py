@@ -135,8 +135,10 @@ def send_message(request):
 
         # Отправляем запрос к Perplexity API через сервис
         try:
-            LOGGER.debug(f'Calling PerplexityService with message_text: {message_text}')
-            ai_response = PerplexityService.make_request(message_text)
+            # Получаем флаг is_expert из conversation
+            is_expert_mode = conversation.is_expert if conversation else False
+            LOGGER.debug(f'Calling PerplexityService with message_text: {message_text}, is_expert: {is_expert_mode}')
+            ai_response = PerplexityService.make_request(message_text, is_expert=is_expert_mode)
             LOGGER.debug(f'PerplexityService returned: {ai_response}')
             
             if not ai_response or 'content' not in ai_response:

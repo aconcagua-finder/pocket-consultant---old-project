@@ -1,6 +1,6 @@
 import requests
 import logging
-from legal_ai.settings import PERPLEXITY_API_KEY, LOGGER
+from legal_ai.settings import PERPLEXITY_API_KEY, PERPLEXITY_CONFIG, LOGGER
 
 class PerplexityService:
     api_key = PERPLEXITY_API_KEY
@@ -27,11 +27,12 @@ class PerplexityService:
             """
 
     @staticmethod
-    def make_request(message_content):
+    def make_request(message_content, is_expert=False):
         """
         Отправляет запрос к Perplexity API и возвращает ответ.
 
         :param message_content: str - текст сообщения пользователя
+        :param is_expert: bool - режим эксперта для расширенного поиска
         :return: dict - ответ от API (содержимое и цитаты)
         :raises: requests.exceptions.RequestException - если произошла ошибка при запросе
         """
@@ -45,12 +46,47 @@ class PerplexityService:
         # user_messages = [{'role': 'user', 'content': message_content}]
         user_messages = message_content[0:1]
         LOGGER.debug(f'User messages: {user_messages}')
+        
+        # Базовые параметры запроса
+        config = PERPLEXITY_CONFIG
+        
+        # Основные параметры совместимые с OpenAI
         payload = {
             'model': PerplexityService.model,
             'messages': [
                 {"role": "system", "content": PerplexityService.system_prompt}
             ] + user_messages,
+            'temperature': config['temperature'],
+            'max_tokens': config['max_tokens_expert'] if is_expert else config['max_tokens_normal'],
         }
+        
+        # ВАЖНО: search_context_size должен быть в web_search_options!
+        web_search_options = {
+            'search_context_size': config['search_context_size_expert'] if is_expert else config['search_context_size_normal']
+        }
+        
+        # Добавляем web_search_options в payload
+        payload['web_search_options'] = web_search_options
+        
+        # Дополнительные параметры Perplexity
+        if config['search_recency_filter']:
+            payload['search_recency_filter'] = config['search_recency_filter']
+        
+        payload['return_images'] = False
+        payload['return_related_questions'] = False
+        
+        # В экспертном режиме добавляем фильтр доменов
+        if is_expert:
+            LOGGER.debug(f'Expert mode: using search_context_size={web_search_options["search_context_size"]} with domain filters')
+            payload['search_domain_filter'] = [
+                'consultant.ru',
+                'garant.ru', 
+                'nalog.gov.ru',
+                'government.ru',
+                'pravo.gov.ru'
+            ]
+        else:
+            LOGGER.debug(f'Normal mode: using search_context_size={web_search_options["search_context_size"]}')
 
         # Логируем payload для отладки
         LOGGER.debug(f'Payload for Perplexity API: {payload}')
