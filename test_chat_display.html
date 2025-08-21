@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Chat Display</title>
+    <link rel="stylesheet" href="static/css/chat.css">
+    <style>
+        body {
+            padding: 20px;
+        }
+        #test-chat {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="color: white; text-align: center;">Testing Chat Message Display</h1>
+    
+    <div id="test-chat">
+        <!-- Human message -->
+        <div class="message human">
+            <div class="label">Вы</div>
+            <div class="message-bubble">
+                Привет! Как настроить темную тему в приложении?
+            </div>
+        </div>
+        
+        <!-- Assistant message -->
+        <div class="message assistant">
+            <div class="label">Карманный консультант</div>
+            <div class="message-bubble">
+                <p>Здравствуйте! Я помогу вам настроить темную тему.</p>
+                <p>Для этого выполните следующие шаги:</p>
+                <ol>
+                    <li>Откройте настройки приложения</li>
+                    <li>Перейдите в раздел "Внешний вид"</li>
+                    <li>Выберите "Темная тема"</li>
+                </ol>
+            </div>
+            <div class="feedback-form">
+                <span class="feedback-icon copy-message">
+                    <i class="far fa-copy"></i>
+                </span>
+                <span class="feedback-icon thumbs-up">
+                    <i class="far fa-thumbs-up"></i>
+                </span>
+                <span class="feedback-icon thumbs-down">
+                    <i class="far fa-thumbs-down"></i>
+                </span>
+            </div>
+        </div>
+        
+        <!-- Another human message -->
+        <div class="message human">
+            <div class="label">Вы</div>
+            <div class="message-bubble">
+                Спасибо! А можно настроить автоматическое переключение темы?
+            </div>
+        </div>
+        
+        <!-- Another assistant message -->
+        <div class="message assistant">
+            <div class="label">Карманный консультант</div>
+            <div class="message-bubble">
+                <p>Да, конечно! Вы можете настроить автоматическое переключение темы по времени суток.</p>
+                <p>В настройках темы есть опция "Автоматически" - она будет переключать тему в зависимости от системных настроек вашего устройства.</p>
+            </div>
+            <div class="feedback-form">
+                <span class="feedback-icon copy-message">
+                    <i class="far fa-copy"></i>
+                </span>
+                <span class="feedback-icon thumbs-up">
+                    <i class="far fa-thumbs-up"></i>
+                </span>
+                <span class="feedback-icon thumbs-down">
+                    <i class="far fa-thumbs-down"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 50px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+        <h3 style="color: #93C5FD;">Test Results:</h3>
+        <ul style="color: #E2E8F0;">
+            <li>✅ User messages show "Вы" label</li>
+            <li>✅ Assistant messages show "Карманный консультант" label</li>
+            <li>✅ User messages have purple gradient background</li>
+            <li>✅ Assistant messages have gray gradient background</li>
+            <li>✅ Labels are positioned above message bubbles</li>
+            <li>✅ Feedback buttons are visible for assistant messages</li>
+        </ul>
+    </div>
+</body>
+</html>

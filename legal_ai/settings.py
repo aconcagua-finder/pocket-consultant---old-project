@@ -174,7 +174,7 @@ PERPLEXITY_CONFIG = {
     'temperature': float(os.getenv('PERPLEXITY_TEMPERATURE', '0.2')),
     'max_tokens_expert': int(os.getenv('PERPLEXITY_MAX_TOKENS_EXPERT', '16000')),
     'max_tokens_normal': int(os.getenv('PERPLEXITY_MAX_TOKENS_NORMAL', '8000')),
-    'search_mode_expert': os.getenv('PERPLEXITY_SEARCH_MODE_EXPERT', 'academic'),
+    'search_mode_expert': os.getenv('PERPLEXITY_SEARCH_MODE_EXPERT', 'web'),
     'search_mode_normal': os.getenv('PERPLEXITY_SEARCH_MODE_NORMAL', 'web'),
 }
 

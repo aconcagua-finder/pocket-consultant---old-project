@@ -8,6 +8,8 @@ let currentConversationId = null;
 let is_expert = false;
 let isInitialLoad = true; // Track if this is the first load of messages
 let messagesLoaded = 0; // Count loaded messages
+let conversationCache = new Map(); // Cache for preloaded conversations
+let preloadTimeout = null; // Timeout for preloading
 
 // HTML escaping function for XSS protection
 function escapeHtml(unsafe) {
@@ -87,18 +89,21 @@ function toggleCustomSources(button, totalCount) {
     const container = button.closest('.custom-sources-container');
     const hiddenSources = container.querySelectorAll('.custom-hidden-source');
 
-    if (hiddenSources[0].style.display === 'flex' || hiddenSources[0].style.display === '') {
-        // Hide sources
-        hiddenSources.forEach(source => {
-            source.style.display = 'none';
-        });
-        button.textContent = `Показать все источники (${totalCount})`;
-    } else {
+    // Проверяем реальное computed значение display первого скрытого элемента
+    const isCurrentlyHidden = window.getComputedStyle(hiddenSources[0]).display === 'none';
+    
+    if (isCurrentlyHidden) {
         // Show sources
         hiddenSources.forEach(source => {
             source.style.display = 'flex';
         });
         button.textContent = 'Скрыть дополнительные источники';
+    } else {
+        // Hide sources
+        hiddenSources.forEach(source => {
+            source.style.display = 'none';
+        });
+        button.textContent = `Показать все источники (${totalCount})`;
     }
 }
 
@@ -241,9 +246,15 @@ function formatMessage(text) {
     return result;
 }
 
-function scrollToBottom() {
+function scrollToBottom(instant = false) {
     const chat = document.getElementById('chat');
     if (!chat) return;
+    
+    if (instant) {
+        // Мгновенный скролл для загрузки старых диалогов
+        chat.scrollTop = chat.scrollHeight;
+        return;
+    }
     
     // Простой и надежный метод скролла с плавной анимацией
     const doScroll = () => {
@@ -266,6 +277,18 @@ function scrollToBottom() {
     
     // Выполняем скролл через RAF для надежности
     requestAnimationFrame(doScroll);
+}
+
+// Глобальная функция для скрытия оверлея
+window.hideTransitionOverlay = function() {
+    const transitionContainer = document.getElementById('chat-transition-container');
+    if (transitionContainer) {
+        transitionContainer.style.opacity = '0';
+        setTimeout(() => {
+            transitionContainer.style.display = 'none';
+        }, 300);
+    }
+    window.isLoadingConversation = false;
 }
 
 // Новая функция для скролла к началу ответа AI
@@ -430,21 +453,97 @@ function addMessageToChat(pk, message, citations, sender) {
         console.error('Unknown sender type:', sender);
     }
 
-    // Scroll based on message type
-    if (sender === 'assistant') {
-        // For AI messages, scroll to the beginning of the message
-        scrollToAIResponse();
-    } else {
-        // For user messages or others, scroll to bottom
-        scrollToBottom();
+    // Scroll based on message type (but skip during conversation loading)
+    if (!window.isLoadingConversation) {
+        if (sender === 'assistant') {
+            // For AI messages, scroll to the beginning of the message
+            scrollToAIResponse();
+        } else {
+            // For user messages or others, scroll to bottom
+            scrollToBottom();
+        }
     }
 }
 
- function loadConversation(chatId) {
-    // Reset animation flags for new conversation load
-    isInitialLoad = true;
-    messagesLoaded = 0;
+// Функция для предзагрузки диалога
+function preloadConversation(chatId) {
+    // Не предзагружаем текущий диалог или уже кешированный
+    if (chatId === currentConversationId || conversationCache.has(chatId)) {
+        return;
+    }
     
+    // Отменяем предыдущий таймаут предзагрузки
+    if (preloadTimeout) {
+        clearTimeout(preloadTimeout);
+    }
+    
+    // Задержка перед предзагрузкой (чтобы не загружать при быстром движении мыши)
+    preloadTimeout = setTimeout(() => {
+        fetch(`/chat/get_conversation_history/${chatId}/`, {
+            method: 'GET',
+            headers: {
+                'X-CSRFToken': getCsrfTokenCommon()
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.messages) {
+                // Сохраняем в кеш
+                conversationCache.set(chatId, data);
+                console.log(`Предзагружен диалог ${chatId}`);
+                
+                // Очищаем старые записи из кеша если их больше 5
+                if (conversationCache.size > 5) {
+                    const firstKey = conversationCache.keys().next().value;
+                    conversationCache.delete(firstKey);
+                }
+            }
+        })
+        .catch(error => {
+            console.error(`Ошибка предзагрузки диалога ${chatId}:`, error);
+        });
+    }, 300); // Задержка 300мс перед предзагрузкой
+}
+
+ function loadConversation(chatId) {
+    // Отключаем анимацию для загрузки старых диалогов
+    isInitialLoad = false;
+    messagesLoaded = 999;
+    
+    const chat = document.getElementById('chat');
+    
+    // ПРОСТОЕ РЕШЕНИЕ: сразу очищаем и показываем лоадер
+    chat.innerHTML = `
+        <div style="display: flex; justify-content: center; align-items: center; height: 100%; opacity: 0.7;">
+            <div style="text-align: center;">
+                <div class="loading-spinner" style="
+                    border: 3px solid rgba(255, 255, 255, 0.1);
+                    border-radius: 50%;
+                    border-top: 3px solid #7c3aed;
+                    width: 40px;
+                    height: 40px;
+                    animation: spin 1s linear infinite;
+                    margin: 0 auto 20px;
+                "></div>
+                <div style="color: #9ca3af; font-size: 14px;">Загружаю диалог...</div>
+            </div>
+        </div>
+    `;
+    
+    // Добавляем CSS для анимации спиннера если его еще нет
+    if (!document.querySelector('#spinner-keyframes')) {
+        const style = document.createElement('style');
+        style.id = 'spinner-keyframes';
+        style.innerHTML = `
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
+    // Загружаем данные
     fetch(`/chat/get_conversation_history/${chatId}/`, {
         method: 'GET',
         headers: {
@@ -462,15 +561,40 @@ function addMessageToChat(pk, message, citations, sender) {
             is_expert = data.is_expert || false;
             console.log(`Загружен диалог ${chatId}, режим: ${is_expert ? 'ЭКСПЕРТНЫЙ' : 'ОБЫЧНЫЙ'}`);
             
-            document.getElementById('chat').innerHTML = '';
+            // Очищаем чат
+            chat.innerHTML = '';
+            
+            // Блокируем скролл во время загрузки
+            window.isLoadingConversation = true;
+            
+            // Добавляем все сообщения
             data.messages.forEach(msg => {
                 addMessageToChat(msg.pk, msg.content, msg.citations, msg.is_user ? 'human' : 'assistant');
             });
             
-            // After loading all messages, disable initial animations
+            // Скроллим к последнему сообщению AI
             setTimeout(() => {
-                isInitialLoad = false;
-            }, 1000);
+                const assistantMessages = chat.querySelectorAll('.message.assistant');
+                if (assistantMessages.length > 0) {
+                    const lastAssistantMessage = assistantMessages[assistantMessages.length - 1];
+                    lastAssistantMessage.scrollIntoView({ behavior: 'instant', block: 'start' });
+                    chat.scrollTop -= 20; // Небольшой отступ сверху
+                } else {
+                    chat.scrollTop = chat.scrollHeight;
+                }
+                window.isLoadingConversation = false;
+            }, 100);
+            
+            // Подсвечиваем активный диалог
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+                item.style.background = 'rgba(255, 255, 255, 0.05)';
+            });
+            const activeItem = document.getElementById(chatId) || document.querySelector(`[data-id="${chatId}"]`);
+            if (activeItem) {
+                activeItem.classList.add('active');
+                activeItem.style.background = 'rgba(99, 102, 241, 0.2)';
+            }
         } else {
             alert('Не удалось загрузить диалог.');
         }
@@ -702,14 +826,27 @@ async function updateConversationsList() {
 
             // Переподключаем обработчики для новых элементов
             document.querySelectorAll('.conversation-item').forEach(item => {
+                // Клик для загрузки
                 item.addEventListener('click', function() {
-                    const conversationId = this.getAttribute('data-id');
+                    const conversationId = this.getAttribute('data-id') || this.id;
                     if (conversationId) {
-                        fetch(baseUrl + `conversation/${conversationId}`)
-                            .then(response => response.json())
-                            .then(data => {
-                                loadConversation(data.messages, conversationId);
-                            });
+                        loadConversation(conversationId);
+                    }
+                });
+                
+                // Наведение для предзагрузки
+                item.addEventListener('mouseenter', function() {
+                    const conversationId = this.getAttribute('data-id') || this.id;
+                    if (conversationId) {
+                        preloadConversation(conversationId);
+                    }
+                });
+                
+                // Отмена предзагрузки при уходе курсора
+                item.addEventListener('mouseleave', function() {
+                    if (preloadTimeout) {
+                        clearTimeout(preloadTimeout);
+                        preloadTimeout = null;
                     }
                 });
             });
@@ -1023,12 +1160,27 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const conversationItems = document.querySelectorAll('.conversation-item');
     conversationItems.forEach(item => {
+        // Клик для загрузки
         item.addEventListener('click', function() {
-            const conversationId = this.getAttribute('data-id');
+            const conversationId = this.getAttribute('data-id') || this.id;
             if (conversationId) {
-                fetch(baseUrl + `conversation/${conversationId}`)
-                    .then(response => response.json())
-                    .then(data => loadConversation(data.messages));
+                loadConversation(conversationId);
+            }
+        });
+        
+        // Наведение для предзагрузки
+        item.addEventListener('mouseenter', function() {
+            const conversationId = this.getAttribute('data-id') || this.id;
+            if (conversationId) {
+                preloadConversation(conversationId);
+            }
+        });
+        
+        // Отмена предзагрузки при уходе курсора
+        item.addEventListener('mouseleave', function() {
+            if (preloadTimeout) {
+                clearTimeout(preloadTimeout);
+                preloadTimeout = null;
             }
         });
     });

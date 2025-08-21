@@ -184,6 +184,7 @@ def send_message(request):
             'success': True,
             'message': user_message.content,
             'message_id': user_message.pk,
+            'assistant_message_id': assistant_message.pk,  # ID сообщения ассистента для feedback
             'citations': citations,
             'assistant_message': assistant_message.content,
             'content': assistant_message.content,  # Добавляем для совместимости с фронтендом
