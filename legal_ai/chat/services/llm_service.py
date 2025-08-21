@@ -126,14 +126,10 @@ class PerplexityService:
         # Payload с высоким контекстом поиска
         config = PERPLEXITY_CONFIG
         
-        # Формируем web_search_options с доменным фильтром
+        # Формируем web_search_options для контекста поиска
         web_search_options = {
             'search_context_size': config['search_context_size_expert'] if is_expert else config['search_context_size_normal']
         }
-        
-        # Добавляем фильтр доменов внутрь web_search_options если есть домены
-        if PerplexityService.search_domains:
-            web_search_options['search_domain_filter'] = PerplexityService.search_domains
             
         payload = {
             'model': PerplexityService.model,
@@ -142,6 +138,22 @@ class PerplexityService:
             'max_tokens': config['max_tokens_expert'] if is_expert else config['max_tokens_normal'],
             'web_search_options': web_search_options
         }
+        
+        # Добавляем фильтр доменов на верхний уровень payload (согласно документации Perplexity API)
+        if PerplexityService.search_domains:
+            payload['search_domain_filter'] = PerplexityService.search_domains
+        
+        # Логируем полный payload для отладки
+        LOGGER.debug(f'=== PERPLEXITY API PAYLOAD ===')
+        LOGGER.debug(f'Model: {payload["model"]}')
+        LOGGER.debug(f'Temperature: {payload["temperature"]}')
+        LOGGER.debug(f'Max tokens: {payload["max_tokens"]}')
+        LOGGER.debug(f'Search context size: {web_search_options["search_context_size"]}')
+        if 'search_domain_filter' in payload:
+            LOGGER.debug(f'Domain filter (TOP LEVEL): {payload["search_domain_filter"]}')
+        else:
+            LOGGER.debug('Domain filter: NOT SET')
+        LOGGER.debug(f'Full payload structure: {json.dumps({k: v if k != "messages" else f"[{len(v)} messages]" for k, v in payload.items()}, indent=2)}')
         
         if is_expert:
             LOGGER.debug(f'Expert mode with search_context_size={web_search_options["search_context_size"]} and domains: {", ".join(PerplexityService.search_domains) if PerplexityService.search_domains else "no domain filter"}')
