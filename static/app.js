@@ -155,6 +155,12 @@ window.retryLastMessage = function() {
 }
 
 function showTypingIndicator() {
+    const chat = document.getElementById('chat');
+    if (!chat) {
+        console.error('Chat element not found in showTypingIndicator');
+        return null;
+    }
+    
     const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
     let i = 0;
     const typingDiv = document.createElement('div');
@@ -167,12 +173,17 @@ function showTypingIndicator() {
         </div>
     `;
     chat.appendChild(typingDiv);
+    
+    // Вызываем скролл сразу после добавления элемента
     scrollToBottom();
 
     return setInterval(() => {
         i = (i + 1) % frames.length;
-        document.querySelector('#typing .message-bubble').innerHTML =
-            `Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[i]}`;
+        const typingBubble = document.querySelector('#typing .message-bubble');
+        if (typingBubble) {
+            typingBubble.innerHTML =
+                `Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[i]}`;
+        }
     }, 100);
 }
 
@@ -234,24 +245,27 @@ function scrollToBottom() {
     const chat = document.getElementById('chat');
     if (!chat) return;
     
-    // Используем requestAnimationFrame для более надежной работы
-    requestAnimationFrame(() => {
-        // Метод 1: стандартный скролл
-        chat.scrollTop = chat.scrollHeight;
+    // Простой и надежный метод скролла с плавной анимацией
+    const doScroll = () => {
+        // Плавный скролл до конца
+        chat.scrollTo({
+            top: chat.scrollHeight,
+            behavior: 'smooth'
+        });
         
-        // Метод 2: если не сработал, используем scrollIntoView
+        // Проверяем через некоторое время, доскроллили ли до конца
         setTimeout(() => {
-            const messages = chat.querySelectorAll('.message');
-            if (messages.length > 0) {
-                const lastMessage = messages[messages.length - 1];
-                lastMessage.scrollIntoView({ 
-                    behavior: 'smooth', 
-                    block: 'end',
-                    inline: 'nearest'
-                });
+            const scrolledToBottom = Math.abs(chat.scrollHeight - chat.scrollTop - chat.clientHeight) < 10;
+            
+            if (!scrolledToBottom) {
+                // Если не доскроллили, пробуем еще раз
+                chat.scrollTop = chat.scrollHeight;
             }
-        }, 100);
-    });
+        }, 300);
+    };
+    
+    // Выполняем скролл через RAF для надежности
+    requestAnimationFrame(doScroll);
 }
 
 // Новая функция для скролла к началу ответа AI
@@ -416,7 +430,14 @@ function addMessageToChat(pk, message, citations, sender) {
         console.error('Unknown sender type:', sender);
     }
 
-    chat.scrollTop = chat.scrollHeight;
+    // Scroll based on message type
+    if (sender === 'assistant') {
+        // For AI messages, scroll to the beginning of the message
+        scrollToAIResponse();
+    } else {
+        // For user messages or others, scroll to bottom
+        scrollToBottom();
+    }
 }
 
  function loadConversation(chatId) {
@@ -784,6 +805,80 @@ function showPromoErrorInProfile(message, isSuccess = false) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    // Инициализируем MutationObserver для отслеживания изменений в чате
+    const chatElement = document.getElementById('chat');
+    if (chatElement) {
+        // Debounce таймер для предотвращения множественных вызовов
+        let scrollDebounceTimer = null;
+        
+        // Функция debounce для скролла с выбором типа скролла
+        const debouncedScroll = (scrollFunction, delay = 50) => {
+            // Очищаем предыдущий таймер если он есть
+            if (scrollDebounceTimer) {
+                clearTimeout(scrollDebounceTimer);
+            }
+            
+            // Устанавливаем новый таймер
+            scrollDebounceTimer = setTimeout(() => {
+                scrollFunction();
+                scrollDebounceTimer = null;
+            }, delay);
+        };
+        
+        // Создаем наблюдатель за изменениями DOM
+        const chatObserver = new MutationObserver((mutations) => {
+            let shouldScroll = false;
+            let isTypingIndicator = false;
+            let isAIMessage = false;
+            
+            mutations.forEach((mutation) => {
+                // Проверяем, были ли добавлены новые узлы
+                if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
+                    mutation.addedNodes.forEach((node) => {
+                        // Проверяем, является ли добавленный узел сообщением
+                        if (node.nodeType === 1) {
+                            if (node.id === 'typing') {
+                                // Для индикатора загрузки особая обработка
+                                isTypingIndicator = true;
+                                shouldScroll = true;
+                            } else if (node.classList?.contains('message')) {
+                                shouldScroll = true;
+                                // Проверяем, является ли это сообщением AI
+                                if (node.classList.contains('assistant') || node.classList.contains('ai')) {
+                                    isAIMessage = true;
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+            
+            // Вызываем скролл только если нужно
+            if (shouldScroll) {
+                // Определяем какую функцию скролла использовать
+                const scrollFunction = (isAIMessage && !isTypingIndicator) ? scrollToAIResponse : scrollToBottom;
+                const scrollType = (isAIMessage && !isTypingIndicator) ? 'к началу ответа AI' : 'вниз';
+                console.log(`Обнаружено новое сообщение, скроллим ${scrollType}`);
+                
+                // Для индикатора загрузки используем большую задержку
+                const delay = isTypingIndicator ? 100 : 50;
+                debouncedScroll(scrollFunction, delay);
+            }
+        });
+        
+        // Настройки наблюдателя
+        const observerConfig = {
+            childList: true, // Наблюдать за добавлением/удалением дочерних элементов
+            subtree: true,   // Наблюдать за всеми потомками
+            attributes: false, // Не наблюдать за изменением атрибутов
+            characterData: false // Не наблюдать за изменением текста
+        };
+        
+        // Запускаем наблюдение
+        chatObserver.observe(chatElement, observerConfig);
+        console.log('MutationObserver для чата инициализирован с debouncing');
+    }
+    
     // Добавляем стили для всего нашего кастомного блока
     const style = document.createElement('style');
     style.textContent = `

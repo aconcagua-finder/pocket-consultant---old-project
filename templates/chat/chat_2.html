@@ -6,9 +6,16 @@
     <title>Карманный Консультант</title>
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <link rel="stylesheet" href="{% static 'css/chat.css' %}">
+    <link rel="stylesheet" href="{% static 'css/chat.css' %}?v=2.0">
+    <link rel="stylesheet" href="{% static 'css/markdown.css' %}?v=2.0">
     <link rel="icon" href="/static/landing/static/images/favicon.ico">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- Prism.js for syntax highlighting -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+    
+    <!-- Additional Prism plugins -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet">
 </head>
 
 <body>
@@ -18,11 +25,11 @@
         <div class="mobile-icons">
             <div class="icon" onclick="showProfile()">
                 <img src="{% static 'images/personal-area.png' %}" alt="Личный кабинет">
-                <span>Личный кабинет</span>
+<!--                <span>Личный кабинет</span>-->
             </div>
             <div class="icon" onclick="upgradeToPro()">
                 <img src="{% static 'images/upgrade-tariff.png' %}" alt="Подключить тариф">
-                <span>Подключить тариф</span>
+<!--                <span>Подключить тариф</span>-->
             </div>
             <!--            <div class="icon" onclick="enterPromo()">-->
             <!--                <img src="{% static 'images/promocode.png' %}" alt="Ввести промокод">-->
@@ -30,19 +37,47 @@
             <!--            </div>-->
             <div class="icon" onclick="showFeedbackModal()">
                 <img src="{% static 'images/feedback.png' %}" alt="Обратная связь">
-                <span>Обратная связь</span>
+<!--                <span>Обратная связь</span>-->
+            </div>
+
+            <div class="icon" onclick="toggleConversationsPanel()">
+                <img src="{% static 'images/chat-history.png' %}" alt="История диалогов">
+<!--                <span>Диалоги</span>-->
             </div>
         </div>
     </div>
 
     <div class="main-container">
         <div id="conversations-panel">
-            <div class="app-title">Карманный консультант</div>
-            <div class="beta-badge">бета</div>
+            <div class="app-header">
+                <img src="/static/landing/static/images/logo.png" alt="Logo" class="app-logo">
+                <div class="app-title-wrapper">
+                    <div class="app-title-line1">Карманный</div>
+                    <div class="app-title-line2">консультант</div>
+                </div>
+            </div>
             <div class="panel-title">История диалогов</div>
             <div class="conversations-list">
                 {{ conversations_html | safe }}
             </div>
+            <form id="new-chat-form_mobile" class="new-chat-form">
+                    {% csrf_token %}
+                    <button type="button" onclick="startNewChat(is_expert=false)" class="new-chat-btn">
+                        <div class="dialog-button">
+                            <div>Новый диалог</div>
+<!--                            <div class="grey-small-text">обычный режим</div>-->
+                        </div></button>
+            </form>
+<!--            <form id="new-expert-chat-form_mobile" class="new-chat-form">-->
+<!--                    {% csrf_token %}-->
+<!--                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">-->
+<!--                        <div class="dialog-button">-->
+<!--                            <div>Новый диалог</div>-->
+<!--                            <div class="grey-small-text">экспертный режим</div>-->
+<!--                        </div>-->
+<!--                    </button>-->
+<!--            </form>-->
+
             <div class="control-buttons">
                 <div class="action-buttons">
                     <button class="action-button" onclick="showFeedbackModal()">
@@ -64,8 +99,22 @@
                 </div>
                 <form id="new-chat-form" class="new-chat-form">
                     {% csrf_token %}
-                    <button type="button" onclick="startNewChat()" class="new-chat-btn">Новый диалог</button>
+                    <button type="button" onclick="startNewChat(is_expert=false)" class="new-chat-btn">
+<!--                        <div class="dialog-button">-->
+                            <div>Новый диалог</div>
+<!--&lt;!&ndash;                            <div class="grey-small-text">обычный режим</div>&ndash;&gt;-->
+<!--                            </div>-->
+                    </button>
                 </form>
+<!--                <form id="new-expert-chat-form" class="new-chat-form">-->
+<!--                    {% csrf_token %}-->
+<!--                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">-->
+<!--                        <div class="dialog-button">-->
+<!--                            <div>Новый диалог</div>-->
+<!--                            <div class="grey-small-text">экспертный режим</div>-->
+<!--                        </div>-->
+<!--                    </button>-->
+<!--                </form>-->
             </div>
         </div>
 
@@ -75,7 +124,7 @@
             <form onsubmit="return false;">
                 <div class="input-row">
                     {% csrf_token %}
-                    <input type="text" id="message" placeholder="Задайте вопрос по налогам..." value=""
+                    <input type="text" id="message" placeholder="Задайте ваш юридический вопрос..." value=""
                            maxlength="60000">
                     <button onclick="sendMessage(event)" class="send-button">
                         <span class="button-text">Отправить</span>
@@ -128,19 +177,35 @@
                     <!-- Дата начала действия тарифа -->
                     <div class="info-row">
                         <span class="label">Дата начала:</span>
-                        <span class="value">{{ tariff_start_date }}</span>
+                        <span class="value">
+                          {% if tariff_start_date %}
+                            {{ tariff_start_date }}
+                          {% else %}
+                            —
+                          {% endif %}
+                        </span>
                     </div>
 
                     <!-- Дата истечения тарифа -->
                     <div class="info-row">
                         <span class="label">Дата окончания:</span>
-                        <span class="value">{{ tariff_expiration_date }}</span>
+                        <span class="value">
+                          {% if tariff_expiration_date %}
+                            {{ tariff_expiration_date }}
+                          {% else %}
+                            —
+                          {% endif %}
+                        </span>
                     </div>
 
                     <!-- Количество запросов реферера -->
                     <div class="info-row">
                         <span class="label">Реферальные запросы:</span>
                         <span class="value">{{ referrer_query_quantity }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Оставшееся количество базовых запросов:</span>
+                        <span class="value">{{ base_query_quantity }}</span>
                     </div>
 
                     <!-- Промокод -->
@@ -157,22 +222,22 @@
                 </span>
                     </div>
                 </div>
-                <!-- Форма управления автопродлением подписки -->
-                <div class="auto-subscription-container">
-                    <h4>Автопродление подписки</h4>
-                    <form id="auto-subscription-form" class="tariff-form">
-                        {% csrf_token %}
-                        <input type="hidden" name="action"
-                               value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">
-                        <button type="submit" class="btn btn-secondary">
-                            {% if auto_subscription %}
-                            Отключить автопродление
-                            {% else %}
-                            Включить автопродление
-                            {% endif %}
-                        </button>
-                    </form>
-                </div>
+<!--                &lt;!&ndash; Форма управления автопродлением подписки &ndash;&gt;-->
+<!--                <div class="auto-subscription-container">-->
+<!--                    <h4>Автопродление подписки</h4>-->
+<!--                    <form id="auto-subscription-form" class="tariff-form">-->
+<!--                        {% csrf_token %}-->
+<!--                        <input type="hidden" name="action"-->
+<!--                               value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">-->
+<!--                        <button type="submit" class="btn btn-secondary">-->
+<!--                            {% if auto_subscription %}-->
+<!--                            Отключить автопродление-->
+<!--                            {% else %}-->
+<!--                            Включить автопродление-->
+<!--                            {% endif %}-->
+<!--                        </button>-->
+<!--                    </form>-->
+<!--                </div>-->
                 <!-- Форма активации промокода -->
                 <div class="promo-input-container">
                     <h4>Активировать промокод</h4>
@@ -184,52 +249,59 @@
                 <!-- Кнопки управления -->
                 <div class="modal-buttons">
                     <button onclick="applyPromoInProfile()" class="primary-button">Активировать промокод</button>
-                    <button onclick="logout()" class="secondary-button">Выйти</button>
-                    <button onclick="hideProfile()" class="secondary-button">Закрыть</button>
+                    <button onclick="logout()" class="secondary-button">Выйти из аккаунта</button>
+                    <button onclick="hideProfile()" class="secondary-button">Закрыть личный кабинет</button>
                 </div>
             </div>
         </div>
 
         <div id="pro-modal" class="modal-window" style="display: none;">
-            <div class="modal-content">
-                <h3>Тарифы</h3>
-                <div class="tariff-container">
-                    <div class="tariff-card current">
-                        <div class="tariff-header">
-                            <h4>Базовый</h4>
-                            <div class="tariff-price">0 ₽/мес</div>
-                        </div>
-                        <div class="tariff-features">
-                            <div class="feature">✓ 5 запросов в день</div>
-                            <div class="feature">✓ Юридические консультации для физлиц
-                            </div>
-                            <div class="feature">✓ Базовые консультации по налогам</div>
-                            <div class="feature">✓ Базовая модель ИИ</div>
-                        </div>
-                        <!--                        <div class="current-plan-badge">Ваш тариф</div>-->
-                    </div>
+            <div class="modal-content" style="display:flex; justify-content:center; flex-direction:column;">
+                <h2 style="text-align:center">Сервис бесплатен до релиза 2.0!</h2>
+<!--                <h3>Тарифы</h3>-->
+<!--                <div class="tariff-container">-->
+<!--                    <div class="tariff-card current">-->
+<!--                        <div class="tariff-header">-->
+<!--                            <h4>Базовый</h4>-->
+<!--                            <div class="tariff-price">0 ₽/мес</div>-->
+<!--                        </div>-->
+<!--                        <div class="tariff-features">-->
+<!--                            <div class="feature">✓ 5 запросов в месяц</div>-->
+<!--                            <div class="feature">✓ Юридические консультации для физлиц-->
+<!--                            </div>-->
+<!--                            <div class="feature">✓ Базовые консультации по налогам</div>-->
+<!--                            <div class="feature">✓ Базовая модель ИИ</div>-->
+<!--                        </div>-->
+<!--                        {% if tariff_name == 'Freemium' %}-->
+<!--                        <div class="current-plan-badge">Ваш тариф</div>-->
+<!--                        {% endif %}-->
 
-                    <div class="tariff-card">
-                        <div class="tariff-header">
-                            <h4>Premium</h4>
-                            <div class="tariff-price">890 ₽/мес</div>
-                        </div>
-                        <div class="tariff-features">
-                            <div class="feature">✓ 300 консультаций с источниками в месяц</div>
-                            <div class="feature">✓ Все виды юридических вопросов</div>
-                            <div class="feature">✓ Заполнение деклараций</div>
-                            <div class="feature">✓ Тонкая настройка ИИ модели</div>
-                        </div>
-                        <form id="pro-tariff-form" class="tariff-form">
-                            {% csrf_token %}
-                            <input type="hidden" name="tariff_name" value="Premium">
-                            <input type="hidden" name="payment_period" value="monthly">
-                            <!-- Скрытый input с значением по умолчанию -->
-                            <!--                            <button type="submit" class="btn btn-primary">Подключить тариф</button>-->
-                        </form>
-                        <!--                        <div class="coming-soon">Скоро</div>-->
-                    </div>
-                </div>
+<!--                    </div>-->
+
+<!--                    <div class="tariff-card">-->
+<!--                        <div class="tariff-header">-->
+<!--                            <h4>Premium</h4>-->
+<!--                            <div class="tariff-price">890 ₽/мес</div>-->
+<!--                        </div>-->
+<!--                        <div class="tariff-features">-->
+<!--                            <div class="feature">✓ 300 консультаций с источниками в месяц</div>-->
+<!--                            <div class="feature">✓ Все виды юридических вопросов</div>-->
+<!--                            <div class="feature">✓ Заполнение деклараций</div>-->
+<!--                            <div class="feature">✓ Тонкая настройка ИИ модели</div>-->
+<!--                        </div>-->
+<!--                        {% if tariff_name != 'Premium' %}-->
+<!--                        <form id="pro-tariff-form" class="tariff-form">-->
+<!--                            {% csrf_token %}-->
+<!--                            <input type="hidden" name="tariff_name" value="Premium">-->
+<!--                            <input type="hidden" name="payment_period" value="monthly">-->
+<!--                            <button type="submit" class="btn btn-primary">Подключить тариф</button>-->
+<!--                        </form>-->
+<!--                        {% endif %}-->
+<!--                        {% if tariff_name == 'Premium' %}-->
+<!--                        <div class="current-plan-badge">Ваш тариф</div>-->
+<!--                        {% endif %}-->
+<!--                    </div>-->
+<!--                </div>-->
 
                 <div class="modal-actions">
                     <button onclick="hidePro()" class="modal-button">Закрыть</button>
@@ -237,594 +309,57 @@
             </div>
         </div>
 
-        <div id="mobile-notice" class="mobile-notice" style="display: none;">
-            <div class="mobile-notice-content">
-                <div class="notice-text">
-                    История диалогов и обратная связь по консультанту временно доступны только в версии для настольных
-                    компьютеров.
-                </div>
-                <button onclick="closeMobileNotice()" class="notice-button">Хорошо</button>
-            </div>
-        </div>
+<!--        <div id="mobile-notice" class="mobile-notice" style="display: none;">-->
+<!--            <div class="mobile-notice-content">-->
+<!--                <div class="notice-text">-->
+<!--                    История диалогов и обратная связь по консультанту временно доступны только в версии для настольных-->
+<!--                    компьютеров.-->
+<!--                </div>-->
+<!--                <button onclick="closeMobileNotice()" class="notice-button">Хорошо</button>-->
+<!--            </div>-->
+<!--        </div>-->
 
     </div>
 </div>
 
+<!-- Markdown-it library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it/13.0.2/markdown-it.min.js"></script>
+
+<!-- DOMPurify for security -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+
+<!-- Prism.js core and languages -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+
+<!-- Prism plugins -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+
+<!-- markdown-it plugins -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/markdown-it-task-lists/2.1.1/markdown-it-task-lists.min.js"></script>
+
+<!-- Our custom markdown renderer -->
+<script src="/static/js/markdown-renderer.js?v=2.0"></script>
+
+<!-- Main app -->
+<script src="/static/app.js?v=2.0"></script>
 <script>
-    // Определяем базовый URL из текущего пути
-    const basePath = window.location.pathname.split('/').filter(Boolean);
-    // const baseUrl = basePath.includes('legal_ai') ? '/legal_ai/' : '/';
-    const baseUrl = window.location.origin;
-
-    window.logout = function() {
-        window.location.href = baseUrl + '/users/logout/';
-    }
-
-
-    // Функции для открытия и закрытия модальных окон
-    function showProfile() {
-        document.getElementById('profile-modal').style.display = 'block';
-        document.getElementById('modal-overlay').style.display = 'block';
-    }
-
-    function hideProfile() {
-        document.getElementById('profile-modal').style.display = 'none';
-        document.getElementById('modal-overlay').style.display = 'none';
-    }
-
-    function upgradeToPro() {
-        document.getElementById('pro-modal').style.display = 'block';
-        document.getElementById('modal-overlay').style.display = 'block';
-    }
-
-    function hidePro() {
-        document.getElementById('pro-modal').style.display = 'none';
-        document.getElementById('modal-overlay').style.display = 'none';
-    }
-
-    function enterPromo() {
-        document.getElementById('promo-modal').style.display = 'block';
-        document.getElementById('modal-overlay').style.display = 'block';
-    }
-
-    function hidePromo() {
-        document.getElementById('promo-modal').style.display = 'none';
-        document.getElementById('modal-overlay').style.display = 'none';
-    }
-
-    function showFeedbackModal() {
-        document.getElementById('feedback-modal').style.display = 'block';
-        document.getElementById('modal-overlay').style.display = 'block';
-    }
-
-    function hideFeedback() {
-        document.getElementById('feedback-modal').style.display = 'none';
-        document.getElementById('modal-overlay').style.display = 'none';
-    }
-
-    // Функция для получения CSRF-токена из формы
-    function getCsrfTokenCommon() {
-        const form = document.querySelector('form');
-        return form.querySelector('[name="csrfmiddlewaretoken"]').value;
-    }
-
-<!--    // Функция для создания нового диалога-->
-<!--    function startNewChat() {-->
-
-<!--        const csrfToken = getCsrfTokenCommon();-->
-
-<!--        fetch('/chat/create_new_chat/', {-->
-<!--            method: 'POST',-->
-<!--            headers: {-->
-<!--                'Content-Type': 'application/json',-->
-<!--                'X-CSRFToken': csrfToken-->
-<!--            },-->
-<!--            body: JSON.stringify({})-->
-<!--        })-->
-<!--        .then(response => response.json())-->
-<!--        .then(data => {-->
-<!--            console.log(data);-->
-<!--            if (data.success) {-->
-<!--                // Обновляем текущий диалог-->
-<!--                window.currentChatId = data.chat_id;-->
-<!--                console.log('Текущий диалог:', window.currentChatId);-->
-<!--                // Очищаем поле ввода и чат-->
-<!--                document.getElementById('message').value = '';-->
-
-<!--                document.getElementById('chat').innerHTML = `-->
-<!--                    <div class="message assistant">-->
-<!--                        <div class="label">Карманный консультант</div>-->
-<!--                        <div class="message-bubble">-->
-<!--                            Здравствуйте! Задайте ваш вопрос по теме налогов.-->
-<!--                            Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.-->
-<!--                        </div>-->
-<!--                    </div>-->
-<!--                `;-->
-
-<!--                // Добавляем новый диалог в историю диалогов-->
-<!--                addConversationToHistory(data.chat_id, '');-->
-
-<!--            } else {-->
-<!--                alert('Не удалось создать новый диалог.');-->
-<!--            }-->
-<!--        })-->
-<!--        .catch(error => {-->
-<!--            console.error('Ошибка:', error);-->
-<!--            alert('Произошла ошибка при создании нового диалога.');-->
-<!--        });-->
-<!--    }-->
-    // Функция для добавления нового диалога в историю диалогов
-    function addConversationToHistory(chatId, title) {
-        const conversationsList = document.querySelector('.conversations-list');
-        const conversationItem = document.createElement('div');
-        conversationItem.classList.add('conversation-item');
-        conversationItem.onclick = () => loadConversation(chatId);
-        conversationItem.innerHTML = `
-            <div id="${chatId}" class="conversation-time">${new Date().toLocaleDateString()}</div>
-            <div class="conversation-title">${title || 'Новый диалог'}</div>
-        `;
-        conversationsList.insertBefore(conversationItem, conversationsList.firstChild);
-    }
-
-async function startNewChat() {
-    try {
-        const form = document.getElementById('new-chat-form');
-            if (!form) return null;
-
-        // Ищем скрытый input с CSRF токеном
-        const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
-        const csrfToken = csrfInput.value;
-        const response = await fetch('/chat/create_new_chat/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRFToken': csrfToken,
-                'Accept': 'application/json'
-            },
-            credentials: 'include',
-            body: JSON.stringify({})
-        });
-
-        if (!response.ok) {
-            const text = await response.text();
-            throw new Error(`HTTP ${response.status}: ${text}`);
-        }
-
-        console.log("[3/4] Обработка ответа...");
-        const data = await response.json();
-        if (!data.success) {
-            throw new Error(data.error || "Неизвестная ошибка сервера");
-        }
-
-        console.log("[4/4] Обновление интерфейса...");
-        // --- Глобальные переменные ---
-        currentChatId = data.chat_id;
-        console.log("Текущий chat_id:", currentChatId);
-
-        // --- Очистка поля ввода ---
-        const messageInput = document.getElementById('message');
-        if (!messageInput) {
-            console.warn("Элемент #message не найден");
-        } else {
-            messageInput.value = '';
-        }
-
-        // --- Обновление чата ---
-        const chatElement = document.getElementById('chat');
-        if (!chatElement) {
-            throw new Error("Элемент #chat не найден в DOM");
-        }
-
-        chatElement.innerHTML = `
-            <div class="message assistant">
-                <div class="label">Карманный консультант</div>
-                <div class="message-bubble">
-                    Здравствуйте! Задайте ваш юридический вопрос.
-                    Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.
-                </div>
-            </div>
-        `;
-
-        // --- История диалогов ---
-        if (typeof window.addConversationToHistory !== 'function') {
-            console.warn("Функция addConversationToHistory не определена");
-        } else {
-            window.addConversationToHistory(data.chat_id, 'Новый диалог');
-        }
-
-        console.log("Новый чат успешно создан!");
-        return true;
-
-    } catch (error) {
-        console.error("Ошибка в startNewChat:", {
-            name: error.name,
-            message: error.message,
-            stack: error.stack
-        });
-        alert(`Ошибка: ${error.message}`);
-        return false;
-    }
-}
-
-
-    function scrollToBottom() {
-        const chat = document.getElementById('chat');
-        chat.scrollTop = chat.scrollHeight;
-    }
-
-    function showTypingIndicator() {
-        const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
-        let i = 0;
-        const typingDiv = document.createElement('div');
-        typingDiv.className = 'message assistant';
-        typingDiv.id = 'typing';
-        typingDiv.innerHTML = `
-            <div class="label">Карманный консультант</div>
-            <div class="message-bubble">
-                Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[0]}
-            </div>
-        `;
-        chat.appendChild(typingDiv);
-        scrollToBottom();
-
-        return setInterval(() => {
-            i = (i + 1) % frames.length;
-            document.querySelector('#typing .message-bubble').innerHTML =
-                `Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[i]}`;
-        }, 100);
-    }
-
-
-    let currentMessages = [];
-
-
-    function formatMessage(text) {
-        // Убираем метки [REFUSAL]
-        text = text.replace(/^\[REFUSAL\]\s*/i, '');
-        text = text.replace(/^\[ANSWER\]\s*/i, '');
-        text = text.replace(/^\[ASK\]\s*/i, '');
-
-        // Обрабатываем ссылки в тексте для плавного скролла к источнику
-        text = text.replace(/\[(\d+)\]/g, (match, num) => {
-            return `<a href="#custom-source-${num}" class="custom-source-ref" onclick="scrollToCustomSource(${num})">[${num}]</a>`;
-        });
-
-        // Остальное форматирование
-        text = text.replace(/\n{3,}/g, '\n\n')
-            .replace(/[ ]{2,}/g, ' ')
-            .replace(/^(\d+)\.\s+([^\n]+)/gm, '<h3>$1. $2</h3>')
-            .replace(/^#\s+([^\n]+)/gm, '<h1>$1</h1>')
-            .replace(/^##\s+([^\n]+)/gm, '<h2>$1</h2>')
-            .replace(/^###\s+([^\n]+)/gm, '<h3>$1</h3>')
-            .replace(/^-\s+([^\n]+)/gm, '• $1\n')
-            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-
-        return text.split('\n\n')
-            .map(p => p.trim() && !p.startsWith('<h') && !p.startsWith('•') ?
-                `<p>${p.trim()}</p>` : p.trim())
-            .join('\n');
-    }
-
-    // Полностью новая реализация отображения источников
-    function displayCitations(citations) {
-        if (!citations || !Array.isArray(citations) || citations.length === 0) return '';
-
-        const maxVisibleSources = 3; // Показывать только 3 источника по умолчанию
-        const hasMoreSources = citations.length > maxVisibleSources;
-
-        // Создаем полностью собственную разметку
-        let html = `
-            <div class="custom-sources-container">
-                <div class="custom-sources-title">Источники информации:</div>
-                <div class="custom-sources-list">
-        `;
-
-        // Добавляем все источники
-        citations.forEach((citation, index) => {
-            const isHidden = index >= maxVisibleSources;
-            html += `
-                <div class="custom-source-item ${isHidden ? 'custom-hidden-source' : ''}" id="custom-source-${index + 1}">
-                    <span class="custom-source-number">${index + 1}.</span>
-                    <a href="${citation}" target="_blank" class="custom-source-link">${citation}</a>
-                </div>
-            `;
-        });
-
-        html += `</div>`;
-
-        // Добавляем кнопку "Показать все источники", если их больше 3
-        if (hasMoreSources) {
-            html += `
-                <div class="custom-show-more">
-                    <button class="custom-show-more-btn" onclick="toggleCustomSources(this, ${citations.length})">
-                        Показать все источники (${citations.length})
-                    </button>
-                </div>
-            `;
-        }
-
-        html += `</div>`;
-
-        return html;
-    }
-
-    async function updateConversationsList() {
-        try {
-            const response = await fetch(baseUrl, {
-                method: 'GET',
-                headers: {
-                    'Accept': 'text/html'
-                }
-            });
-
-            const html = await response.text();
-            const parser = new DOMParser();
-            const doc = parser.parseFromString(html, 'text/html');
-
-            const conversationsList = doc.querySelector('.conversations-list');
-            if (conversationsList) {
-                document.querySelector('.conversations-list').innerHTML = conversationsList.innerHTML;
-            }
-        } catch (error) {
-            console.error('Ошибка обновления списка диалогов:', error);
-        }
-    }
-
-    document.getElementById('message').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') sendMessage();
-    });
-
-
-    async function sendMessage() {
-        event.preventDefault(); // Предотвращаем стандартное поведение формы
-        console.log('Отправляем сообщение');
-        const messageInput = document.getElementById('message');
-        const message = messageInput.value.trim();
-        console.log('Message content:', message);
-
-        if (!message) return;
-
-        // Скрываем клавиатуру
-        messageInput.blur();
-
-        const chat = document.getElementById('chat');
-
-        chat.innerHTML += `
-            <div class="message user">
-                <div class="label">Вы</div>
-                <div class="message-bubble">${message}</div>
-            </div>
-        `;
-
-        currentMessages.push({ role: 'user', content: message });
-        messageInput.value = '';
-        scrollToBottom();
-
-        // Логируем полезную нагрузку перед отправкой запроса
-        const typingInterval = showTypingIndicator();
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        chat_div = document.getElementById('chat-form');
-        chat_div.style.display = "none";
-        try {
-            console.log('Отправляем запрос на отправку сообщения');
-            const response = await fetch(baseUrl + '/chat/send_message/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken
-                },
-                body: JSON.stringify({
-                    chat_id: currentChatId,
-                    messages: currentMessages.slice(-1),
-                    settings: {
-                        max_tokens: 4096,
-                        temperature: 0.7
-                    }
-                })
-            });
-
-            const data = await response.json();
-            clearInterval(typingInterval);
-            document.getElementById('typing').remove();
-
-            if (!response.ok) throw new Error(data.content || 'Произошла ошибка');
-
-            const assistantMessage = {
-                role: 'assistant',
-                content: data.assistant_message,
-                citations: data.citations
-            };
-            currentMessages.push(assistantMessage);
-
-            const shouldHideSources = data.assistant_message.trim().toLowerCase().startsWith('[refusal]') ||
-                data.assistant_message.trim().toLowerCase().startsWith('[ask]');
-            chat.innerHTML += `
-                <div class="message assistant" message-id="${data.message_id}">
-                    <div class="label">Карманный консультант</div>
-                    <div class="message-bubble">${formatMessage(data.assistant_message)}</div>
-                    ${!shouldHideSources && data.citations && data.citations.length > 0 ? displayCitations(data.citations) : ''}
-                    <div class="feedback-form">
-                <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')"><i class="far fa-thumbs-up"></i></span>
-                <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')"><i class="far fa-thumbs-down"></i></span>
-                        <div id="comment-form-${data.message_id}" style="display:none;">
-                            <textarea id="comment-${data.message_id}" placeholder="Введите комментарий..."></textarea>
-                            <button onclick="sendFeedback('${data.message_id}', 'bad')">Отправить</button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            chat_div.style.display = "block";
-            scrollToBottom();
-            updateConversationsList();
-
-        } catch (error) {
-            console.error('Error:', error);
-            clearInterval(typingInterval);
-            if (document.getElementById('typing')) {
-                document.getElementById('typing').remove();
-            }
-
-            if (error?.error == 'Request limit exceeded') {
-                chat.innerHTML += `
-                    <div class="message assistant">
-                        <div class="label">Карманный консультант</div>
-                        <div class="message-bubble">Извините, Вы достигли лимита запросов.</div>
-                    </div>
-                `;
-            }
-            else {
-                chat.innerHTML += `
-                    <div class="message assistant">
-                        <div class="label">Карманный консультант</div>
-                        <div class="message-bubble">Извините, произошла ошибка. Попробуйте еще раз. Возможно вы достигли лимита запросов</div>
-                    </div>
-                `;
-            }
-
-
-            chat_div.style.display = "block";
-            scrollToBottom();
-        }
-    }
-
-
-// Функция для переключения видимости источников
-function toggleCustomSources(button, totalCount) {
-    const container = button.closest('.custom-sources-container');
-    const hiddenSources = container.querySelectorAll('.custom-hidden-source');
-
-    if (hiddenSources[0].style.display === 'flex') {
-        // Скрываем источники
-        hiddenSources.forEach(source => {
-            source.style.display = 'none';
-        });
-        button.textContent = `Показать все источники (${totalCount})`;
-    } else {
-        // Показываем источники
-        hiddenSources.forEach(source => {
-            source.style.display = 'flex';
-        });
-        button.textContent = 'Скрыть дополнительные источники';
-    }
-}
-
-// Функция для прокрутки к источнику
-function scrollToCustomSource(num) {
-    event.preventDefault();
-
-    const sourceElement = document.getElementById(`custom-source-${num}`);
-    if (!sourceElement) return;
-
-    // Если источник скрыт, показываем все источники
-    if (sourceElement.classList.contains('custom-hidden-source') &&
-        sourceElement.style.display !== 'flex') {
-        const container = sourceElement.closest('.custom-sources-container');
-        const button = container.querySelector('.custom-show-more-btn');
-        const totalCount = parseInt(button.textContent.match(/\d+/)[0] || 0);
-        toggleCustomSources(button, totalCount);
-    }
-
-    // Плавная прокрутка к элементу
-    sourceElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-    // Подсветка элемента
-    const originalBg = sourceElement.style.backgroundColor;
-    sourceElement.style.backgroundColor = 'rgba(255, 255, 0, 0.2)';
-
-    setTimeout(() => {
-        sourceElement.style.backgroundColor = originalBg;
-    }, 2000);
-}
-
-
-// Функция для добавления сообщения в чат
-function addMessageToChat(pk, message, citations, sender) {
-    const chat = document.getElementById('chat');
-    const messageElement = document.createElement('div');
-    messageElement.classList.add('message', sender);
-
-    // Генерируем уникальный message_id
-    const shouldHideSources = message.trim().toLowerCase().startsWith('[refusal]') ||
-                message.trim().toLowerCase().startsWith('[ask]');
-    if (sender === 'human') {
-        messageElement.innerHTML = `
-            <div class="label">${sender === 'human' ? 'Вы' : 'Карманный консультант'}</div>
-            <div class="message-bubble">
-                ${formatMessage(message)}
-            </div>
-        `;
-    } else if (sender === 'assistant') {
-        messageElement.innerHTML = `
-            <div class="label">${sender === 'human' ? 'Вы' : 'Карманный консультант'}</div>
-            <div class="message-bubble">
-                ${formatMessage(message)}
-            </div>
-            ${!shouldHideSources && citations.length > 0 ? displayCitations(citations) : ''}
-            <div class="feedback-form">
-                <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')"><i class="far fa-thumbs-up"></i></span>
-                <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')"><i class="far fa-thumbs-down"></i></span>
-                <div id="comment-form-${pk}" style="display:none;">
-                    <textarea id="comment-${pk}" placeholder="Введите комментарий..."></textarea>
-                    <button onclick="sendFeedback('${pk}', 'bad')">Отправить</button>
-                </div>
-            </div>
-        `;
-    }
-
-    chat.appendChild(messageElement);
-    chat.scrollTop = chat.scrollHeight;
-}
-
-
-    // Функция для загрузки диалога
-    function loadConversation(chatId) {
-        fetch(`/chat/get_conversation_history/${chatId}/`, {
-            method: 'GET',
-            headers: {
-                'X-CSRFToken': getCsrfTokenCommon()
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.messages) {
-                // Обновляем текущий диалог
-                console.log('Данные диалога:', data);
-                currentChatId = chatId;
-                // Очищаем чат
-                document.getElementById('chat').innerHTML = '';
-                // Добавляем сообщения в чат
-                data.messages.forEach(msg => {
-                    addMessageToChat(msg.pk, msg.content, msg.citations, msg.is_user ? 'human' : 'assistant');
-                });
-            } else {
-                alert('Не удалось загрузить диалог.');
-            }
-        })
-        .catch(error => {
-            console.error('Ошибка:', error);
-            alert('Произошла ошибка при загрузке диалога.');
-        });
-    }
-
-    // Переменная для хранения текущего ID диалога
-    let currentChatId = null;
-
-    // Инициализация текущего диалога (если есть)
-    document.addEventListener('DOMContentLoaded', () => {
-        // Здесь можно добавить логику для загрузки последнего диалога или другого диалога по умолчанию
-        // Например, можно сделать запрос на сервер для получения последнего диалога
-        // currentChatId = getLastChatId();
-    });
-
+        // подключение тарифа
     document.addEventListener('DOMContentLoaded', () => {
         const form = document.getElementById('pro-tariff-form');
-
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
 
             // Получаем CSRF-токен из формы
-            const csrfToken = getCsrfTokenCommon();
-
+            const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+            console.log('CSRF Token:', csrfToken);
             // Получаем данные из формы
             const formData = new FormData(form);
             const tariffName = formData.get('tariff_name');
@@ -859,279 +394,93 @@ function addMessageToChat(pk, message, citations, sender) {
         });
     });
 
-    document.addEventListener('DOMContentLoaded', () => {
-        const autoSubscriptionForm = document.getElementById('auto-subscription-form');
-        if (autoSubscriptionForm) {
-            autoSubscriptionForm.addEventListener('submit', async (event) => {
-                event.preventDefault();
-                // Получаем CSRF-токен из формы
-                const csrfToken = getCsrfTokenCommon();
-                // Получаем действие (включение/отключение)
-                const action = autoSubscriptionForm.querySelector('[name="action"]').value;
-                try {
-                    // Отправляем POST-запрос на сервер
-                    console.log('Отправляем запрос на сервер');
-                    const response = await fetch('/users/manage_auto_subscription/', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'X-CSRFToken': csrfToken
-                        },
-                        body: JSON.stringify({
-                            action: action
-                        })
-                    });
-                    if (!response.ok) {
-                        throw new Error('Ошибка при обработке запроса');
-                    }
-                    const data = await response.json();
-                    alert(data.message || 'Настройки автопродления успешно обновлены.');
-                    // Обновляем текст кнопки
-                    const button = autoSubscriptionForm.querySelector('button');
-                    if (action === 'disable_auto_subscription') {
-                        button.textContent = 'Включить автопродление';
-                        autoSubscriptionForm.querySelector('[name="action"]').value = 'enable_auto_subscription';
-                    } else {
-                        button.textContent = 'Отключить автопродление';
-                        autoSubscriptionForm.querySelector('[name="action"]').value = 'disable_auto_subscription';
-                    }
-                } catch (error) {
-                    console.error('Ошибка:', error);
-                    alert('Произошла ошибка при обновлении настроек автопродления.');
-                }
+        function toggleConversationsPanel() {
+        const panel = document.getElementById('conversations-panel');
+        panel.classList.toggle('visible');
+    }
+
+    // Скрытие панели при выборе диалога
+    document.addEventListener('click', function(event) {
+        const panel = document.getElementById('conversations-panel');
+        if (!panel.contains(event.target)) {
+            const conversationItems = document.querySelectorAll('.conversation-item');
+            conversationItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    panel.classList.remove('visible');
+                });
             });
         }
     });
 
-
-    submitFeedback = async function() {
-        const form = document.getElementById('feedback-form');
-        if (!form) {
-            console.error(`Форма с id="${formId}" не найдена`);
-            return null;
-        }
-
-        const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
-
-        const email = document.getElementById('feedback-email').value.trim();
-        const feedback = document.getElementById('feedback-text').value.trim();
-        const successBox = document.querySelector('.feedback-success');
-        const errorBox = document.querySelector('.feedback-error') || document.createElement('div');
-
-        if (!email || !feedback) {
-            alert('Пожалуйста, заполните все поля');
-            return;
-        }
-
-        console.log(csrfToken);
-        if (!csrfToken) {
-            alert('Не удалось получить CSRF-токен');
-            return;
-        }
-
-        try {
-            const response = await fetch('/users/submit_feedback/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken,
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({
-                    'email': email,
-                    'feedback': feedback}
-                )
-            });
-
-            const result = await response.json();
-
-            // Скрываем модальное окно
-            document.getElementById('feedback-modal').style.display = 'none';
-            document.getElementById('modal-overlay').style.display = 'none';
-
-            // Показываем сообщение об успехе или ошибке
-            if (result.status === 'success') {
-                successBox.style.display = 'block';
-                setTimeout(() => successBox.style.display = 'none', 3000);
-            } else {
-                errorBox.className = 'feedback-error';
-                errorBox.textContent = result.message || 'Ошибка при отправке отзыва';
-                errorBox.style.display = 'block';
-                document.querySelector('.modal-buttons').prepend(errorBox);
-                setTimeout(() => errorBox.style.display = 'none', 5000);
-            }
-
-            // Очищаем поля
-            document.getElementById('feedback-email').value = '';
-            document.getElementById('feedback-text').value = '';
-
-        } catch (error) {
-            console.error('Ошибка:', error);
-            alert('Произошла ошибка при отправке отзыва.');
-        }
-    };
-
-
-
-function showCommentForm(messageId) {
-    console.log('Функция showCommentForm вызвана');
-    const commentForm = document.getElementById(`comment-form-${messageId}`);
-    if (commentForm) {
-        if (commentForm.style.display === 'none' || commentForm.style.display === '') {
-            commentForm.style.display = 'flex';
-            commentForm.style.flexDirection = 'column';
-        } else {
-            commentForm.style.display = 'none';
-        }
-    } else {
-        console.log('Форма комментариев не найдена');
-    }
-}
-
-function sendFeedback(messageId, rating) {
-    const comment = rating === 'bad' ? document.getElementById(`comment-${messageId}`).value : '';
-    const csrfToken = getCsrfTokenCommon();
-
-    fetch('/chat/save_users_feedback/', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRFToken': csrfToken
-        },
-        body: JSON.stringify({
-            message_id: messageId,
-            rating: rating,
-            comment: comment
-        })
-    })
-    .then(response => response.json())
-    .then(data => {
-        console.log(data);
-        if (data.status === 'success') {
-            alert('Отзыв успешно отправлен');
-            // Скрыть форму комментария после отправки
-            if (rating === 'bad') {
-                document.getElementById(`comment-form-${messageId}`).style.display = 'none';
-            }
-        } else {
-            alert('Произошла ошибка при отправке отзыва.');
-        }
-    })
-    .catch(error => {
-        console.error('Ошибка:', error);
-        alert('Произошла ошибка при отправке отзыва.');
-    });
-}
-
-window.applyPromoInProfile = function() {
-    const promoCode = document.getElementById('profile-promo-code-input').value.trim();
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-    if (!promoCode) {
-        showPromoErrorInProfile('Введите промокод');
-        return;
-    }
-    if (promoCode !== 'CFU') {
-        showPromoErrorInProfile('Неверный промокод.', false);
-        return;
-    }
-
-    try {
-        fetch(baseUrl + '/users/apply_promo/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': csrfToken
-                },
-                body: JSON.stringify({ promo_code: promoCode })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.status === 'success') {
-                    showPromoErrorInProfile('Промокод активирован!', true);
-                    sessionStorage.setItem('promoCode', promoCode);
-
-                    // Обновляем отображение промокода в профиле
-                    const promoCodeElement = document.getElementById('profile-promo-code');
-                    promoCodeElement.textContent = promoCode;
-
-                    // Очищаем поле ввода
-                    document.getElementById('profile-promo-code-input').value = '';
-                } else {
-                    showPromoErrorInProfile(data.message || 'Ошибка применения промокода. Попробуйте позже.', false);
-                }
-            })
-            .catch(error => {
-                console.error('Ошибка при отправке запроса:', error);
-                showPromoErrorInProfile('Ошибка соединения с сервером. Попробуйте позже.', false);
-            });
-    } catch (error) {
-        console.error('Ошибка при отправке запроса:', error);
-        showPromoErrorInProfile('Ошибка соединения с сервером. Попробуйте позже.', false);
-    }
-}
-
-function showPromoErrorInProfile(message, isSuccess = false) {
-    const errorDiv = document.getElementById('profile-promo-error');
-    errorDiv.textContent = message;
-    if (isSuccess) {
-        errorDiv.className = 'modal-success';
-    } else {
-        errorDiv.className = 'modal-error';
-    }
-    errorDiv.style.display = 'block';
-
-    setTimeout(() => {
-        errorDiv.style.display = 'none';
-    }, 5000);
-}
-
-
-function showWelcomeMessage(chatElement) {
-    if (!chatElement || !(chatElement instanceof HTMLElement)) return;
-
-    // 1. Создаём сообщение
-    const welcomeMsg = document.createElement('div');
-    welcomeMsg.className = 'message assistant';
-    welcomeMsg.innerHTML = `
-        <div class="label">Карманный консультант</div>
-        <div class="message-bubble">
-            Здравствуйте! Задайте ваш юридический вопрос. Сервис работает в тестовом режиме, пожалуйста, перепроверяйте источники.
-        </div>
-    `;
-
-    // 2. Добавляем в начало чата
-    chatElement.prepend(welcomeMsg);
-
-    // 3. Защита от удаления (простая версия)
-    let isLocked = true;
-    const cleanup = () => { isLocked = false; };
-
-    // Авторазблокировка через 5 сек
-    setTimeout(cleanup, 5000);
-
-    // 4. Перехватываем изменения (корректная реализация)
-    const originalInnerHTML = Object.getOwnPropertyDescriptor(
-        Element.prototype, 'innerHTML'
-    );
-
-    Object.defineProperty(chatElement, 'innerHTML', {
-        set: function(value) {
-            if (!isLocked) {
-                originalInnerHTML.set.call(this, value);
-            }
-        },
-        get: function() {
-            return originalInnerHTML.get.call(this);
-        },
-        configurable: true
+    document.querySelectorAll('.new-chat-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            document.getElementById('conversations-panel').classList.remove('visible');
+        });
     });
 
-    // Для отладки
-    console.log('Сообщение добавлено и защищено от перезаписи');
+    document.getElementById('modal-overlay').addEventListener('click', () => {
+        const panel = document.getElementById('conversations-panel');
+        panel.classList.remove('visible');
+    });
+
+
+</script>
+<script>
+    // Закрываем модалки при клике по оверлею
+document.getElementById('modal-overlay').addEventListener('click', () => {
+    // Скрыть все модальные окна
+    document.querySelectorAll('.modal-window, #feedback-modal').forEach(modal => {
+        modal.style.display = 'none';
+    });
+    // Скрыть оверлей
+    document.getElementById('modal-overlay').style.display = 'none';
+});
+
+// Пример функции для показа модалки с оверлеем (если у вас еще нет)
+function showModal(modalId) {
+    document.getElementById(modalId).style.display = 'block';
+    document.getElementById('modal-overlay').style.display = 'block';
 }
-showWelcomeMessage(document.getElementById('chat'));
+
+// Пример функции для скрытия модалки и оверлея
+function hideModal(modalId) {
+    document.getElementById(modalId).style.display = 'none';
+    document.getElementById('modal-overlay').style.display = 'none';
+}
+
+// Для ваших конкретных модалок можно переопределить существующие show/hide функции:
+// Например:
+
+function showFeedbackModal() {
+    showModal('feedback-modal');
+}
+
+function hideFeedback() {
+    hideModal('feedback-modal');
+}
+
+function showProfile() {
+    showModal('profile-modal');
+}
+
+function hideProfile() {
+    hideModal('profile-modal');
+}
+
+function showPro() {
+    showModal('pro-modal');
+}
+
+function hidePro() {
+    hideModal('pro-modal');
+}
+
 </script>
 <style>
+#new-chat-form_mobile, #new-expert-chat-form_mobile {
+    display: none;
+}
+
 .feedback-icon {
   display: inline-flex;
   align-items: center;
@@ -1141,16 +490,94 @@ showWelcomeMessage(document.getElementById('chat'));
   border-radius: 50%;
   cursor: pointer;
   transition: background-color 0.2s ease, transform 0.2s ease;
+  position: relative;
 }
 
 .feedback-icon:hover {
-  background-color: #f0f0f0;
+  background-color: rgba(139, 92, 246, 0.1);
   transform: scale(1.1);
 }
 
 .feedback-icon i {
   font-size: 18px;
   color: #8a8bb7;
+}
+
+.feedback-icon.copy-message {
+  margin-right: 8px;
+}
+
+.feedback-icon.copy-message:hover {
+  background-color: rgba(99, 102, 241, 0.1);
+}
+
+.feedback-icon.copy-message i {
+  color: #8b5cf6;
+}
+
+.feedback-icon.copy-message:hover i {
+  color: #6366f1;
+}
+
+/* Tooltip for copy button */
+.feedback-icon.copy-message::after {
+  content: "Копировать ответ";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(30, 31, 46, 0.95);
+  color: #e2e8f0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  margin-bottom: 5px;
+}
+
+.feedback-icon.copy-message:hover::after {
+  opacity: 1;
+}
+
+
+    @media (max-width: 768px) {
+    #conversations-panel .app-header,
+    #conversations-panel .control-buttons {
+        display: none;
+    }
+
+    #conversations-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 90%;
+        height: 100%;
+        background-color: white;
+        z-index: 9999;
+        display: none;
+        flex-direction: column;
+    }
+
+    #conversations-panel.visible {
+        display: flex;
+    }
+
+    #new-chat-form_mobile {
+        display: block;
+        position: fixed;
+        bottom: 100px;
+        width: 90%;
+    }
+
+    #new-expert-chat-form_mobile {
+        display: block;
+        position: fixed;
+        bottom: 15px;
+        width: 90%;
+    }
 }
 
 </style>
