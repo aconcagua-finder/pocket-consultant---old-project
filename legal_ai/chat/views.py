@@ -58,7 +58,7 @@ def chat_view(request):
         }
         conv_data_json = mark_safe(json.dumps(conv_data))
         conversations_html += f"""
-        <div id="{conv.pk}" class="conversation-item" onclick='loadConversation({conv.pk})'>
+        <div id="{conv.pk}" class="conversation-item">
             <div class="conversation-time">{conv.created_at.strftime('%Y-%m-%d')}</div>
             <div class="conversation-title">{title}</div>
         </div>
@@ -425,7 +425,7 @@ def _build_conversations_html(conversations):
         
         conversations_html += f"""
             <div class="conversation-item" data-id="{conv.id}">
-                <div class="conversation-content" onclick='loadConversation({conv.id})'>
+                <div class="conversation-content">
                     <div class="conversation-title">{title}</div>
                 </div>
                 <div class="conversation-menu-trigger" onclick="event.stopPropagation(); showConversationMenu(event, {conv.id})">

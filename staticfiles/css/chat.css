@@ -74,7 +74,7 @@
        /* Стили для плавных переходов между диалогами */
        #chat {
            position: relative;
-           transition: opacity 0.3s ease-out;
+           /* transition убран - будет только в одном месте */
        }
        
        .conversation-item {
@@ -644,13 +644,13 @@
            overflow-y: auto;  /* Только здесь разрешаем скролл */
            overscroll-behavior: contain;  /* Предотвращаем прокрутку родителя */
            overflow-x: hidden;  /* Предотвращаем горизонтальный скролл */
-           padding: 20px 40px 100px 40px;  /* Увеличиваем нижний padding для input */
-           transition: opacity 0.3s ease;  /* Плавное появление при загрузке старых чатов */
+           padding: 20px 40px 20px 40px;  /* Уменьшаем нижний padding */
+           /* transition убран - переключение диалогов должно быть мгновенным */
            margin-left: 300px;  /* Отступ для боковой панели */
            box-sizing: border-box;
            position: relative;
-           max-height: calc(100vh - 140px);  /* Используем max-height вместо height для лучшего скролла */
-           transition: opacity 0.2s ease;  /* Плавная анимация появления при загрузке диалога */
+           height: calc(100vh - 100px);  /* Фиксированная высота - учитываем форму ввода с padding */
+           scroll-behavior: auto;  /* Отключаем smooth scroll для программного управления */
        }
 
        .message {
@@ -661,10 +661,11 @@
            transform: none;
        }
        
+       /* Отключаем анимации при загрузке диалогов - они вызывают прыжки */
        .message.message-initial {
-           opacity: 0;
-           transform: translateY(20px) scale(0.95);
-           animation: messageSlideIn 0.5s ease forwards;
+           opacity: 1;  /* Сразу видимо */
+           transform: none;  /* Без трансформаций */
+           animation: none;  /* Без анимаций */
        }
        
        .message.animated {
