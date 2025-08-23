@@ -79,9 +79,6 @@ async function fetchWithTimeout(url, options = {}, timeout = 120000) { // Уве
 function displayCitations(citations, messageId) {
     if (!citations || !Array.isArray(citations) || citations.length === 0) return '';
 
-    const maxVisibleSources = 1;
-    const hasMoreSources = citations.length > maxVisibleSources;
-
     // Sources container hidden by default
     let html = `
         <div class="custom-sources-container" id="sources-${messageId}" style="display: none;">
@@ -89,11 +86,11 @@ function displayCitations(citations, messageId) {
             <div class="custom-sources-list">
     `;
 
+    // Show all citations without hiding any
     citations.forEach((citation, index) => {
-        const isHidden = index >= maxVisibleSources;
         const escapedCitation = escapeHtml(citation);
         html += `
-            <div class="custom-source-item ${isHidden ? 'custom-hidden-source' : ''}" id="custom-source-${index + 1}">
+            <div class="custom-source-item" id="custom-source-${index + 1}">
                 <span class="custom-source-number">${index + 1}.</span>
                 <a href="${escapedCitation}" target="_blank" class="custom-source-link">${escapedCitation}</a>
             </div>
@@ -102,15 +99,14 @@ function displayCitations(citations, messageId) {
 
     html += `</div>`;
 
-    if (hasMoreSources) {
-        html += `
-            <div class="custom-show-more">
-                <button class="custom-show-more-btn" onclick="toggleCustomSources(this, ${citations.length})">
-                    Показать все источники (${citations.length})
-                </button>
-            </div>
-        `;
-    }
+    // Add hide button that will toggle visibility
+    html += `
+        <div class="custom-show-more">
+            <button class="custom-show-more-btn" onclick="toggleSourcesDisplay('${messageId}')">
+                Скрыть источники
+            </button>
+        </div>
+    `;
 
     html += `</div>`;
     return html;
@@ -122,32 +118,26 @@ function toggleSourcesDisplay(messageId) {
     if (sourcesContainer) {
         if (sourcesContainer.style.display === 'none') {
             sourcesContainer.style.display = 'block';
+            // Update button text when showing
+            const button = sourcesContainer.querySelector('.custom-show-more-btn');
+            if (button) {
+                button.textContent = 'Скрыть источники';
+            }
         } else {
             sourcesContainer.style.display = 'none';
+            // Don't update button text when hiding as it's inside the hidden container
         }
     }
 }
 
-// Toggle visibility of citation sources
+// Эту функцию можно удалить, так как теперь используется toggleSourcesDisplay для всех операций
+// Оставляем пустую функцию на случай если где-то еще есть вызовы
 function toggleCustomSources(button, totalCount) {
+    // Deprecated - теперь используется toggleSourcesDisplay
     const container = button.closest('.custom-sources-container');
-    const hiddenSources = container.querySelectorAll('.custom-hidden-source');
-
-    // Проверяем реальное computed значение display первого скрытого элемента
-    const isCurrentlyHidden = window.getComputedStyle(hiddenSources[0]).display === 'none';
-    
-    if (isCurrentlyHidden) {
-        // Show sources
-        hiddenSources.forEach(source => {
-            source.style.display = 'flex';
-        });
-        button.textContent = 'Скрыть дополнительные источники';
-    } else {
-        // Hide sources
-        hiddenSources.forEach(source => {
-            source.style.display = 'none';
-        });
-        button.textContent = `Показать все источники (${totalCount})`;
+    if (container) {
+        const messageId = container.id.replace('sources-', '');
+        toggleSourcesDisplay(messageId);
     }
 }
 
@@ -161,13 +151,14 @@ window.scrollToCustomSource = function(num) {
         return false;
     }
     
-    // Show hidden sources if needed
-    if (sourceElement.classList.contains('custom-hidden-source') && 
-        sourceElement.style.display !== 'flex') {
-        const container = sourceElement.closest('.custom-sources-container');
-        const button = container?.querySelector('.custom-show-more-btn');
+    // Show sources container if it's hidden
+    const container = sourceElement.closest('.custom-sources-container');
+    if (container && container.style.display === 'none') {
+        container.style.display = 'block';
+        // Update button text when showing
+        const button = container.querySelector('.custom-show-more-btn');
         if (button) {
-            button.click();
+            button.textContent = 'Скрыть источники';
         }
     }
     
@@ -185,6 +176,8 @@ window.scrollToCustomSource = function(num) {
 
 // Функция повтора последнего сообщения
 window.retryLastMessage = function() {
+    console.log('Retry called. Current messages:', currentMessages);
+    
     // Удаляем сообщение об ошибке
     const errorMessage = document.querySelector('.error-message');
     if (errorMessage) {
@@ -195,9 +188,7 @@ window.retryLastMessage = function() {
     if (currentMessages.length > 0 && currentMessages[currentMessages.length - 1].role === 'user') {
         // Берём последнее пользовательское сообщение
         const lastUserMessage = currentMessages[currentMessages.length - 1].content;
-        
-        // НЕ удаляем сообщение из массива, чтобы не потерять контекст диалога
-        // currentMessages.pop(); // УБИРАЕМ эту строку
+        console.log('Retrying with message:', lastUserMessage);
         
         // Удаляем последнее сообщение пользователя из DOM, чтобы не было дубликата
         const chatMessages = document.querySelectorAll('#chat .message.human');
@@ -211,6 +202,8 @@ window.retryLastMessage = function() {
         // Отправляем заново с сохранением conversation_id
         document.getElementById('message').value = lastUserMessage;
         sendMessage(new Event('submit'));
+    } else {
+        console.warn('No user message to retry. Messages:', currentMessages);
     }
 }
 
@@ -997,7 +990,7 @@ async function sendMessage(event) {
                                 <path d="m21 21-4.35-4.35"></path>
                             </svg>
                         </span>
-                        <span class="sources-text">Источники (${citations.length})</span>
+                        <span class="sources-text">Источники (${data.citations.length})</span>
                     </span>
                     ` : ''}
                     <div id="comment-form-${messageId}" style="display:none;">
@@ -1697,6 +1690,61 @@ window.showCommentForm =  function showCommentForm(messageId) {
         const form = document.querySelector('form');
         return form.querySelector('[name="csrfmiddlewaretoken"]').value;
     }
+
+// Copy table to clipboard
+window.copyTableToClipboard = function(tableId) {
+    const tableContainer = document.querySelector(`[data-table-id="${tableId}"]`);
+    if (!tableContainer) {
+        console.error('Table not found:', tableId);
+        return;
+    }
+    
+    const table = tableContainer.querySelector('table');
+    if (!table) {
+        console.error('Table element not found in container');
+        return;
+    }
+    
+    // Convert table to text format
+    let tableText = '';
+    const rows = table.querySelectorAll('tr');
+    
+    rows.forEach((row, rowIndex) => {
+        const cells = row.querySelectorAll('th, td');
+        const rowText = Array.from(cells).map(cell => cell.textContent.trim()).join('\t');
+        tableText += rowText + '\n';
+    });
+    
+    // Copy to clipboard
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(tableText)
+            .then(() => {
+                // Update button to show success
+                const button = tableContainer.parentElement.querySelector('.table-copy-button');
+                if (button) {
+                    const originalHtml = button.innerHTML;
+                    button.classList.add('copied');
+                    button.innerHTML = `
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <span>Скопировано!</span>
+                    `;
+                    
+                    setTimeout(() => {
+                        button.classList.remove('copied');
+                        button.innerHTML = originalHtml;
+                    }, 2000);
+                }
+            })
+            .catch(err => {
+                console.error('Failed to copy table:', err);
+                fallbackCopyTextToClipboard(tableText);
+            });
+    } else {
+        fallbackCopyTextToClipboard(tableText);
+    }
+}
 
 // Copy message to clipboard
 function copyMessageToClipboard(messageId, messageText) {

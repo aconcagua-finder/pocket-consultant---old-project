@@ -1425,14 +1425,27 @@
     }
 }
 
+@keyframes highlightPulse {
+    0% {
+        background-color: transparent;
+    }
+    50% {
+        background-color: rgba(167, 139, 250, 0.2);
+        box-shadow: 0 0 10px rgba(167, 139, 250, 0.3);
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
 /* Текст "Источники" */
 .sources-text {
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: 'Montserrat', sans-serif;
     font-weight: 300;
-    font-size: 13px;
-    color: #9ca3af;
+    font-size: 12px;
+    color: #7c8491;
     transition: color 0.2s ease, opacity 0.2s ease;
-    opacity: 0.85;
+    opacity: 1;
     user-select: none;
     white-space: nowrap;
     line-height: 1;
@@ -1441,6 +1454,113 @@
     vertical-align: middle;
     position: relative;
     top: -1px;
+}
+
+/* Hover эффект для группы источников */
+.sources-button-group:hover .sources-text {
+    color: #a78bfa;
+    opacity: 0.95;
+}
+
+.sources-button-group:hover .feedback-icon.sources-icon {
+    color: #a78bfa;
+}
+
+/* Стили для таблиц в сообщениях */
+.message-bubble table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 16px 0;
+    background: rgba(30, 31, 41, 0.6);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    font-size: 14px;
+}
+
+.message-bubble th {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.15));
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: #e2e8f0;
+    border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+    white-space: nowrap;
+}
+
+.message-bubble td {
+    padding: 12px 16px;
+    color: #cbd5e1;
+    border-bottom: 1px solid rgba(71, 85, 105, 0.3);
+    vertical-align: top;
+}
+
+.message-bubble tr:last-child td {
+    border-bottom: none;
+}
+
+.message-bubble tr:hover td {
+    background: rgba(99, 102, 241, 0.05);
+    transition: background 0.2s ease;
+}
+
+/* Контейнер для таблицы с кнопкой копирования */
+.table-container {
+    position: relative;
+    margin: 16px 0;
+}
+
+.table-copy-button {
+    position: absolute;
+    bottom: -32px;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: rgba(30, 31, 41, 0.8);
+    border: 1px solid rgba(71, 85, 105, 0.4);
+    border-radius: 6px;
+    color: #9ca3af;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    opacity: 0.7;
+}
+
+.table-copy-button:hover {
+    opacity: 1;
+    background: rgba(99, 102, 241, 0.1);
+    border-color: rgba(99, 102, 241, 0.3);
+    color: #a78bfa;
+}
+
+.table-copy-button svg {
+    width: 14px;
+    height: 14px;
+}
+
+.table-copy-button.copied {
+    color: #10b981;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+/* Адаптивность для мобильных */
+@media (max-width: 768px) {
+    .message-bubble table {
+        font-size: 12px;
+    }
+    
+    .message-bubble th,
+    .message-bubble td {
+        padding: 8px 12px;
+    }
+    
+    .table-copy-button {
+        font-size: 11px;
+        padding: 4px 8px;
+    }
 }
 
 /* Убираем дефолтные стили button */
