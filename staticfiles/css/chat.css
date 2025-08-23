@@ -1289,10 +1289,44 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-right: 12px;
-    padding: 4px;
+    margin-right: 0;
+    padding: 6px;
     border-radius: 6px;
     color: #9ca3af;
+    position: relative;
+}
+
+/* Красивые тултипы */
+.feedback-icon[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(17, 24, 39, 0.95);
+    color: #e5e7eb;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    margin-bottom: 6px;
+    z-index: 1000;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+.feedback-icon[data-tooltip]:hover::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: rgba(17, 24, 39, 0.95);
+    margin-bottom: -4px;
+    z-index: 1000;
+    pointer-events: none;
 }
 
 .feedback-icon:hover {
@@ -1322,8 +1356,15 @@
 .feedback-form {
     margin-top: 10px;
     display: flex;
-    gap: 10px;
+    gap: 4px;
     align-items: center;
+}
+
+/* Мобильные устройства */
+@media (max-width: 768px) {
+    .feedback-form {
+        gap: 6px;
+    }
 }
 
 .feedback-form textarea {

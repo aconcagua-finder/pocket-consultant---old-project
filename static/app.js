@@ -554,18 +554,18 @@ function addMessageToChat(pk, message, citations, sender) {
         if (bubble) {
             bubble.insertAdjacentHTML('afterend', `
             <div class="feedback-form">
-                <span class="feedback-icon copy-message" onclick="copyMessageToClipboard('${pk}', '${escapeHtml(message).replace(/'/g, "\\'").replace(/\n/g, "\\n")}')" title="Копировать">
+                <span class="feedback-icon copy-message" onclick="copyMessageToClipboard('${pk}', '${escapeHtml(message).replace(/'/g, "\\'").replace(/\n/g, "\\n")}')" data-tooltip="Копировать ответ">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                         <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                     </svg>
                 </span>
-                <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')" title="Полезный ответ">
+                <span class="feedback-icon thumbs-up" onclick="sendFeedback('${pk}', 'good')" data-tooltip="Ответ полезен">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
                     </svg>
                 </span>
-                <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')" title="Неполезный ответ">
+                <span class="feedback-icon thumbs-down" onclick="showCommentForm('${pk}')" data-tooltip="Ответ не полезен">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
                     </svg>
@@ -950,18 +950,18 @@ async function sendMessage(event) {
                 <div class="message-bubble">${formatMessage(responseContent)}</div>
                 ${!shouldHideSources && data.citations?.length > 0 ? displayCitations(data.citations) : ''}
                 <div class="feedback-form">
-                    <span class="feedback-icon copy-message" onclick="copyMessageToClipboard('${messageId}', '${responseContent.replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/"/g, "&quot;")}')" title="Копировать">
+                    <span class="feedback-icon copy-message" onclick="copyMessageToClipboard('${messageId}', '${responseContent.replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/"/g, "&quot;")}')" data-tooltip="Копировать ответ">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                             <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                         </svg>
                     </span>
-                    <span class="feedback-icon thumbs-up" onclick="sendFeedback('${messageId}', 'good')" title="Полезный ответ">
+                    <span class="feedback-icon thumbs-up" onclick="sendFeedback('${messageId}', 'good')" data-tooltip="Ответ полезен">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
                         </svg>
                     </span>
-                    <span class="feedback-icon thumbs-down" onclick="showCommentForm('${messageId}')" title="Неполезный ответ">
+                    <span class="feedback-icon thumbs-down" onclick="showCommentForm('${messageId}')" data-tooltip="Ответ не полезен">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
                         </svg>
