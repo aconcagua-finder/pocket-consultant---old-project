@@ -1288,16 +1288,24 @@
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
+    background: transparent !important;
+    border: none !important;
     justify-content: center;
-    margin-right: 0;
+    margin: 0; /* Убираем все отступы */
     padding: 6px;
-    border-radius: 6px;
+    border-radius: 0;
     color: #9ca3af;
     position: relative;
+    /* Важно для правильного выравнивания всех элементов */
+    vertical-align: middle;
+    line-height: 1;
+    /* Убираем различия между button и span */
+    font-size: inherit;
+    font-family: inherit;
 }
 
 /* Красивые тултипы */
-.feedback-icon[data-tooltip]:hover::after {
+.feedback-icon[data-tooltip]:not(.sources-toggle):hover::after {
     content: attr(data-tooltip);
     position: absolute;
     bottom: 100%;
@@ -1316,7 +1324,7 @@
     font-family: system-ui, -apple-system, sans-serif;
 }
 
-.feedback-icon[data-tooltip]:hover::before {
+.feedback-icon[data-tooltip]:not(.sources-toggle):hover::before {
     content: '';
     position: absolute;
     bottom: 100%;
@@ -1331,8 +1339,9 @@
 
 .feedback-icon:hover {
     opacity: 1;
-    background-color: rgba(255, 255, 255, 0.1);
     color: #e5e7eb;
+    background: transparent !important;
+    border-radius: 0 !important;
 }
 
 .feedback-icon svg {
@@ -1353,17 +1362,151 @@
     color: #3b82f6;
 }
 
+/* Стили для кнопки "Источники" */
+.sources-button-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sources-button-group:hover .feedback-icon.sources-icon {
+    opacity: 1;
+    color: #a78bfa;
+}
+
+.sources-button-group:hover .sources-text {
+    color: #a78bfa;
+    opacity: 1;
+}
+
+.feedback-icon.sources-icon:hover {
+    color: #a78bfa;
+}
+
+/* Специальный тултип для кнопки источников */
+.feedback-icon.sources-icon[data-tooltip]:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(17, 24, 39, 0.95);
+    color: #e5e7eb;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 1000;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    font-family: system-ui, -apple-system, sans-serif;
+    opacity: 0;
+    animation: tooltipFadeIn 0.2s ease-in-out forwards;
+}
+
+.feedback-icon.sources-icon[data-tooltip]:hover::before {
+    content: '';
+    position: absolute;
+    bottom: calc(100% + 3px);
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: rgba(17, 24, 39, 0.95);
+    z-index: 1000;
+    opacity: 0;
+    animation: tooltipFadeIn 0.2s ease-in-out forwards;
+}
+
+@keyframes tooltipFadeIn {
+    to {
+        opacity: 1;
+    }
+}
+
+/* Текст "Источники" */
+.sources-text {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-weight: 300;
+    font-size: 13px;
+    color: #9ca3af;
+    transition: color 0.2s ease, opacity 0.2s ease;
+    opacity: 0.85;
+    user-select: none;
+    white-space: nowrap;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+}
+
+/* Убираем дефолтные стили button */
+button.feedback-icon {
+    border: none !important;
+    background: transparent !important;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: 1;
+    width: auto !important;
+    height: auto !important;
+    border-radius: 0 !important;
+    margin: 0;
+    padding: 6px; /* Явно указываем padding как у span элементов */
+    text-align: center;
+    vertical-align: middle;
+    /* Сбрасываем стили button до базовых */
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    /* Убеждаемся что button ведет себя как inline-flex элемент */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Focus стили для доступности */
+button.feedback-icon:focus-visible {
+    outline: 2px solid #8b5cf6;
+    outline-offset: 2px;
+}
+
+/* Hover состояние button */
+button.feedback-icon:hover {
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+}
+
+/* Активное состояние кнопки */
+button.feedback-icon:active {
+    transform: scale(0.95);
+    background: transparent !important;
+}
+
+
 .feedback-form {
     margin-top: 10px;
     display: flex;
-    gap: 4px;
+    gap: 8px; /* Увеличиваем отступ между элементами для лучшей читаемости */
     align-items: center;
+    flex-wrap: wrap; /* Позволяем переносить элементы на новую строку на маленьких экранах */
+    /* Важно: убеждаемся что все дочерние элементы выравниваются по базовой линии */
+    line-height: 0;
 }
 
 /* Мобильные устройства */
 @media (max-width: 768px) {
     .feedback-form {
         gap: 6px;
+    }
+    
+    /* Адаптация кнопки источников для мобильных */
+    .sources-text {
+        font-size: 12px;
+        font-weight: 300;
     }
 }
 

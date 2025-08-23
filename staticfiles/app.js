@@ -76,15 +76,15 @@ async function fetchWithTimeout(url, options = {}, timeout = 120000) { // Уве
 }
 
 // Display citations with collapsible list
-function displayCitations(citations) {
+function displayCitations(citations, messageId) {
     if (!citations || !Array.isArray(citations) || citations.length === 0) return '';
 
     const maxVisibleSources = 1;
     const hasMoreSources = citations.length > maxVisibleSources;
 
-    // Use original styling for better look
+    // Sources container hidden by default
     let html = `
-        <div class="custom-sources-container">
+        <div class="custom-sources-container" id="sources-${messageId}" style="display: none;">
             <div class="custom-sources-title">Источники информации:</div>
             <div class="custom-sources-list">
     `;
@@ -114,6 +114,18 @@ function displayCitations(citations) {
 
     html += `</div>`;
     return html;
+}
+
+// Toggle visibility of sources container
+function toggleSourcesDisplay(messageId) {
+    const sourcesContainer = document.getElementById(`sources-${messageId}`);
+    if (sourcesContainer) {
+        if (sourcesContainer.style.display === 'none') {
+            sourcesContainer.style.display = 'block';
+        } else {
+            sourcesContainer.style.display = 'none';
+        }
+    }
 }
 
 // Toggle visibility of citation sources
@@ -544,9 +556,9 @@ function addMessageToChat(pk, message, citations, sender) {
             }
         }
         
-        // Add citations after rendering
+        // Add citations after rendering (hidden by default)
         if (!shouldHideSources && citations && citations.length > 0 && bubble) {
-            const citationsHtml = displayCitations(citations);
+            const citationsHtml = displayCitations(citations, pk);
             bubble.insertAdjacentHTML('afterend', citationsHtml);
         }
         
@@ -570,6 +582,17 @@ function addMessageToChat(pk, message, citations, sender) {
                         <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
                     </svg>
                 </span>
+                ${citations && citations.length > 0 ? `
+                <span class="sources-button-group" onclick="toggleSourcesDisplay('${pk}')" style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                    <span class="feedback-icon sources-icon" data-tooltip="Показать источники">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.35-4.35"></path>
+                        </svg>
+                    </span>
+                    <span class="sources-text">Источники (${citations.length})</span>
+                </span>
+                ` : ''}
                 <div id="comment-form-${pk}" style="display:none;">
                     <textarea id="comment-${pk}" placeholder="Введите комментарий..."></textarea>
                     <button onclick="sendFeedback('${pk}', 'bad')">Отправить</button>
@@ -948,7 +971,7 @@ async function sendMessage(event) {
             <div class="message assistant">
                 <div class="label">Карманный консультант</div>
                 <div class="message-bubble">${formatMessage(responseContent)}</div>
-                ${!shouldHideSources && data.citations?.length > 0 ? displayCitations(data.citations) : ''}
+                ${!shouldHideSources && data.citations?.length > 0 ? displayCitations(data.citations, messageId) : ''}
                 <div class="feedback-form">
                     <span class="feedback-icon copy-message" onclick="copyMessageToClipboard('${messageId}', '${responseContent.replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/"/g, "&quot;")}')" data-tooltip="Копировать ответ">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -966,6 +989,17 @@ async function sendMessage(event) {
                             <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
                         </svg>
                     </span>
+                    ${data.citations && data.citations.length > 0 ? `
+                    <span class="sources-button-group" onclick="toggleSourcesDisplay('${messageId}')" style="display: inline-flex; align-items: center; gap: 4px; cursor: pointer;">
+                        <span class="feedback-icon sources-icon" data-tooltip="Показать источники">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                        </span>
+                        <span class="sources-text">Источники (${citations.length})</span>
+                    </span>
+                    ` : ''}
                     <div id="comment-form-${messageId}" style="display:none;">
                         <textarea id="comment-${messageId}" placeholder="Введите комментарий..."></textarea>
                         <button onclick="sendFeedback('${messageId}', 'bad')">Отправить</button>

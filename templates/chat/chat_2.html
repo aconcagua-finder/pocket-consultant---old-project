@@ -480,66 +480,7 @@ function hidePro() {
     display: none;
 }
 
-.feedback-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
-  position: relative;
-}
-
-.feedback-icon:hover {
-  background-color: rgba(139, 92, 246, 0.1);
-  transform: scale(1.1);
-}
-
-.feedback-icon i {
-  font-size: 18px;
-  color: #8a8bb7;
-}
-
-.feedback-icon.copy-message {
-  margin-right: 8px;
-}
-
-.feedback-icon.copy-message:hover {
-  background-color: rgba(99, 102, 241, 0.1);
-}
-
-.feedback-icon.copy-message i {
-  color: #8b5cf6;
-}
-
-.feedback-icon.copy-message:hover i {
-  color: #6366f1;
-}
-
-/* Tooltip for copy button */
-.feedback-icon.copy-message::after {
-  content: "Копировать ответ";
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(30, 31, 46, 0.95);
-  color: #e2e8f0;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-  margin-bottom: 5px;
-}
-
-.feedback-icon.copy-message:hover::after {
-  opacity: 1;
-}
+/* Удалены встроенные стили для .feedback-icon - используются стили из chat.css */
 
 
     @media (max-width: 768px) {
