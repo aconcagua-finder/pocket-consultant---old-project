@@ -1,0 +1,464 @@
+/* ================================================================
+   ChatGPT-Style Input Form - Dark Theme
+   Готовые стили для интеграции в проект
+   ================================================================ */
+
+/* Переменные для формы ввода */
+:root {
+    --input-bg: #2D2E3F;
+    --input-border: #3F4051;
+    --input-focus-border: #6366F1;
+    --input-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    --input-focus-shadow: 0 0 0 1px #6366F1, 0 0 20px rgba(99, 102, 241, 0.15);
+}
+
+/* ====== ОСНОВНАЯ СТРУКТУРА ====== */
+
+/* Контейнер формы ввода - фиксированный внизу */
+.chatgpt-input-container {
+    position: fixed;
+    bottom: 0;
+    left: 320px; /* Учитываем боковую панель */
+    right: 0;
+    background: linear-gradient(to top, var(--background) 70%, transparent);
+    padding: 20px 20px 24px;
+    z-index: 100;
+    transition: all 0.3s ease;
+}
+
+/* Внутренний контейнер с максимальной шириной */
+.chatgpt-input-wrapper {
+    max-width: 768px;
+    margin: 0 auto;
+    position: relative;
+}
+
+/* Основная форма ввода */
+.chatgpt-input-form {
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    box-shadow: var(--input-shadow);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+/* Эффект фокуса на форме */
+.chatgpt-input-form:focus-within {
+    border-color: var(--input-focus-border);
+    box-shadow: var(--input-shadow), var(--input-focus-shadow);
+    transform: translateY(-2px);
+}
+
+/* ====== TEXTAREA ====== */
+
+.chatgpt-textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+    min-height: 24px;
+    max-height: 200px;
+    overflow-y: auto;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    padding: 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--secondary) transparent;
+}
+
+.chatgpt-textarea::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chatgpt-textarea::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chatgpt-textarea::-webkit-scrollbar-thumb {
+    background: var(--secondary);
+    border-radius: 3px;
+}
+
+.chatgpt-textarea::-webkit-scrollbar-thumb:hover {
+    background: var(--secondary-dark);
+}
+
+.chatgpt-textarea::placeholder {
+    color: var(--text-dim);
+    opacity: 0.8;
+}
+
+/* ====== КНОПКА ОТПРАВКИ ====== */
+
+.chatgpt-send-button {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--primary);
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+    position: relative;
+}
+
+.chatgpt-send-button:hover:not(:disabled) {
+    background: var(--primary-dark);
+    transform: scale(1.05);
+}
+
+.chatgpt-send-button:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.chatgpt-send-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: var(--secondary);
+}
+
+.chatgpt-send-button svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 0.2s ease;
+}
+
+.chatgpt-send-button:hover:not(:disabled) svg {
+    transform: translateX(2px);
+}
+
+/* ====== ДОПОЛНИТЕЛЬНЫЕ ДЕЙСТВИЯ ====== */
+
+.chatgpt-input-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.chatgpt-action-button {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.chatgpt-action-button:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+}
+
+.chatgpt-action-button svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* ====== СЧЕТЧИК СИМВОЛОВ ====== */
+
+.chatgpt-char-counter {
+    position: absolute;
+    bottom: -20px;
+    right: 0;
+    font-size: 11px;
+    color: var(--text-dim);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+}
+
+.chatgpt-input-form:focus-within .chatgpt-char-counter {
+    opacity: 1;
+}
+
+.chatgpt-char-counter.warning {
+    color: #F59E0B;
+}
+
+.chatgpt-char-counter.error {
+    color: #EF4444;
+}
+
+/* ====== ИНДИКАТОР НАБОРА ====== */
+
+.chatgpt-typing-indicator {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    background: var(--secondary-dark);
+    border-radius: 18px;
+    position: absolute;
+    bottom: 100%;
+    left: 16px;
+    margin-bottom: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.chatgpt-typing-indicator.active {
+    display: flex;
+    animation: fadeIn 0.2s ease;
+}
+
+.typing-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--primary);
+    animation: typingAnimation 1.4s infinite;
+}
+
+.typing-dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typingAnimation {
+    0%, 60%, 100% {
+        transform: translateY(0);
+        opacity: 0.7;
+    }
+    30% {
+        transform: translateY(-10px);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ====== СОСТОЯНИЯ И АНИМАЦИИ ====== */
+
+/* Анимация появления формы */
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.chatgpt-input-container {
+    animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Пульсация при отправке */
+@keyframes sendPulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgba(99, 102, 241, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+    }
+}
+
+.chatgpt-send-button.sending {
+    animation: sendPulse 0.5s ease;
+}
+
+/* ====== МОБИЛЬНАЯ АДАПТАЦИЯ ====== */
+
+@media (max-width: 768px) {
+    .chatgpt-input-container {
+        left: 0;
+        padding: 12px 12px 16px;
+        padding-bottom: env(safe-area-inset-bottom, 16px); /* Для iPhone X+ */
+    }
+
+    .chatgpt-input-form {
+        padding: 10px 12px;
+        border-radius: 10px;
+    }
+
+    .chatgpt-textarea {
+        font-size: 16px; /* Предотвращает зум на iOS */
+    }
+
+    .chatgpt-send-button {
+        width: 30px;
+        height: 30px;
+    }
+
+    .chatgpt-action-button {
+        width: 26px;
+        height: 26px;
+    }
+
+    .chatgpt-char-counter {
+        bottom: -18px;
+        font-size: 10px;
+    }
+}
+
+/* ====== ТЕМЫ И ВАРИАЦИИ ====== */
+
+/* Компактная версия */
+.chatgpt-input-form.compact {
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+.chatgpt-input-form.compact .chatgpt-textarea {
+    font-size: 14px;
+}
+
+.chatgpt-input-form.compact .chatgpt-send-button {
+    width: 28px;
+    height: 28px;
+}
+
+/* Версия без дополнительных действий */
+.chatgpt-input-form.minimal .chatgpt-input-actions {
+    display: none;
+}
+
+/* Прозрачная версия */
+.chatgpt-input-form.transparent {
+    background: rgba(45, 46, 63, 0.8);
+    backdrop-filter: blur(10px);
+}
+
+/* ====== ИНТЕГРАЦИЯ С СУЩЕСТВУЮЩИМ ПРОЕКТОМ ====== */
+
+/* Переопределение существующих стилей */
+.input-container.chatgpt-style {
+    /* Удаляем старые стили */
+    all: unset;
+    /* Применяем новые */
+    position: fixed;
+    bottom: 0;
+    left: 320px;
+    right: 0;
+    padding: 20px;
+    background: linear-gradient(to top, var(--background) 70%, transparent);
+    z-index: 100;
+}
+
+/* Адаптация под существующую структуру */
+.input-container.chatgpt-style .input-row {
+    max-width: 768px;
+    margin: 0 auto;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    box-shadow: var(--input-shadow);
+}
+
+.input-container.chatgpt-style #message {
+    all: unset;
+    flex: 1;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    font-family: inherit;
+}
+
+.input-container.chatgpt-style .send-button {
+    all: unset;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+/* ====== ДОПОЛНИТЕЛЬНЫЕ ЭЛЕМЕНТЫ ====== */
+
+/* Предложения и подсказки */
+.chatgpt-suggestions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.chatgpt-suggestion {
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--input-border);
+    border-radius: 16px;
+    color: var(--text-dim);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.chatgpt-suggestion:hover {
+    background: rgba(99, 102, 241, 0.1);
+    border-color: var(--primary);
+    color: var(--text);
+}
+
+/* Индикатор голосового ввода */
+.voice-input-indicator {
+    position: absolute;
+    right: 50px;
+    bottom: 50%;
+    transform: translateY(50%);
+    width: 24px;
+    height: 24px;
+    display: none;
+}
+
+.voice-input-indicator.active {
+    display: block;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 1;
+        transform: translateY(50%) scale(1);
+    }
+    50% {
+        opacity: 0.6;
+        transform: translateY(50%) scale(1.1);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(50%) scale(1);
+    }
+}

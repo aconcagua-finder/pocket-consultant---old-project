@@ -124,18 +124,23 @@
         </div>
 
         <div id="chat"></div>
-        <div id="chat-form" class="input-container">
-            <form onsubmit="return false;">
-                <div class="input-row">
+        <div id="chat-form" class="chatgpt-input-container">
+            <div class="chatgpt-input-wrapper">
+                <form class="chatgpt-input-form" onsubmit="return false;">
                     {% csrf_token %}
-                    <input type="text" id="message" placeholder="Задайте ваш юридический вопрос..." value=""
-                           maxlength="60000">
-                    <button onclick="sendMessage(event)" class="send-button">
-                        <span class="button-text">Отправить</span>
-                        <img src="{% static 'images/send-message.png' %}" alt="filled-sent" class="send-icon">
+                    <textarea 
+                        id="message" 
+                        class="chatgpt-textarea"
+                        placeholder="Задайте юридический вопрос" 
+                        maxlength="60000"
+                        rows="1"></textarea>
+                    <button type="button" onclick="sendMessage(event)" class="chatgpt-send-button" id="send-button">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7 11L12 6L17 11M12 18V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
                     </button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
 
         <div class="modal-overlay" id="modal-overlay"></div>

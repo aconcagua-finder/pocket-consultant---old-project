@@ -744,6 +744,12 @@ function processConversationData(chatId, data, chat) {
                 addMessageToChat(msg.pk, msg.content, msg.citations, msg.is_user ? 'human' : 'assistant');
             });
             
+            // Меняем плейсхолдер если есть сообщения
+            const messageInput = document.getElementById('message');
+            if (messageInput && data.messages.length > 0) {
+                messageInput.placeholder = 'Ответить консультанту';
+            }
+            
             console.log('✅ Все сообщения добавлены, в чате сейчас:', chat.children.length, 'элементов');
             console.log('📏 Новая высота контента:', chat.scrollHeight);
             
@@ -817,6 +823,12 @@ function startNewChat(is_expert_chat) {
     currentConversationId = null;
     currentMessages = [];
     
+    // Сбрасываем плейсхолдер на начальный
+    const messageInput = document.getElementById('message');
+    if (messageInput) {
+        messageInput.placeholder = 'Задайте юридический вопрос';
+    }
+    
     // Reset animation flags for new chat
     isInitialLoad = true;
     messagesLoaded = 0;
@@ -861,6 +873,13 @@ async function sendMessage(event) {
     });
 
     messageInput.blur();
+    
+    // Блокируем кнопку отправки на время обработки
+    const sendButton = document.querySelector('.chatgpt-send-button');
+    if (sendButton) {
+        sendButton.disabled = true;
+    }
+    
     const chat = document.getElementById('chat');
     chat.innerHTML += `
         <div class="message human">
@@ -870,6 +889,12 @@ async function sendMessage(event) {
     `;
     currentMessages.push({ role: 'user', content: message });
     messageInput.value = '';
+    // Сброс высоты textarea для новой формы
+    if (messageInput.tagName === 'TEXTAREA') {
+        messageInput.style.height = '24px';
+        // Меняем плейсхолдер после первого сообщения
+        messageInput.placeholder = 'Ответить консультанту';
+    }
     scrollToBottom();
     
     // Disable initial animations after first user interaction
@@ -946,6 +971,12 @@ async function sendMessage(event) {
 
         clearInterval(typingInterval);
         document.getElementById('typing')?.remove();
+        
+        // Разблокируем кнопку отправки
+        const sendBtn = document.querySelector('.chatgpt-send-button');
+        if (sendBtn) {
+            sendBtn.disabled = false;
+        }
 
         const assistantMessage = {
             role: 'assistant',
@@ -1012,6 +1043,12 @@ async function sendMessage(event) {
         
         clearInterval(typingInterval);
         document.getElementById('typing')?.remove();
+        
+        // Разблокируем кнопку отправки
+        const sendBtn = document.querySelector('.chatgpt-send-button');
+        if (sendBtn) {
+            sendBtn.disabled = false;
+        }
         
         let errorMessage = 'Произошла ошибка при отправке сообщения.';
         let errorDetails = '';
@@ -1097,12 +1134,45 @@ async function updateConversationsList() {
     }
 }
 
-document.getElementById('message').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') sendMessage();
-});
+// ====== НОВАЯ ФУНКЦИОНАЛЬНОСТЬ ДЛЯ ChatGPT-STYLE ФОРМЫ ======
 
-// Добавляем обработчик для кнопки отправки
-document.querySelector('.send-button').addEventListener('click', sendMessage);
+// Функция авто-ресайза textarea
+function autoResizeTextarea(textarea) {
+    // Сбрасываем высоту чтобы получить правильный scrollHeight
+    textarea.style.height = '24px';
+    // Устанавливаем новую высоту если контент больше
+    if (textarea.scrollHeight > 24) {
+        textarea.style.height = Math.min(textarea.scrollHeight, 200) + 'px';
+    }
+}
+
+// Инициализация textarea при загрузке
+const messageTextarea = document.getElementById('message');
+if (messageTextarea) {
+    // Авто-ресайз при вводе текста
+    messageTextarea.addEventListener('input', function() {
+        autoResizeTextarea(this);
+    });
+    
+    // Обработка Enter для отправки (Shift+Enter для новой строки)
+    messageTextarea.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage(e);
+        }
+    });
+    
+    // Сброс высоты после отправки
+    messageTextarea.addEventListener('message-sent', function() {
+        this.style.height = 'auto';
+    });
+}
+
+// Обработчик для кнопки отправки
+const sendButton = document.querySelector('.chatgpt-send-button');
+if (sendButton) {
+    sendButton.addEventListener('click', sendMessage);
+}
 
 // Удалено - дублирующий обработчик
 

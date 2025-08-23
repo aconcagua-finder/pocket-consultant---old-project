@@ -644,12 +644,13 @@
            overflow-y: auto;  /* Только здесь разрешаем скролл */
            overscroll-behavior: contain;  /* Предотвращаем прокрутку родителя */
            overflow-x: hidden;  /* Предотвращаем горизонтальный скролл */
-           padding: 20px 40px 20px 40px;  /* Уменьшаем нижний padding */
+           padding: 20px 40px 90px 40px;  /* Увеличиваем нижний padding чтобы контент не врезался в форму */
            /* transition убран - переключение диалогов должно быть мгновенным */
            margin-left: 300px;  /* Отступ для боковой панели */
            box-sizing: border-box;
            position: relative;
-           height: calc(100vh - 100px);  /* Фиксированная высота - учитываем форму ввода с padding */
+           height: calc(100vh - 105px);  /* Фиксированная высота чата с учетом формы ввода */
+           margin-bottom: 5px; /* Небольшой отступ снизу */
            scroll-behavior: auto;  /* Отключаем smooth scroll для программного управления */
        }
 
@@ -799,34 +800,138 @@
            border-radius: 8px;
        }
 
-       .input-container {
+       /* ====== НОВАЯ ФОРМА ВВОДА В СТИЛЕ ChatGPT ====== */
+       
+       /* Главный контейнер формы - фиксированный внизу */
+       .chatgpt-input-container {
            position: fixed;
            bottom: 0;
            left: 320px;
            right: 0;
-           padding: 20px;
-           background: linear-gradient(to top, var(--background) 80%, transparent);
-           backdrop-filter: blur(10px);
-           z-index: 2;
-           box-sizing: border-box;
-       }
-
-       #message {
-           background: var(--secondary);
-           color: var(--text);
-           border: 2px solid transparent;
-           border-radius: 12px;
-           padding: 12px;
-           font-size: 15px;
+           background: transparent; /* Полностью прозрачный фон */
+           padding: 20px 20px 24px;
+           z-index: 100;
            transition: all 0.3s ease;
-           width: calc(100% - 120px);
-           margin-right: 10px;
        }
 
-       #message:focus {
-           outline: none;
+       /* Внутренний контейнер с максимальной шириной */
+       .chatgpt-input-wrapper {
+           max-width: 768px;
+           margin: 0 auto;
+           position: relative;
+       }
+
+       /* Основная форма ввода с парящим эффектом */
+       .chatgpt-input-form {
+           background: #2D2E3F;
+           border: 1px solid rgba(255, 255, 255, 0.1);
+           border-radius: 12px;
+           padding: 12px 16px;
+           display: flex;
+           align-items: flex-end;
+           gap: 12px;
+           box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3), 
+                       0 3px 8px rgba(0, 0, 0, 0.15);
+           transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+           position: relative;
+       }
+
+       /* Эффект фокуса на форме */
+       .chatgpt-input-form:focus-within {
            border-color: var(--primary);
+           box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 
+                       0 0 0 1px var(--primary), 
+                       0 0 15px rgba(99, 102, 241, 0.15);
+           transform: translateY(-3px);
+       }
+
+       /* Textarea с авто-ресайзом */
+       .chatgpt-textarea {
+           flex: 1;
+           background: transparent;
+           border: none;
+           color: var(--text);
+           font-size: 15px;
+           line-height: 1.5;
+           resize: none;
+           outline: none;
+           height: 24px; /* Фиксированная начальная высота */
+           min-height: 24px;
+           max-height: 200px;
+           overflow-y: auto;
+           font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+           padding: 0;
+           scrollbar-width: thin;
+           scrollbar-color: var(--secondary) transparent;
+       }
+
+       .chatgpt-textarea::-webkit-scrollbar {
+           width: 6px;
+       }
+
+       .chatgpt-textarea::-webkit-scrollbar-track {
+           background: transparent;
+       }
+
+       .chatgpt-textarea::-webkit-scrollbar-thumb {
+           background: var(--secondary);
+           border-radius: 3px;
+       }
+
+       .chatgpt-textarea::-webkit-scrollbar-thumb:hover {
            background: var(--secondary-dark);
+       }
+
+       .chatgpt-textarea::placeholder {
+           color: var(--text-dim);
+           opacity: 0.8;
+       }
+
+       /* Кнопка отправки встроенная в форму */
+       .chatgpt-send-button {
+           width: 32px;
+           height: 32px;
+           border-radius: 8px;
+           background: var(--primary);
+           border: none;
+           color: white;
+           cursor: pointer;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+           flex-shrink: 0;
+           position: relative;
+       }
+
+       .chatgpt-send-button:hover:not(:disabled) {
+           background: var(--primary-dark);
+           transform: scale(1.05);
+       }
+
+       .chatgpt-send-button:active:not(:disabled) {
+           transform: scale(0.95);
+       }
+
+       .chatgpt-send-button:disabled {
+           opacity: 0.4;
+           cursor: not-allowed;
+           background: var(--secondary);
+       }
+
+       .chatgpt-send-button svg {
+           width: 18px;
+           height: 18px;
+           transition: transform 0.2s ease;
+       }
+
+       .chatgpt-send-button:hover:not(:disabled) svg {
+           transform: translateY(-2px);
+       }
+
+       /* Для обратной совместимости со старым кодом */
+       #message {
+           /* Теперь это textarea с классом chatgpt-textarea */
        }
 
        button {
@@ -1037,24 +1142,36 @@
                background: transparent !important;  /* Прозрачный фон чата */
                background-color: transparent !important;
            }
-           .input-container {
+           /* Мобильная версия формы ввода ChatGPT */
+           .chatgpt-input-container {
                position: fixed;
                bottom: 0;
                left: 0;
                right: 0;
                padding: 10px;
-               background: var(--background);
+               background: transparent; /* Прозрачный фон и на мобилке */
                z-index: 100;
                /* Учитываем safe area для iPhone X+ */
                padding-bottom: env(safe-area-inset-bottom, 10px);
            }
-           #message {
-               width: calc(100% - 60px);
-               margin-right: 5px;
+           
+           .chatgpt-input-wrapper {
+               max-width: 100%;
            }
-           .input-container button {
-               padding: 12px;
-               width: 45px;
+           
+           .chatgpt-input-form {
+               padding: 10px 12px;
+               gap: 8px;
+               box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+           }
+           
+           .chatgpt-textarea {
+               font-size: 16px; /* Предотвращаем зум на iOS */
+           }
+           
+           .chatgpt-send-button {
+               width: 30px;
+               height: 30px;
            }
            .button-text {
                display: none;

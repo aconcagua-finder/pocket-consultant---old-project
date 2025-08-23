@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест выравнивания иконок обратной связи</title>
+    <link rel="stylesheet" href="static/css/chat.css">
+    <style>
+        body {
+            background: #1a1a2e;
+            color: #e2e8f0;
+            padding: 40px;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 12px;
+        }
+        .test-message {
+            background: rgba(139, 92, 246, 0.1);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .test-label {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .alignment-guide {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: red;
+            opacity: 0.5;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .feedback-form {
+            position: relative;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 6px;
+        }
+        h1 {
+            margin-bottom: 30px;
+            color: #8b5cf6;
+        }
+        .debug-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 13px;
+        }
+        .debug-info span {
+            color: #8b5cf6;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>Тест выравнивания иконок обратной связи</h1>
+        
+        <div class="test-message">
+            <div class="test-label">До исправления (эмуляция старых стилей)</div>
+            <div class="feedback-form" style="line-height: normal;">
+                <span class="feedback-icon copy-message" data-tooltip="Копировать ответ" style="margin-right: 0;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                </span>
+                <span class="feedback-icon thumbs-up" data-tooltip="Ответ полезен">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+                    </svg>
+                </span>
+                <span class="feedback-icon thumbs-down" data-tooltip="Ответ не полезен">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
+                    </svg>
+                </span>
+                <button class="feedback-icon sources-toggle" data-tooltip="Показать источники" type="button" style="vertical-align: baseline;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <span class="sources-text">Источники</span>
+                </button>
+                <div class="alignment-guide"></div>
+            </div>
+        </div>
+        
+        <div class="test-message">
+            <div class="test-label">После исправления (новые стили)</div>
+            <div class="feedback-form">
+                <span class="feedback-icon copy-message" data-tooltip="Копировать ответ">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                </span>
+                <span class="feedback-icon thumbs-up" data-tooltip="Ответ полезен">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+                    </svg>
+                </span>
+                <span class="feedback-icon thumbs-down" data-tooltip="Ответ не полезен">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
+                    </svg>
+                </span>
+                <button class="feedback-icon sources-toggle" data-tooltip="Показать источники" type="button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <span class="sources-text">Источники</span>
+                </button>
+                <div class="alignment-guide"></div>
+            </div>
+        </div>
+        
+        <div class="test-message">
+            <div class="test-label">Мобильная версия (width < 768px)</div>
+            <div class="feedback-form" style="max-width: 300px;">
+                <span class="feedback-icon copy-message" data-tooltip="Копировать ответ">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                </span>
+                <span class="feedback-icon thumbs-up" data-tooltip="Ответ полезен">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+                    </svg>
+                </span>
+                <span class="feedback-icon thumbs-down" data-tooltip="Ответ не полезен">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
+                    </svg>
+                </span>
+                <button class="feedback-icon sources-toggle" data-tooltip="Показать источники" type="button">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    <span class="sources-text" style="font-size: 13px;">Источники</span>
+                </button>
+                <div class="alignment-guide"></div>
+            </div>
+        </div>
+        
+        <div class="debug-info">
+            <p><span>Красная линия</span> показывает центральную горизонтальную ось для проверки выравнивания.</p>
+            <p><span>Ключевые изменения:</span></p>
+            <ul style="margin-left: 20px;">
+                <li>Добавлен <code>line-height: 0</code> к <code>.feedback-form</code> для нормализации базовой линии</li>
+                <li>Унифицированы стили для всех <code>.feedback-icon</code> элементов</li>
+                <li>Добавлен <code>appearance: none</code> для button элементов</li>
+                <li>Установлен явный <code>display: inline-flex</code> для button.feedback-icon</li>
+                <li>Убраны лишние переопределения в <code>.feedback-icon.sources-toggle</code></li>
+            </ul>
+        </div>
+    </div>
+    
+    <script>
+        // Добавляем интерактивность для тестирования
+        document.querySelectorAll('.feedback-icon').forEach(icon => {
+            icon.addEventListener('click', function() {
+                console.log('Clicked:', this.className);
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 200);
+            });
+        });
+        
+        // Проверяем высоты элементов
+        window.addEventListener('load', () => {
+            const forms = document.querySelectorAll('.feedback-form');
+            forms.forEach((form, index) => {
+                const icons = form.querySelectorAll('.feedback-icon');
+                const heights = [];
+                icons.forEach(icon => {
+                    const rect = icon.getBoundingClientRect();
+                    heights.push({
+                        element: icon.className,
+                        top: rect.top,
+                        height: rect.height,
+                        offsetTop: icon.offsetTop
+                    });
+                });
+                console.log(`Form ${index + 1} alignment:`, heights);
+            });
+        });
+    </script>
+</body>
+</html>

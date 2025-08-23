@@ -10,6 +10,37 @@ let isInitialLoad = true; // Track if this is the first load of messages
 let messagesLoaded = 0; // Count loaded messages
 let conversationCache = new Map(); // Cache for preloaded conversations
 let preloadTimeout = null; // Timeout for preloading
+let isLoadingConversation = false; // Флаг загрузки диалога
+
+// ScrollManager для централизованного управления прокруткой
+const scrollManager = {
+    isScrolling: false,
+    scrollQueue: [],
+    pendingScroll: null,
+    
+    scheduleScroll(scrollFunction, priority = 0) {
+        // Отменяем предыдущий запланированный скролл
+        if (this.pendingScroll) {
+            cancelAnimationFrame(this.pendingScroll);
+        }
+        
+        // Планируем новый скролл на следующий кадр
+        this.pendingScroll = requestAnimationFrame(() => {
+            this.pendingScroll = null;
+            
+            // Выполняем скролл только если не идёт другой скролл
+            if (!this.isScrolling) {
+                this.isScrolling = true;
+                scrollFunction();
+                
+                // Сбрасываем флаг после завершения анимации
+                setTimeout(() => {
+                    this.isScrolling = false;
+                }, 350); // Время анимации smooth scroll
+            }
+        });
+    }
+};
 
 // HTML escaping function for XSS protection
 function escapeHtml(unsafe) {
@@ -22,7 +53,7 @@ function escapeHtml(unsafe) {
 }
 
 // Fetch with timeout wrapper
-async function fetchWithTimeout(url, options = {}, timeout = 90000) { // Увеличен таймаут до 90 секунд для AI запросов
+async function fetchWithTimeout(url, options = {}, timeout = 120000) { // Увеличен таймаут до 120 секунд для AI запросов
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeout);
     
@@ -147,13 +178,24 @@ window.retryLastMessage = function() {
         errorMessage.remove();
     }
     
-    // Удаляем последнее сообщение из массива (неудавшийся ответ)
+    // Проверяем что у нас есть последнее сообщение пользователя
     if (currentMessages.length > 0 && currentMessages[currentMessages.length - 1].role === 'user') {
         // Берём последнее пользовательское сообщение
         const lastUserMessage = currentMessages[currentMessages.length - 1].content;
-        currentMessages.pop(); // Удаляем его из массива
         
-        // Отправляем заново
+        // НЕ удаляем сообщение из массива, чтобы не потерять контекст диалога
+        // currentMessages.pop(); // УБИРАЕМ эту строку
+        
+        // Удаляем последнее сообщение пользователя из DOM, чтобы не было дубликата
+        const chatMessages = document.querySelectorAll('#chat .message.human');
+        if (chatMessages.length > 0) {
+            chatMessages[chatMessages.length - 1].remove();
+        }
+        
+        // Уменьшаем массив сообщений на 1, чтобы убрать последнее сообщение пользователя
+        currentMessages.pop();
+        
+        // Отправляем заново с сохранением conversation_id
         document.getElementById('message').value = lastUserMessage;
         sendMessage(new Event('submit'));
     }
@@ -166,30 +208,104 @@ function showTypingIndicator() {
         return null;
     }
     
-    const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
-    let i = 0;
+    let seconds = 0;
+    const startTime = Date.now();
+    
     const typingDiv = document.createElement('div');
     typingDiv.className = 'message assistant';
     typingDiv.id = 'typing';
     typingDiv.innerHTML = `
         <div class="label">Карманный консультант</div>
-        <div class="message-bubble">
-            Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[0]}
+        <div class="message-bubble" style="padding: 20px;">
+            <div style="color: #9CA3AF; font-size: 13px; margin-bottom: 16px;">
+                Подготовка ответа занимает в среднем 25 секунд
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span class="loading-spinner" style="
+                    border: 2px solid rgba(99, 102, 241, 0.2);
+                    border-radius: 50%;
+                    border-top: 2px solid #6366F1;
+                    width: 16px;
+                    height: 16px;
+                    animation: spin 1s linear infinite;
+                    display: inline-block;
+                    flex-shrink: 0;
+                "></span>
+                <span class="loading-text" style="color: #E2E8F0; font-size: 15px; line-height: 1.4; transition: opacity 1s ease;">
+                    Ищу информацию <span class="timer" style="color: #9CA3AF; font-size: 14px; margin-left: 8px;">0 сек</span>
+                </span>
+            </div>
         </div>
     `;
     chat.appendChild(typingDiv);
     
+    // Добавляем стили для анимации если их еще нет
+    if (!document.querySelector('#typing-spinner-keyframes')) {
+        const style = document.createElement('style');
+        style.id = 'typing-spinner-keyframes';
+        style.innerHTML = `
+            @keyframes spin {
+                0% { transform: rotate(0deg); }
+                100% { transform: rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+    
     // Вызываем скролл сразу после добавления элемента
     scrollToBottom();
 
-    return setInterval(() => {
-        i = (i + 1) % frames.length;
-        const typingBubble = document.querySelector('#typing .message-bubble');
-        if (typingBubble) {
-            typingBubble.innerHTML =
-                `Собираю информацию. Пожалуйста, ожидайте, проверка и актуализация данных может занять до 20 секунд... ${frames[i]}`;
+    // Обновляем таймер каждую секунду
+    const timerInterval = setInterval(() => {
+        seconds = Math.floor((Date.now() - startTime) / 1000);
+        const timerElement = typingDiv.querySelector('.timer');
+        if (timerElement) {
+            timerElement.textContent = `${seconds} сек`;
+            
+            // Меняем сообщение в зависимости от времени
+            const loadingText = typingDiv.querySelector('.loading-text');
+            if (loadingText) {
+                let newText = '';
+                let newTimerColor = '#9CA3AF';
+                
+                if (seconds < 10) {
+                    newText = `Ищу информацию`;
+                } else if (seconds < 20) {
+                    newText = `Анализирую данные`;
+                } else if (seconds < 30) {
+                    newText = `Подготавливаю ответ`;
+                } else if (seconds < 40) {
+                    newText = `Почти готово`;
+                    newTimerColor = '#FCD34D';
+                } else {
+                    newText = `Обработка сложного запроса`;
+                    newTimerColor = '#F87171';
+                }
+                
+                // Проверяем, изменился ли текст
+                const currentText = loadingText.childNodes[0]?.textContent?.trim();
+                if (currentText !== newText) {
+                    // Плавное исчезновение
+                    loadingText.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingText.innerHTML = `${newText} <span class="timer" style="color: ${newTimerColor}; font-size: 14px; margin-left: 8px; transition: color 0.5s ease;">${seconds} сек</span>`;
+                        // Плавное появление
+                        loadingText.style.opacity = '1';
+                    }, 1000);
+                } else {
+                    // Просто обновляем таймер без анимации
+                    const timerSpan = loadingText.querySelector('.timer');
+                    if (timerSpan) {
+                        timerSpan.textContent = `${seconds} сек`;
+                        timerSpan.style.color = newTimerColor;
+                    }
+                }
+            }
         }
-    }, 100);
+    }, 1000);
+
+    // Возвращаем интервал для последующей очистки
+    return timerInterval;
 }
 
 function formatMessage(text) {
@@ -256,27 +372,15 @@ function scrollToBottom(instant = false) {
         return;
     }
     
-    // Простой и надежный метод скролла с плавной анимацией
-    const doScroll = () => {
-        // Плавный скролл до конца
+    // Не скроллим если загружается диалог
+    if (isLoadingConversation) return;
+    
+    scrollManager.scheduleScroll(() => {
         chat.scrollTo({
             top: chat.scrollHeight,
             behavior: 'smooth'
         });
-        
-        // Проверяем через некоторое время, доскроллили ли до конца
-        setTimeout(() => {
-            const scrolledToBottom = Math.abs(chat.scrollHeight - chat.scrollTop - chat.clientHeight) < 10;
-            
-            if (!scrolledToBottom) {
-                // Если не доскроллили, пробуем еще раз
-                chat.scrollTop = chat.scrollHeight;
-            }
-        }, 300);
-    };
-    
-    // Выполняем скролл через RAF для надежности
-    requestAnimationFrame(doScroll);
+    });
 }
 
 // Глобальная функция для скрытия оверлея
@@ -288,7 +392,7 @@ window.hideTransitionOverlay = function() {
             transitionContainer.style.display = 'none';
         }, 300);
     }
-    window.isLoadingConversation = false;
+    isLoadingConversation = false;
 }
 
 // Новая функция для скролла к началу ответа AI
@@ -296,20 +400,20 @@ function scrollToAIResponse() {
     const chat = document.getElementById('chat');
     if (!chat) return;
     
-    requestAnimationFrame(() => {
+    // Не скроллим если загружается диалог
+    if (isLoadingConversation) return;
+    
+    scrollManager.scheduleScroll(() => {
         const messages = chat.querySelectorAll('.message.assistant, .message.ai');
         if (messages.length > 0) {
             const lastAIMessage = messages[messages.length - 1];
-            // Скроллим к началу сообщения AI с небольшим отступом сверху
-            lastAIMessage.scrollIntoView({ 
-                behavior: 'smooth', 
-                block: 'start',
-                inline: 'nearest'
+            const messageTop = lastAIMessage.offsetTop;
+            const targetScroll = Math.max(0, messageTop - 30);
+            
+            chat.scrollTo({
+                top: targetScroll,
+                behavior: 'smooth'
             });
-            // Добавляем небольшой отступ сверху для удобства чтения
-            setTimeout(() => {
-                chat.scrollTop -= 30;
-            }, 300);
         }
     });
 }
@@ -454,7 +558,7 @@ function addMessageToChat(pk, message, citations, sender) {
     }
 
     // Scroll based on message type (but skip during conversation loading)
-    if (!window.isLoadingConversation) {
+    if (!isLoadingConversation) {
         if (sender === 'assistant') {
             // For AI messages, scroll to the beginning of the message
             scrollToAIResponse();
@@ -479,6 +583,11 @@ function preloadConversation(chatId) {
     
     // Задержка перед предзагрузкой (чтобы не загружать при быстром движении мыши)
     preloadTimeout = setTimeout(() => {
+        // Проверяем еще раз перед загрузкой
+        if (chatId === currentConversationId || conversationCache.has(chatId)) {
+            return;
+        }
+        
         fetch(`/chat/get_conversation_history/${chatId}/`, {
             method: 'GET',
             headers: {
@@ -505,10 +614,20 @@ function preloadConversation(chatId) {
     }, 300); // Задержка 300мс перед предзагрузкой
 }
 
- function loadConversation(chatId) {
+// \u041e\u0431\u0449\u0430\u044f \u0444\u0443\u043d\u043a\u0446\u0438\u044f \u0434\u043b\u044f \u043e\u0442\u043e\u0431\u0440\u0430\u0436\u0435\u043d\u0438\u044f \u0434\u0438\u0430\u043b\u043e\u0433\u0430\nfunction displayConversation(data, chatId) {\n    const chat = document.getElementById('chat');\n    \n    // \u041e\u0431\u043d\u043e\u0432\u043b\u044f\u0435\u043c \u0442\u0435\u043a\u0443\u0449\u0438\u0439 \u0434\u0438\u0430\u043b\u043e\u0433\n    console.log('\u0414\u0430\u043d\u043d\u044b\u0435 \u0434\u0438\u0430\u043b\u043e\u0433\u0430:', data);\n    currentChatId = chatId;\n    currentConversationId = chatId;\n    \n    is_expert = data.is_expert || false;\n    console.log(`\u0417\u0430\u0433\u0440\u0443\u0436\u0435\u043d \u0434\u0438\u0430\u043b\u043e\u0433 ${chatId}, \u0440\u0435\u0436\u0438\u043c: ${is_expert ? '\u042d\u041a\u0421\u041f\u0415\u0420\u0422\u041d\u042b\u0419' : '\u041e\u0411\u042b\u0427\u041d\u042b\u0419'}`);\n    \n    // \u041e\u0447\u0438\u0449\u0430\u0435\u043c \u0447\u0430\u0442\n    chat.innerHTML = '';\n    \n    // \u0411\u043b\u043e\u043a\u0438\u0440\u0443\u0435\u043c \u0441\u043a\u0440\u043e\u043b\u043b \u0432\u043e \u0432\u0440\u0435\u043c\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0438\n    isLoadingConversation = true;\n    \n    // \u0414\u043e\u0431\u0430\u0432\u043b\u044f\u0435\u043c \u0432\u0441\u0435 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044f\n    data.messages.forEach(msg => {\n        addMessageToChat(msg.pk, msg.content, msg.citations, msg.is_user ? 'human' : 'assistant');\n    });\n    \n    // \u0421\u043a\u0440\u043e\u043b\u043b\u0438\u043c \u043a \u043f\u043e\u0441\u043b\u0435\u0434\u043d\u0435\u043c\u0443 \u0441\u043e\u043e\u0431\u0449\u0435\u043d\u0438\u044e AI\n    setTimeout(() => {\n        const assistantMessages = chat.querySelectorAll('.message.assistant');\n        if (assistantMessages.length > 0) {\n            const lastAssistantMessage = assistantMessages[assistantMessages.length - 1];\n            lastAssistantMessage.scrollIntoView({ behavior: 'instant', block: 'start' });\n            chat.scrollTop -= 20; // \u041d\u0435\u0431\u043e\u043b\u044c\u0448\u043e\u0439 \u043e\u0442\u0441\u0442\u0443\u043f \u0441\u0432\u0435\u0440\u0445\u0443\n        } else {\n            chat.scrollTop = chat.scrollHeight;\n        }\n        \n        // \u0421\u0431\u0440\u0430\u0441\u044b\u0432\u0430\u0435\u043c \u0444\u043b\u0430\u0433 \u0442\u043e\u043b\u044c\u043a\u043e \u043f\u043e\u0441\u043b\u0435 \u0441\u043a\u0440\u043e\u043b\u043b\u0430\n        requestAnimationFrame(() => {\n            isLoadingConversation = false;\n        });\n    }, 100);\n    \n    // \u041f\u043e\u0434\u0441\u0432\u0435\u0447\u0438\u0432\u0430\u0435\u043c \u0430\u043a\u0442\u0438\u0432\u043d\u044b\u0439 \u0434\u0438\u0430\u043b\u043e\u0433\n    document.querySelectorAll('.conversation-item').forEach(item => {\n        item.classList.remove('active');\n        item.style.background = 'rgba(255, 255, 255, 0.05)';\n    });\n    const activeItem = document.getElementById(chatId) || document.querySelector(`[data-id=\"${chatId}\"]`);\n    if (activeItem) {\n        activeItem.classList.add('active');\n        activeItem.style.background = 'rgba(99, 102, 241, 0.2)';\n    }\n}\n\n function loadConversation(chatId) {
     // Отключаем анимацию для загрузки старых диалогов
     isInitialLoad = false;
     messagesLoaded = 999;
+    
+    // Проверяем кеш
+    if (conversationCache.has(chatId)) {
+        const cachedData = conversationCache.get(chatId);
+        console.log(`Используем кешированные данные для диалога ${chatId}`);
+        displayConversation(cachedData, chatId);
+        // Удаляем из кеша после использования
+        conversationCache.delete(chatId);
+        return;
+    }
     
     const chat = document.getElementById('chat');
     
@@ -553,48 +672,7 @@ function preloadConversation(chatId) {
     .then(response => response.json())
     .then(data => {
         if (data.messages) {
-            // Обновляем текущий диалог
-            console.log('Данные диалога:', data);
-            currentChatId = chatId;
-            currentConversationId = chatId;
-            
-            is_expert = data.is_expert || false;
-            console.log(`Загружен диалог ${chatId}, режим: ${is_expert ? 'ЭКСПЕРТНЫЙ' : 'ОБЫЧНЫЙ'}`);
-            
-            // Очищаем чат
-            chat.innerHTML = '';
-            
-            // Блокируем скролл во время загрузки
-            window.isLoadingConversation = true;
-            
-            // Добавляем все сообщения
-            data.messages.forEach(msg => {
-                addMessageToChat(msg.pk, msg.content, msg.citations, msg.is_user ? 'human' : 'assistant');
-            });
-            
-            // Скроллим к последнему сообщению AI
-            setTimeout(() => {
-                const assistantMessages = chat.querySelectorAll('.message.assistant');
-                if (assistantMessages.length > 0) {
-                    const lastAssistantMessage = assistantMessages[assistantMessages.length - 1];
-                    lastAssistantMessage.scrollIntoView({ behavior: 'instant', block: 'start' });
-                    chat.scrollTop -= 20; // Небольшой отступ сверху
-                } else {
-                    chat.scrollTop = chat.scrollHeight;
-                }
-                window.isLoadingConversation = false;
-            }, 100);
-            
-            // Подсвечиваем активный диалог
-            document.querySelectorAll('.conversation-item').forEach(item => {
-                item.classList.remove('active');
-                item.style.background = 'rgba(255, 255, 255, 0.05)';
-            });
-            const activeItem = document.getElementById(chatId) || document.querySelector(`[data-id="${chatId}"]`);
-            if (activeItem) {
-                activeItem.classList.add('active');
-                activeItem.style.background = 'rgba(99, 102, 241, 0.2)';
-            }
+            displayConversation(data, chatId);
         } else {
             alert('Не удалось загрузить диалог.');
         }
@@ -657,7 +735,7 @@ async function sendMessage(event) {
     messageInput.blur();
     const chat = document.getElementById('chat');
     chat.innerHTML += `
-        <div class="message user">
+        <div class="message human">
             <div class="label">Вы</div>
             <div class="message-bubble">${message}</div>
         </div>
@@ -695,7 +773,7 @@ async function sendMessage(event) {
                 'X-CSRFToken': csrfToken
             },
             body: JSON.stringify(payload)
-        }, 90000); // 90 seconds timeout для долгих AI запросов
+        }, 120000); // 120 seconds timeout для долгих AI запросов
 
         console.log('Response status:', response.status);
         console.log('Response ok:', response.ok);
@@ -751,11 +829,29 @@ async function sendMessage(event) {
         const shouldHideSources = responseContent.trim().toLowerCase().startsWith('[refusal]') ||
                                  responseContent.trim().toLowerCase().startsWith('[ask]');
 
+        // Generate unique ID for this message
+        const messageId = data.assistant_message_id || data.message_id || `msg_${Date.now()}`;
+        
         chat.innerHTML += `
             <div class="message assistant">
                 <div class="label">Карманный консультант</div>
                 <div class="message-bubble">${formatMessage(responseContent)}</div>
                 ${!shouldHideSources && data.citations?.length > 0 ? displayCitations(data.citations) : ''}
+                <div class="feedback-form">
+                    <span class="feedback-icon copy-message" onclick="copyMessageToClipboard('${messageId}', '${responseContent.replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/"/g, "&quot;")}')">
+                        <i class="far fa-copy"></i>
+                    </span>
+                    <span class="feedback-icon thumbs-up" onclick="sendFeedback('${messageId}', 'good')">
+                        <i class="far fa-thumbs-up"></i>
+                    </span>
+                    <span class="feedback-icon thumbs-down" onclick="showCommentForm('${messageId}')">
+                        <i class="far fa-thumbs-down"></i>
+                    </span>
+                    <div id="comment-form-${messageId}" style="display:none;">
+                        <textarea id="comment-${messageId}" placeholder="Введите комментарий..."></textarea>
+                        <button onclick="sendFeedback('${messageId}', 'bad')">Отправить</button>
+                    </div>
+                </div>
             </div>
         `;
 
@@ -772,33 +868,58 @@ async function sendMessage(event) {
         document.getElementById('typing')?.remove();
         
         let errorMessage = 'Произошла ошибка при отправке сообщения.';
+        let errorDetails = '';
         
         // Детализированные сообщения об ошибках
         if (error.message.includes('timeout') || error.message.includes('Timeout')) {
-            errorMessage = '⏱️ Превышено время ожидания ответа (90 секунд). Perplexity перегружен или запрос слишком сложный. Попробуйте упростить вопрос.';
+            errorMessage = 'Превышено время ожидания ответа';
+            errorDetails = 'Возможные причины: сервис Perplexity перегружен или запрос слишком сложный. Попробуйте упростить вопрос или повторить позже.';
         } else if (error.message.includes('DNS') || error.message.includes('resolve')) {
-            errorMessage = '🔌 Проблема с соединением. Проверьте интернет-подключение и VPN настройки.';
+            errorMessage = 'Проблема с соединением';
+            errorDetails = 'Проверьте интернет-подключение и настройки VPN/прокси.';
         } else if (error.message.includes('limit') || error.message.includes('лимит')) {
-            errorMessage = '📊 Достигнут лимит запросов. Проверьте ваш тариф или используйте промокод CFU.';
+            errorMessage = 'Достигнут лимит запросов';
+            errorDetails = 'Проверьте ваш текущий тариф в профиле или используйте промокод CFU для получения дополнительных запросов.';
         } else if (error.message.includes('недоступен')) {
-            errorMessage = '🔧 Сервис временно недоступен. Мы уже работаем над решением проблемы.';
+            errorMessage = 'Сервис временно недоступен';
+            errorDetails = 'Мы уже работаем над решением проблемы. Попробуйте повторить запрос через несколько минут.';
+        } else if (error.message.includes('500') || error.message.includes('502') || error.message.includes('503')) {
+            errorMessage = 'Ошибка сервера';
+            errorDetails = `Код ошибки: ${error.message}. Проблема на стороне сервера, попробуйте повторить позже.`;
+        } else if (error.message.includes('429')) {
+            errorMessage = 'Слишком много запросов';
+            errorDetails = 'Превышен лимит частоты запросов. Подождите несколько секунд перед повтором.';
+        } else {
+            errorDetails = `Техническая информация: ${error.message}`;
         }
         
         chat.innerHTML += `
             <div class="message assistant error-message">
                 <div class="label">Карманный консультант</div>
-                <div class="message-bubble error-bubble" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);">
-                    <p>${errorMessage}</p>
+                <div class="message-bubble error-bubble" style="
+                    background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), rgba(239, 68, 68, 0.1));
+                    border: 1px solid rgba(239, 68, 68, 0.2);
+                    padding: 15px 20px;
+                    border-radius: 12px;
+                ">
+                    <div style="font-weight: 600; color: #EF4444; margin-bottom: 8px; font-size: 16px;">
+                        ${errorMessage}
+                    </div>
+                    ${errorDetails ? `<div style="color: #9CA3AF; font-size: 14px; line-height: 1.5; margin-bottom: 12px;">${errorDetails}</div>` : ''}
                     <button onclick="retryLastMessage()" class="retry-button" style="
-                        background: var(--primary);
+                        background: linear-gradient(135deg, #6366F1, #8B5CF6);
                         color: white;
                         border: none;
-                        padding: 8px 16px;
-                        border-radius: 6px;
+                        padding: 10px 20px;
+                        border-radius: 8px;
                         cursor: pointer;
-                        margin-top: 10px;
-                    ">
-                        🔄 Повторить попытку
+                        font-size: 14px;
+                        font-weight: 500;
+                        transition: all 0.3s ease;
+                        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                    " onmouseover="this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 8px rgba(99,102,241,0.3)'" 
+                       onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.1)'">
+                        Повторить попытку
                     </button>
                 </div>
             </div>
@@ -862,20 +983,6 @@ document.getElementById('message').addEventListener('keypress', function(e) {
 
 // Добавляем обработчик для кнопки отправки
 document.querySelector('.send-button').addEventListener('click', sendMessage);
-
-// Добавляем обработчики для истории диалогов
-document.querySelectorAll('.conversation-item').forEach(item => {
-    item.addEventListener('click', function() {
-        const conversationId = this.getAttribute('data-id');
-        if (conversationId) {
-            fetch(baseUrl + `conversation/${conversationId}`)
-                .then(response => response.json())
-                .then(data => {
-                    loadConversation(data.messages, conversationId);
-                });
-        }
-    });
-});
 
 document.getElementById('modal-overlay').addEventListener('click', hideFeedbackModal);
 
@@ -942,80 +1049,6 @@ function showPromoErrorInProfile(message, isSuccess = false) {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    // Инициализируем MutationObserver для отслеживания изменений в чате
-    const chatElement = document.getElementById('chat');
-    if (chatElement) {
-        // Debounce таймер для предотвращения множественных вызовов
-        let scrollDebounceTimer = null;
-        
-        // Функция debounce для скролла с выбором типа скролла
-        const debouncedScroll = (scrollFunction, delay = 50) => {
-            // Очищаем предыдущий таймер если он есть
-            if (scrollDebounceTimer) {
-                clearTimeout(scrollDebounceTimer);
-            }
-            
-            // Устанавливаем новый таймер
-            scrollDebounceTimer = setTimeout(() => {
-                scrollFunction();
-                scrollDebounceTimer = null;
-            }, delay);
-        };
-        
-        // Создаем наблюдатель за изменениями DOM
-        const chatObserver = new MutationObserver((mutations) => {
-            let shouldScroll = false;
-            let isTypingIndicator = false;
-            let isAIMessage = false;
-            
-            mutations.forEach((mutation) => {
-                // Проверяем, были ли добавлены новые узлы
-                if (mutation.type === 'childList' && mutation.addedNodes.length > 0) {
-                    mutation.addedNodes.forEach((node) => {
-                        // Проверяем, является ли добавленный узел сообщением
-                        if (node.nodeType === 1) {
-                            if (node.id === 'typing') {
-                                // Для индикатора загрузки особая обработка
-                                isTypingIndicator = true;
-                                shouldScroll = true;
-                            } else if (node.classList?.contains('message')) {
-                                shouldScroll = true;
-                                // Проверяем, является ли это сообщением AI
-                                if (node.classList.contains('assistant') || node.classList.contains('ai')) {
-                                    isAIMessage = true;
-                                }
-                            }
-                        }
-                    });
-                }
-            });
-            
-            // Вызываем скролл только если нужно
-            if (shouldScroll) {
-                // Определяем какую функцию скролла использовать
-                const scrollFunction = (isAIMessage && !isTypingIndicator) ? scrollToAIResponse : scrollToBottom;
-                const scrollType = (isAIMessage && !isTypingIndicator) ? 'к началу ответа AI' : 'вниз';
-                console.log(`Обнаружено новое сообщение, скроллим ${scrollType}`);
-                
-                // Для индикатора загрузки используем большую задержку
-                const delay = isTypingIndicator ? 100 : 50;
-                debouncedScroll(scrollFunction, delay);
-            }
-        });
-        
-        // Настройки наблюдателя
-        const observerConfig = {
-            childList: true, // Наблюдать за добавлением/удалением дочерних элементов
-            subtree: true,   // Наблюдать за всеми потомками
-            attributes: false, // Не наблюдать за изменением атрибутов
-            characterData: false // Не наблюдать за изменением текста
-        };
-        
-        // Запускаем наблюдение
-        chatObserver.observe(chatElement, observerConfig);
-        console.log('MutationObserver для чата инициализирован с debouncing');
-    }
-    
     // Добавляем стили для всего нашего кастомного блока
     const style = document.createElement('style');
     style.textContent = `
