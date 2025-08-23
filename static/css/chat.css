@@ -1284,15 +1284,39 @@
 
 .feedback-icon {
     cursor: pointer;
-    font-size: 18px;
-    opacity: 0.6;
-    transition: opacity 0.3s ease;
-    display: inline-block;
-    margin-right: 15px;
+    opacity: 0.5;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    padding: 4px;
+    border-radius: 6px;
+    color: #9ca3af;
 }
 
 .feedback-icon:hover {
     opacity: 1;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #e5e7eb;
+}
+
+.feedback-icon svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+}
+
+.feedback-icon.thumbs-up:hover {
+    color: #10b981;
+}
+
+.feedback-icon.thumbs-down:hover {
+    color: #ef4444;
+}
+
+.feedback-icon.copy-message:hover {
+    color: #3b82f6;
 }
 
 .feedback-form {
