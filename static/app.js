@@ -2,6 +2,9 @@
 const basePath = window.location.pathname.split('/').filter(Boolean);
 const baseUrl = window.location.origin;
 
+// Состояние боковой панели
+let sidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+
 let currentMessages = [];
 let currentConversationId = null;
 let is_expert = false;
@@ -2085,3 +2088,43 @@ async function toggleFavorite() {
     
     hideConversationMenu();
 }
+
+// Функция для переключения состояния боковой панели
+function toggleSidebar() {
+    const panel = document.getElementById('conversations-panel');
+    const collapsedPanel = document.getElementById('conversations-panel-collapsed');
+    const body = document.body;
+    
+    sidebarCollapsed = !sidebarCollapsed;
+    
+    if (sidebarCollapsed) {
+        // Сворачиваем панель
+        panel.classList.add('collapsed');
+        collapsedPanel.style.display = 'flex';
+        body.classList.add('sidebar-collapsed');
+    } else {
+        // Разворачиваем панель
+        panel.classList.remove('collapsed');
+        collapsedPanel.style.display = 'none';
+        body.classList.remove('sidebar-collapsed');
+    }
+    
+    // Сохраняем состояние в localStorage
+    localStorage.setItem('sidebarCollapsed', sidebarCollapsed);
+}
+
+// Инициализация состояния панели при загрузке страницы
+document.addEventListener('DOMContentLoaded', function() {
+    // Восстанавливаем состояние панели
+    if (sidebarCollapsed) {
+        const panel = document.getElementById('conversations-panel');
+        const collapsedPanel = document.getElementById('conversations-panel-collapsed');
+        const body = document.body;
+        
+        if (panel && collapsedPanel) {
+            panel.classList.add('collapsed');
+            collapsedPanel.style.display = 'flex';
+            body.classList.add('sidebar-collapsed');
+        }
+    }
+});

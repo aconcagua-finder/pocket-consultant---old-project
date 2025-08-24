@@ -57,6 +57,13 @@
                         <path d="M10 5V15M5 10H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </button>
+                <button type="button" onclick="toggleSidebar()" class="sidebar-toggle-btn" data-tooltip="Свернуть панель">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="4" width="16" height="2" rx="1" fill="currentColor"/>
+                        <rect x="2" y="9" width="16" height="2" rx="1" fill="currentColor"/>
+                        <rect x="2" y="14" width="16" height="2" rx="1" fill="currentColor"/>
+                    </svg>
+                </button>
             </div>
             <!-- Убрана надпись "История диалогов" для увеличения места под список чатов -->
             <div class="conversations-list">
@@ -110,6 +117,24 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+        
+        <!-- Свернутая версия боковой панели -->
+        <div id="conversations-panel-collapsed" style="display: none;">
+            <div class="collapsed-header">
+                <button type="button" onclick="toggleSidebar()" class="sidebar-expand-btn" data-tooltip="Развернуть панель">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="4" width="16" height="2" rx="1" fill="currentColor"/>
+                        <rect x="2" y="9" width="16" height="2" rx="1" fill="currentColor"/>
+                        <rect x="2" y="14" width="16" height="2" rx="1" fill="currentColor"/>
+                    </svg>
+                </button>
+                <button type="button" onclick="startNewChat(is_expert=false)" class="new-chat-icon-btn-collapsed" data-tooltip="Новый чат">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 5V15M5 10H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
             </div>
         </div>
         
