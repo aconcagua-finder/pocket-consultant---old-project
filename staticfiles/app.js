@@ -805,12 +805,13 @@ function processConversationData(chatId, data, chat) {
             // Подсвечиваем активный диалог
             document.querySelectorAll('.conversation-item').forEach(item => {
                 item.classList.remove('active');
-                item.style.background = 'rgba(255, 255, 255, 0.05)';
+                // Удаляем инлайн стили, чтобы работали CSS классы
+                item.style.removeProperty('background');
             });
             const activeItem = document.getElementById(chatId) || document.querySelector(`[data-id="${chatId}"]`);
             if (activeItem) {
                 activeItem.classList.add('active');
-                activeItem.style.background = 'rgba(99, 102, 241, 0.2)';
+                // Не устанавливаем инлайн стили - используем CSS класс
             }
         } else {
             alert('Не удалось загрузить диалог.');
@@ -840,7 +841,9 @@ function startNewChat(is_expert_chat) {
     });
 
     document.querySelectorAll('.conversation-item').forEach(item => {
-        item.style.background = 'rgba(255, 255, 255, 0.05)';
+        item.classList.remove('active');
+        // Удаляем инлайн стили, чтобы работали CSS классы
+        item.style.removeProperty('background');
     });
 
     const modeText = is_expert ? 'экспертном' : 'обычном';

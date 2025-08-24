@@ -66,18 +66,19 @@
                     </svg>
                 </button>
             </div>
-            <div class="panel-title">История диалогов</div>
+            <!-- Убрана надпись "История диалогов" для увеличения места под список чатов -->
             <div class="conversations-list">
                 {{ conversations_html | safe }}
             </div>
-            <form id="new-chat-form_mobile" class="new-chat-form">
-                    {% csrf_token %}
-                    <button type="button" onclick="startNewChat(is_expert=false)" class="new-chat-btn">
-                        <div class="dialog-button">
-                            <div>Новый диалог</div>
+            <!-- Старая кнопка "Новый диалог" - удалена, используем новую в хедере -->
+<!--            <form id="new-chat-form_mobile" class="new-chat-form">-->
+<!--                    {% csrf_token %}-->
+<!--                    <button type="button" onclick="startNewChat(is_expert=false)" class="new-chat-btn">-->
+<!--                        <div class="dialog-button">-->
+<!--                            <div>Новый диалог</div>-->
 <!--                            <div class="grey-small-text">обычный режим</div>-->
-                        </div></button>
-            </form>
+<!--                        </div></button>-->
+<!--            </form>-->
 <!--            <form id="new-expert-chat-form_mobile" class="new-chat-form">-->
 <!--                    {% csrf_token %}-->
 <!--                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">-->
@@ -503,9 +504,10 @@ function hidePro() {
 
 </script>
 <style>
-#new-chat-form_mobile, #new-expert-chat-form_mobile {
+/* Старые кнопки удалены - используем новую кнопку в хедере */
+/* #new-chat-form_mobile, #new-expert-chat-form_mobile {
     display: none;
-}
+} */
 
 /* Удалены встроенные стили для .feedback-icon - используются стили из chat.css */
 
@@ -532,14 +534,15 @@ function hidePro() {
         display: flex;
     }
 
-    #new-chat-form_mobile {
+    /* Старая кнопка удалена */
+    /* #new-chat-form_mobile {
         display: block;
         position: fixed;
         bottom: 100px;
         width: 90%;
-    }
+    } */
 
-    #new-expert-chat-form_mobile {
+    /* #new-expert-chat-form_mobile {
         display: block;
         position: fixed;
         bottom: 15px;

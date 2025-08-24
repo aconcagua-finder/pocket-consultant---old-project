@@ -77,6 +77,7 @@
            /* transition убран - будет только в одном месте */
        }
        
+       /* Удаляем дублирующие стили для conversation-item - они определены ниже
        .conversation-item {
            cursor: pointer;
            transition: all 0.2s ease;
@@ -87,9 +88,8 @@
        }
        
        .conversation-item.active {
-           background: rgba(99, 102, 241, 0.2) !important;
-           border-left: 3px solid var(--primary);
-       }
+           background: rgba(255, 255, 255, 0.08) !important;
+       } */
        
        /* Предотвращаем мерцание при загрузке */
        .chat-loading {
@@ -202,7 +202,7 @@
            display: flex;
            align-items: center;
            gap: 10px;
-           margin-bottom: 20px;
+           margin-bottom: 15px; /* Оптимальный отступ после хедера */
            position: relative;
        }
 
@@ -534,19 +534,20 @@
            background: var(--secondary-dark);
        }
 
+       /* Убрали надпись "История диалогов" для увеличения места
        .panel-title {
            color: var(--text-dim);
            font-size: 16px;
            margin-bottom: 15px;
            font-weight: 500;
-       }
+       } */
 
        .conversations-list {
            flex: 1;
            overflow-y: auto;
            overflow-x: hidden;  /* Предотвращаем горизонтальный скролл */
-           padding-bottom: 140px;
-           max-height: calc(100vh - 400px);  /* Ограничиваем высоту списка */
+           padding-bottom: 10px;
+           /* Убрал max-height - теперь flex сам растянет список */
        }
 
        .modal-buttons {
@@ -582,21 +583,25 @@
        .conversation-item {
            padding: 12px;
            border-radius: 8px;
-           margin-bottom: 8px;
-           background: rgba(255, 255, 255, 0.05);
+           margin-bottom: 4px;
+           background: transparent; /* Убрали фон у всех элементов */
+           background-color: transparent;
            cursor: pointer;
-           transition: all 0.3s ease;
+           transition: all 0.2s ease;
+           border: none; /* Убрали обводки */
        }
 
        .conversation-item:hover {
-           background: rgba(255, 255, 255, 0.1);
-           transform: translateX(5px);
+           background: rgba(255, 255, 255, 0.05); /* Очень легкая подсветка при наведении */
+           transform: translateX(2px); /* Меньше сдвиг */
+       }
+
+       .conversation-item.active {
+           background: rgba(255, 255, 255, 0.08) !important; /* Очень легкая подсветка только для активного */
        }
 
        .conversation-time {
-           font-size: 12px;
-           color: var(--text-dim);
-           margin-bottom: 4px;
+           display: none; /* Полностью скрываем даты */
        }
 
        .conversation-title {
@@ -692,11 +697,12 @@
            transform: translate(-50%, -5px);
        }
 
-       .new-chat-btn {
+       /* Старая кнопка Новый диалог - удалена */
+       /* .new-chat-btn {
            background: var(--primary);
            margin: 0;
            width: 100%;
-       }
+       } */
 
        /* Главный контейнер для области чата */
        .main-container {
@@ -712,7 +718,7 @@
            overflow-y: auto;  /* Только здесь разрешаем скролл */
            overscroll-behavior: contain;  /* Предотвращаем прокрутку родителя */
            overflow-x: hidden;  /* Предотвращаем горизонтальный скролл */
-           padding: 20px 40px 90px 40px;  /* Увеличиваем нижний padding чтобы контент не врезался в форму */
+           padding: 20px 40px 80px 40px;  /* Увеличиваем padding т.к. форма еще поднялась */
            /* transition убран - переключение диалогов должно быть мгновенным */
            margin-left: 244px;  /* Отступ для боковой панели (224px ширина + 20px padding) */
            box-sizing: border-box;
@@ -873,7 +879,7 @@
        /* Главный контейнер формы - фиксированный внизу */
        .chatgpt-input-container {
            position: fixed;
-           bottom: 0;
+           bottom: -10px; /* Опускаем за нижний край на 10px */
            left: 264px;  /* 244px (ширина панели с отступом) + 20px дополнительный отступ */
            right: 0;
            background: transparent; /* Полностью прозрачный фон */
@@ -1216,14 +1222,14 @@
                overflow-y: auto;  /* Явно указываем скролл */
                -webkit-overflow-scrolling: touch;  /* Smooth scrolling на iOS */
                overscroll-behavior: contain;  /* Предотвращаем прокрутку родителя */
-               padding-bottom: 80px;  /* Отступ для input */
+               padding-bottom: 70px;  /* Отступ для input увеличен т.к. форма еще поднялась */
                background: transparent !important;  /* Прозрачный фон чата */
                background-color: transparent !important;
            }
            /* Мобильная версия формы ввода ChatGPT */
            .chatgpt-input-container {
                position: fixed;
-               bottom: 0;
+               bottom: -10px; /* Опускаем за нижний край на 10px на мобилке тоже */
                left: 0;
                right: 0;
                padding: 10px;
@@ -1979,7 +1985,8 @@ button.feedback-icon:active {
     margin-top: 10px;
 }
 
-.dialog-button {
+/* Старые стили для кнопок диалога - удалены */
+/* .dialog-button {
     display: flex;
     gap: 5px;
     flex-direction: column;
@@ -1988,17 +1995,17 @@ button.feedback-icon:active {
 .grey-small-text {
     color: white;
     font-size: 12px;
-}
+} */
 
 /* ====== USER MENU (ChatGPT/Claude Style) ====== */
 
 .user-menu-container {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    position: relative;
+    margin-top: auto; /* Прижимаем к низу */
+    margin-bottom: -10px; /* Опускаем за нижний край на 10px */
     padding: 12px;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0; /* Не сжимаем меню */
 }
 
 /* Главная кнопка меню */
