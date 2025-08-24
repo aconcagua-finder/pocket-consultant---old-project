@@ -33,7 +33,7 @@ class QuestionValidator:
         # Проверяем наличие реального ключа
         if not cls.API_KEY:
             LOGGER.debug("OpenAI key not configured, skipping validation")
-            return {"should_answer": True}
+            return {"should_answer": True, "chat_title": "Новый диалог"}
             
         try:
             headers = {
@@ -59,13 +59,15 @@ class QuestionValidator:
             
             analysis_json = json.loads(analysis_text)
             return {
-                "should_answer": analysis_json.get("should_answer", True)
+                "should_answer": analysis_json.get("should_answer", True),
+                "chat_title": analysis_json.get("chat_title", "Новый диалог")
             }
             
         except Exception as e:
             LOGGER.error(f"Ошибка при валидации вопроса: {str(e)}")
             return {
-                "should_answer": True
+                "should_answer": True,
+                "chat_title": "Новый диалог"
             }
 
 class PerplexityService:

@@ -195,15 +195,7 @@ def send_message(request):
 
         user = request.user
 
-        # Получаем или создаем диалог
-        if not chat_id:
-            is_expert = data.get('is_expert', False)
-            conversation = Conversation.objects.create(user=user, is_expert=is_expert)
-        else:
-            conversation = Conversation.objects.filter(id=chat_id, user=user).first()
-
-        # Извлекаем последнее сообщение пользователя из массива
-        # Фронтенд может отправить всю историю, берем последнее сообщение с role='user'
+        # Сначала извлекаем сообщение пользователя для валидации
         user_message_content = None
         if isinstance(message_text, list):
             # Ищем последнее сообщение пользователя
@@ -219,6 +211,31 @@ def send_message(request):
         
         if not user_message_content:
             return JsonResponse({'error': 'No user message found'}, status=400)
+        
+        # Для нового чата сначала делаем валидацию чтобы получить название
+        chat_title = None
+        validation_result = None
+        if not chat_id:
+            # Валидация и получение названия для нового чата
+            validation_result = QuestionValidator.validate_question(user_message_content)
+            chat_title = validation_result.get('chat_title', 'Новый диалог')
+            LOGGER.debug(f'Generated chat title: {chat_title}')
+        
+        # Теперь получаем или создаем диалог
+        if not chat_id:
+            is_expert = data.get('is_expert', False)
+            conversation = Conversation.objects.create(user=user, is_expert=is_expert)
+            
+            # Создаем настройки с автоматически сгенерированным названием
+            if chat_title:
+                UserConversationSettings.objects.create(
+                    user=user,
+                    conversation=conversation,
+                    custom_title=chat_title[:25]  # Ограничиваем до 25 символов
+                )
+                LOGGER.info(f'Created chat with auto-generated title: {chat_title}')
+        else:
+            conversation = Conversation.objects.filter(id=chat_id, user=user).first()
             
         # Сохраняем сообщение пользователя
         user_message = Message.objects.create(
@@ -244,13 +261,16 @@ def send_message(request):
         user.referrer_query_quantity = referrer_query_quantity
         user.save()
 
-        # ВАЛИДАЦИЯ ВОПРОСА (если OpenAI ключ настроен)
+        # ВАЛИДАЦИЯ ВОПРОСА
+        # Для новых чатов валидация уже была сделана выше, для существующих делаем здесь
         if settings.OPENAI_API_KEY:
-            LOGGER.debug('Validating question with OpenAI...')
-            # Используем уже извлеченный текст сообщения пользователя
-            validation_result = QuestionValidator.validate_question(user_message_content)
+            if chat_id:
+                # Для существующего чата делаем валидацию сейчас
+                LOGGER.debug('Validating question with OpenAI...')
+                validation_result = QuestionValidator.validate_question(user_message_content)
             
-            if not validation_result.get('should_answer', True):
+            # Проверяем результат валидации (для обоих случаев)
+            if validation_result and not validation_result.get('should_answer', True):
                 LOGGER.info(f'Question rejected by validator: {user_message_content[:50]}...')
                 refusal_message = "[REFUSAL] Извините, я могу помочь только с юридическими и административными вопросами граждан РФ."
                 assistant_message = Message.objects.create(
