@@ -174,10 +174,10 @@
            top: 0;
            left: 0;
            bottom: 0;
-           width: 224px;
+           width: 280px; /* Увеличено с 224px до 280px */
            background: linear-gradient(to right, var(--background), var(--background-light));
            border-right: 1px solid rgba(255, 255, 255, 0.1);
-           padding: 20px;
+           padding: 12px; /* Уменьшено с 20px до 12px для большего пространства */
            z-index: 2;
            display: flex;
            flex-direction: column;
@@ -559,7 +559,7 @@
        }
 
        .conversation-item {
-           padding: 12px;
+           padding: 10px 8px; /* Оптимизированы отступы для широких элементов */
            border-radius: 8px;
            margin-bottom: 4px;
            background: transparent; /* Убрали фон у всех элементов */
@@ -691,7 +691,7 @@
            overflow-x: hidden;  /* Предотвращаем горизонтальный скролл */
            padding: 20px 40px 80px 40px;  /* Увеличиваем padding т.к. форма еще поднялась */
            /* transition убран - переключение диалогов должно быть мгновенным */
-           margin-left: 244px;  /* Отступ для боковой панели (224px ширина + 20px padding) */
+           margin-left: 280px;  /* Отступ для боковой панели (280px ширина) */
            box-sizing: border-box;
            position: relative;
            height: calc(100vh - 105px);  /* Фиксированная высота чата с учетом формы ввода */
@@ -851,7 +851,7 @@
        .chatgpt-input-container {
            position: fixed;
            bottom: -10px; /* Опускаем за нижний край на 10px */
-           left: 264px;  /* 244px (ширина панели с отступом) + 20px дополнительный отступ */
+           left: 300px;  /* 280px (ширина панели) + 20px дополнительный отступ */
            right: 0;
            background: transparent; /* Полностью прозрачный фон */
            padding: 20px 20px 24px;

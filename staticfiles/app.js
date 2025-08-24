@@ -922,7 +922,8 @@ async function sendMessage(event) {
 
         // Сохраняем conversation_id
         if (data.conversation_id) {
-            if (currentConversationId === null) {
+            const isNewConversation = currentConversationId === null;
+            if (isNewConversation) {
                 console.log('Получен новый conversation_id:', data.conversation_id);
             } else if (currentConversationId !== data.conversation_id) {
                 console.warn('Conversation ID изменился:', {
@@ -931,6 +932,27 @@ async function sendMessage(event) {
                 });
             }
             currentConversationId = data.conversation_id;
+            
+            // Если это новый чат, обновляем список и выделяем его
+            if (isNewConversation) {
+                // Обновляем список чатов
+                await updateConversationsList();
+                
+                // Выделяем новый чат как активный
+                setTimeout(() => {
+                    document.querySelectorAll('.conversation-item').forEach(item => {
+                        item.classList.remove('active');
+                        item.style.removeProperty('background');
+                    });
+                    
+                    const newChatItem = document.getElementById(currentConversationId) || 
+                                      document.querySelector(`[data-id="${currentConversationId}"]`);
+                    if (newChatItem) {
+                        newChatItem.classList.add('active');
+                        console.log('Новый чат выделен как активный:', currentConversationId);
+                    }
+                }, 100); // Небольшая задержка чтобы DOM успел обновиться
+            }
         }
 
         clearInterval(typingInterval);
