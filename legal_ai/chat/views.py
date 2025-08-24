@@ -218,8 +218,18 @@ def send_message(request):
         if not chat_id:
             # Валидация и получение названия для нового чата
             validation_result = QuestionValidator.validate_question(user_message_content)
-            chat_title = validation_result.get('chat_title', 'Новый диалог')
-            LOGGER.debug(f'Generated chat title: {chat_title}')
+            chat_title = validation_result.get('chat_title', None)
+            
+            # Если валидация не дала название, используем первые слова запроса
+            if not chat_title or chat_title == 'Новый диалог':
+                # Используем первые 22 символа из сообщения пользователя
+                chat_title = user_message_content[:22] if user_message_content else "Новый диалог"
+                chat_title = chat_title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
+                LOGGER.debug(f'Using fallback title from user message: {chat_title}')
+            else:
+                # AI сгенерировало название, обрезаем до 22 символов
+                chat_title = chat_title[:22]
+                LOGGER.debug(f'Generated chat title by AI: {chat_title}')
         
         # Теперь получаем или создаем диалог
         if not chat_id:

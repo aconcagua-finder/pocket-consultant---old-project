@@ -52,11 +52,20 @@ class QuestionValidator:
             response = requests.post(cls.API_URL, headers=headers, json=payload)
             response.raise_for_status()
             
+            LOGGER.debug(f"Validation response status: {response.status_code}")
+            LOGGER.debug(f"Validation response text: {response.text[:500]}")  # Логируем первые 500 символов
+            
             if response.status_code == 200 and response.json().get('success'):
                 analysis_text = response.json().get('answer')
+                LOGGER.debug(f"Extracted answer: {analysis_text}")
             else:
                 raise Exception(f"Proxy error: {response.status_code}")
             
+            # Проверяем что ответ не пустой
+            if not analysis_text or analysis_text.strip() == "":
+                LOGGER.error("Empty response from validation API")
+                return {"should_answer": True, "chat_title": "Новый диалог"}
+                
             analysis_json = json.loads(analysis_text)
             return {
                 "should_answer": analysis_json.get("should_answer", True),
