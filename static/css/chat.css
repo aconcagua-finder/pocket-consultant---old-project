@@ -2177,3 +2177,117 @@ button.feedback-icon:active {
 .user-menu-backdrop.show {
     display: block;
 }
+
+/* Conversation item with menu trigger */
+.conversation-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.conversation-item:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.conversation-item .conversation-content {
+    flex: 1;
+    overflow: hidden;
+}
+
+.conversation-item .conversation-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Three dots menu trigger */
+.conversation-menu-trigger {
+    display: none;
+    padding: 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    color: #999;
+}
+
+.conversation-item:hover .conversation-menu-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.conversation-menu-trigger:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+/* Context menu for conversations - styled exactly like user dropdown */
+.conversation-context-menu {
+    position: fixed;
+    background: var(--secondary-dark);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 4px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
+                0 2px 10px rgba(0, 0, 0, 0.3);
+    z-index: 10000;
+    display: none;
+    min-width: 200px;
+    max-width: 280px;
+}
+
+.conversation-context-menu.visible {
+    display: block;
+}
+
+.context-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 400;
+    white-space: nowrap;
+    user-select: none;
+    position: relative;
+}
+
+.context-menu-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.context-menu-item:hover svg {
+    color: var(--text);
+}
+
+.context-menu-item:active {
+    background: rgba(255, 255, 255, 0.05);
+    transform: scale(0.98);
+}
+
+.context-menu-item.delete {
+    color: var(--text);
+}
+
+.context-menu-item.delete:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.context-menu-item svg {
+    width: 18px;
+    height: 18px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+}
+
+.context-menu-item span {
+    flex: 1;
+}

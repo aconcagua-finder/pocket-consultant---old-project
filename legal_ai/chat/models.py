@@ -95,6 +95,25 @@ class Feedback(models.Model):
         return f"Feedback {self.id} for Message {self.message.id}: {self.rating}"
 
 
+class UserConversationSettings(models.Model):
+    """Пользовательские настройки для каждого чата"""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE)
+    custom_title = models.CharField(max_length=255, blank=True, null=True)
+    is_deleted = models.BooleanField(default=False)
+    deleted_at = models.DateTimeField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        unique_together = ('user', 'conversation')
+        verbose_name = 'Пользовательские настройки чата'
+        verbose_name_plural = 'Пользовательские настройки чатов'
+    
+    def __str__(self):
+        return f"Settings for {self.user} - Conversation {self.conversation.id}"
+
+
 class LLMmodelSettinge(models.Model):
     api_key = models.CharField(max_length=255)
     system_prompt = models.TextField()

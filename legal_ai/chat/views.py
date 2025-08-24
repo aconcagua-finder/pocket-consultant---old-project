@@ -9,7 +9,8 @@ from django.http import JsonResponse
 from django.utils.safestring import mark_safe
 from django.utils.decorators import method_decorator
 from django.conf import settings
-from .models import Conversation, Message, Feedback, Citation
+from .models import Conversation, Message, Feedback, Citation, UserConversationSettings
+from django.utils import timezone
 from legal_ai.settings import LOGGER
 # Импортируем расширенные сервисы если доступны, иначе базовые
 from legal_ai.chat.services.llm_service import (
@@ -34,14 +35,30 @@ def chat_view(request):
     promo_code = user.promo_code
     referral_link = user.referral_link
 
-    conversations = Conversation.objects.filter(user=user).order_by('-updated_at')[:30]
+    # Получаем все чаты пользователя с их настройками
+    conversations = Conversation.objects.filter(user=user).prefetch_related(
+        Prefetch(
+            'userconversationsettings_set',
+            queryset=UserConversationSettings.objects.filter(user=user),
+            to_attr='user_settings'
+        )
+    ).order_by('-updated_at')[:30]
 
     conversations_html = ""
     for conv in conversations:
+        # Проверяем, не удален ли чат
+        user_setting = conv.user_settings[0] if conv.user_settings else None
+        if user_setting and user_setting.is_deleted:
+            continue  # Пропускаем удаленные чаты
+        
         first_message = conv.messages.all().first()
-
-        title = first_message.content[:50] if first_message else "Новый диалог"
-        title = title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
+        
+        # Используем пользовательское название, если есть
+        if user_setting and user_setting.custom_title:
+            title = user_setting.custom_title
+        else:
+            title = first_message.content[:50] if first_message else "Новый диалог"
+            title = title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
         messages_data = []
 
         for msg in conv.messages.all():
@@ -58,9 +75,17 @@ def chat_view(request):
         }
         conv_data_json = mark_safe(json.dumps(conv_data))
         conversations_html += f"""
-        <div id="{conv.pk}" class="conversation-item">
-            <div class="conversation-time">{conv.created_at.strftime('%Y-%m-%d')}</div>
-            <div class="conversation-title">{title}</div>
+        <div id="{conv.pk}" class="conversation-item" data-id="{conv.pk}">
+            <div class="conversation-content">
+                <div class="conversation-title">{title}</div>
+            </div>
+            <div class="conversation-menu-trigger" onclick="event.stopPropagation(); showConversationMenu(event, {conv.pk})">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <circle cx="8" cy="3" r="1.5" fill="currentColor"/>
+                    <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+                    <circle cx="8" cy="13" r="1.5" fill="currentColor"/>
+                </svg>
+            </div>
         </div>
         """
 
@@ -420,12 +445,36 @@ def _create_refusal_response(conversation_id):
 
 
 def _build_conversations_html(conversations):
-    """Генерация HTML для списка диалогов"""
+    """Генерация HTML для списка диалогов с учетом пользовательских настроек"""
     conversations_html = ""
+    
+    # Получаем настройки пользователя для всех чатов
+    user = conversations[0].user if conversations else None
+    if user:
+        user_settings = {
+            us.conversation_id: us 
+            for us in UserConversationSettings.objects.filter(
+                user=user,
+                conversation__in=conversations
+            )
+        }
+    else:
+        user_settings = {}
+    
     for conv in conversations:
+        # Проверяем, не удален ли чат
+        setting = user_settings.get(conv.id)
+        if setting and setting.is_deleted:
+            continue  # Пропускаем удаленные чаты
+        
         first_message = conv.first_user_message[0] if conv.first_user_message else None
-        title = first_message.content[:50] if first_message else "Новый диалог"
-        title = title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
+        
+        # Используем пользовательское название, если есть
+        if setting and setting.custom_title:
+            title = setting.custom_title
+        else:
+            title = first_message.content[:50] if first_message else "Новый диалог"
+            title = title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
         
         conversations_html += f"""
             <div class="conversation-item" data-id="{conv.id}">
@@ -458,3 +507,57 @@ class ProcessingError(Exception):
 def test_markdown_view(request):
     """Тестовая страница для проверки markdown рендеринга"""
     return render(request, 'chat/test_markdown.html')
+
+
+@login_required
+@require_POST
+def rename_conversation(request, conversation_id):
+    """Переименование чата пользователем"""
+    try:
+        conversation = Conversation.objects.get(id=conversation_id, user=request.user)
+        data = json.loads(request.body)
+        new_title = data.get('title', '').strip()
+        
+        if not new_title:
+            return JsonResponse({'success': False, 'error': 'Название не может быть пустым'}, status=400)
+        
+        # Создаем или обновляем настройки пользователя для этого чата
+        settings, created = UserConversationSettings.objects.get_or_create(
+            user=request.user,
+            conversation=conversation
+        )
+        settings.custom_title = new_title
+        settings.save()
+        
+        return JsonResponse({'success': True, 'title': new_title})
+        
+    except Conversation.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Чат не найден'}, status=404)
+    except Exception as e:
+        LOGGER.error(f"Error renaming conversation {conversation_id}: {e}")
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@login_required
+@require_POST
+def delete_conversation(request, conversation_id):
+    """Мягкое удаление чата - помечаем как удаленный"""
+    try:
+        conversation = Conversation.objects.get(id=conversation_id, user=request.user)
+        
+        # Создаем или обновляем настройки пользователя для этого чата
+        settings, created = UserConversationSettings.objects.get_or_create(
+            user=request.user,
+            conversation=conversation
+        )
+        settings.is_deleted = True
+        settings.deleted_at = timezone.now()
+        settings.save()
+        
+        return JsonResponse({'success': True})
+        
+    except Conversation.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Чат не найден'}, status=404)
+    except Exception as e:
+        LOGGER.error(f"Error deleting conversation {conversation_id}: {e}")
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)

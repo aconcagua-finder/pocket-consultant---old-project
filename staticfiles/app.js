@@ -1912,3 +1912,134 @@ function sendFeedback(messageId, rating) {
     });
 
 }
+
+// ====== УПРАВЛЕНИЕ ЧАТАМИ (переименование и удаление) ======
+
+let currentConversationMenuId = null;
+
+// Функция для получения cookie по имени
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Показать контекстное меню для чата
+function showConversationMenu(event, conversationId) {
+    event.stopPropagation();
+    
+    const menu = document.getElementById('conversationContextMenu');
+    currentConversationMenuId = conversationId;
+    
+    // Позиционируем меню
+    menu.style.left = event.pageX + 'px';
+    menu.style.top = event.pageY + 'px';
+    menu.classList.add('visible');
+    
+    // Закрываем меню при клике вне его
+    setTimeout(() => {
+        document.addEventListener('click', hideConversationMenu);
+    }, 100);
+}
+
+// Скрыть контекстное меню
+function hideConversationMenu() {
+    const menu = document.getElementById('conversationContextMenu');
+    menu.classList.remove('visible');
+    document.removeEventListener('click', hideConversationMenu);
+}
+
+// Переименовать чат
+async function renameConversation() {
+    if (!currentConversationMenuId) return;
+    
+    const conversationItem = document.querySelector(`.conversation-item[data-id="${currentConversationMenuId}"]`);
+    const titleElement = conversationItem?.querySelector('.conversation-title');
+    const currentTitle = titleElement?.textContent || '';
+    
+    const newTitle = prompt('Введите новое название чата:', currentTitle);
+    if (!newTitle || newTitle === currentTitle) {
+        hideConversationMenu();
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/chat/rename_conversation/${currentConversationMenuId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ title: newTitle })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Обновляем название в интерфейсе
+            if (titleElement) {
+                titleElement.textContent = data.title;
+            }
+        } else {
+            alert(data.error || 'Не удалось переименовать чат');
+        }
+    } catch (error) {
+        console.error('Ошибка при переименовании чата:', error);
+        alert('Произошла ошибка при переименовании чата');
+    }
+    
+    hideConversationMenu();
+}
+
+// Удалить чат
+async function deleteConversation() {
+    if (!currentConversationMenuId) return;
+    
+    if (!confirm('Вы уверены, что хотите удалить этот чат?')) {
+        hideConversationMenu();
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/chat/delete_conversation/${currentConversationMenuId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({})
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Удаляем чат из интерфейса
+            const conversationItem = document.querySelector(`.conversation-item[data-id="${currentConversationMenuId}"]`);
+            if (conversationItem) {
+                conversationItem.remove();
+            }
+            
+            // Если удаленный чат был активным, сбрасываем выбор
+            if (currentConversationId === currentConversationMenuId) {
+                currentConversationId = null;
+                document.getElementById('chat').innerHTML = '';
+            }
+        } else {
+            alert(data.error || 'Не удалось удалить чат');
+        }
+    } catch (error) {
+        console.error('Ошибка при удалении чата:', error);
+        alert('Произошла ошибка при удалении чата');
+    }
+    
+    hideConversationMenu();
+}
