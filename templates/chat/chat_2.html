@@ -88,35 +88,53 @@
 <!--                    </button>-->
 <!--            </form>-->
 
-            <div class="control-buttons">
-                <div class="action-buttons">
-                    <button class="action-button" onclick="showFeedbackModal()">
-                        <img src="{% static 'images/feedback.png' %}" alt="feedback">
-                        <div class="tooltip">Оставить отзыв</div>
-                    </button>
-                    <button class="action-button" onclick="showProfile()">
-                        <img src="{% static 'images/personal-area.png' %}" alt="test-account">
-                        <div class="tooltip">Личный кабинет</div>
-                    </button>
-                    <!--                    <button class="action-button" onclick="enterPromo()">-->
-                    <!--                        <img src="{% static 'images/promocode.png' %}" alt="discount&#45;&#45;v1">-->
-                    <!--                        <div class="tooltip">Ввести промокод</div>-->
-                    <!--                    </button>-->
-                    <button class="action-button" onclick="upgradeToPro()">
-                        <img src="{% static 'images/upgrade-tariff.png' %}" alt="login-rounded-up">
-                        <div class="tooltip">Перейти на платный тариф</div>
-                    </button>
+            <!-- Новое меню пользователя в стиле ChatGPT/Claude -->
+            <div class="user-menu-container">
+                <button class="user-menu-button" onclick="toggleUserMenu(event)">
+                    <div class="user-menu-info">
+                        <div class="user-email">{{ user_email }}</div>
+                        <div class="user-plan">{{ tariff_name }}</div>
+                    </div>
+                    <svg class="menu-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+                
+                <div class="user-dropdown-menu" id="userDropdownMenu">
+                    <div class="dropdown-section">
+                        <div class="dropdown-item" onclick="showProfile()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>Личный кабинет</span>
+                        </div>
+                        
+                        <div class="dropdown-item" onclick="upgradeToPro()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>Улучшить тариф</span>
+                        </div>
+                        
+                        <div class="dropdown-item" onclick="showFeedbackModal()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>Оставить отзыв</span>
+                        </div>
+                    </div>
+                    
+                    <div class="dropdown-divider"></div>
+                    
+                    <div class="dropdown-section">
+                        <div class="dropdown-item" onclick="logout()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <span>Выйти</span>
+                        </div>
+                    </div>
                 </div>
-                <!-- Кнопка перенесена в хедер -->
-<!--                <form id="new-expert-chat-form" class="new-chat-form">-->
-<!--                    {% csrf_token %}-->
-<!--                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">-->
-<!--                        <div class="dialog-button">-->
-<!--                            <div>Новый диалог</div>-->
-<!--                            <div class="grey-small-text">экспертный режим</div>-->
-<!--                        </div>-->
-<!--                    </button>-->
-<!--                </form>-->
             </div>
         </div>
 
@@ -356,6 +374,8 @@
 
 <!-- Main app -->
 <script src="/static/app.js?v=5.1-removed-batch"></script>
+<!-- User menu functionality -->
+<script src="/static/js/user-menu.js?v=1.0"></script>
 <script>
         // подключение тарифа
     document.addEventListener('DOMContentLoaded', () => {
@@ -492,7 +512,7 @@ function hidePro() {
 
     @media (max-width: 768px) {
     #conversations-panel .app-header,
-    #conversations-panel .control-buttons {
+    #conversations-panel .user-menu-container {
         display: none;
     }
 

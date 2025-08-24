@@ -1663,7 +1663,8 @@
 
 /* Стили для таблиц в сообщениях */
 .message-bubble table {
-    width: 100%;
+    width: auto;
+    min-width: 100%;
     border-collapse: separate;
     border-spacing: 0;
     margin: 16px 0;
@@ -1704,12 +1705,36 @@
 .table-container {
     position: relative;
     margin: 16px 0;
+    overflow-x: auto;
+    overflow-y: visible;
+    max-width: 100%;
+    padding-bottom: 45px; /* Отступ для кнопки копирования */
+    border-radius: 12px;
+}
+
+/* Кастомный скроллбар для таблиц */
+.table-container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.table-container::-webkit-scrollbar-track {
+    background: rgba(30, 31, 41, 0.3);
+    border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.3);
+    border-radius: 4px;
+}
+
+.table-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.5);
 }
 
 .table-copy-button {
     position: absolute;
-    bottom: -32px;
-    right: 0;
+    bottom: 8px;
+    right: 8px;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1963,4 +1988,234 @@ button.feedback-icon:active {
 .grey-small-text {
     color: white;
     font-size: 12px;
+}
+
+/* ====== USER MENU (ChatGPT/Claude Style) ====== */
+
+.user-menu-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Главная кнопка меню */
+.user-menu-button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+}
+
+.user-menu-button:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+    transform: translateY(0);
+}
+
+.user-menu-button.active {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* Информация пользователя */
+.user-menu-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.user-email {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-plan {
+    font-size: 11px;
+    color: var(--text-dim);
+}
+
+/* Бейджи тарифов */
+.plan-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.plan-badge.premium {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    position: relative;
+}
+
+.plan-badge.free {
+    background: rgba(148, 163, 184, 0.2);
+    color: var(--text-dim);
+}
+
+/* Иконка chevron */
+.menu-chevron {
+    color: var(--text-dim);
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.user-menu-button.active .menu-chevron {
+    transform: rotate(180deg);
+}
+
+/* Dropdown меню */
+.user-dropdown-menu {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 12px;
+    right: 12px;
+    background: var(--secondary-dark);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 4px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
+                0 2px 10px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(10px);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 1000;
+    max-height: calc(100vh - 200px);
+    overflow-y: auto;
+}
+
+.user-dropdown-menu.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* Секции в dropdown */
+.dropdown-section {
+    padding: 4px 0;
+}
+
+/* Пункты меню */
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    color: var(--text);
+    font-size: 14px;
+    position: relative;
+}
+
+.dropdown-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.dropdown-item:active {
+    background: rgba(255, 255, 255, 0.05);
+    transform: scale(0.98);
+}
+
+.dropdown-item svg {
+    width: 18px;
+    height: 18px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+}
+
+.dropdown-item:hover svg {
+    color: var(--text);
+}
+
+.dropdown-item span {
+    flex: 1;
+}
+
+/* Бейдж для апгрейда */
+.upgrade-badge {
+    background: var(--primary);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-left: auto;
+}
+
+/* Разделитель */
+.dropdown-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 8px 0;
+}
+
+/* Анимация при открытии */
+@keyframes dropdownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Скроллбар для dropdown */
+.user-dropdown-menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.user-dropdown-menu::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.user-dropdown-menu::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+}
+
+.user-dropdown-menu::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Затемнение фона при открытом меню */
+.user-menu-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 999;
+    display: none;
+}
+
+.user-menu-backdrop.show {
+    display: block;
 }
