@@ -231,7 +231,7 @@ def send_message(request):
                 UserConversationSettings.objects.create(
                     user=user,
                     conversation=conversation,
-                    custom_title=chat_title[:25]  # Ограничиваем до 25 символов
+                    custom_title=chat_title[:22]  # Ограничиваем до 22 символов
                 )
                 LOGGER.info(f'Created chat with auto-generated title: {chat_title}')
         else:
