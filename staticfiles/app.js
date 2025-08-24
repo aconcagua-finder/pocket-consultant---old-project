@@ -1,6 +1,5 @@
 // Определяем базовый URL из текущего пути
 const basePath = window.location.pathname.split('/').filter(Boolean);
-// const baseUrl = basePath.includes('legal_ai') ? '/legal_ai/' : '/';
 const baseUrl = window.location.origin;
 
 let currentMessages = [];
@@ -435,48 +434,6 @@ function hideFeedbackModal() {
     document.getElementById('feedback-email').value = '';
     document.getElementById('feedback-text').value = '';
 }
-//
-//// Функция для загрузки существующего диалога
-//function loadConversation(messages, conversationId) {
-////    console.log('Loading messages:', messages);
-////    console.log('Setting conversation ID:', conversationId);
-//
-//    const chatDiv = document.getElementById('chat');
-//    chatDiv.innerHTML = '';
-//
-//    // Глубокое копирование сообщений
-//    currentMessages = JSON.parse(JSON.stringify(messages));
-//    currentConversationId = conversationId;
-//    console.log('Conversation loaded with ID:', currentConversationId);
-//
-//    messages.forEach(msg => {
-//        console.log('Processing message:', msg);
-//
-//        if (msg.role === 'assistant') {
-//            const citations = msg.citations || [];
-//            const shouldHideSources = msg.content.trim().toLowerCase().startsWith('[refusal]') ||
-//                                      msg.content.trim().toLowerCase().startsWith('[ask]');
-//
-//            chatDiv.innerHTML += `
-//                <div class="message assistant">
-//                    <div class="label">Налоговый консультант</div>
-//                    <div class="message-bubble">${formatMessage(msg.content)}</div>
-//                    ${!shouldHideSources && citations.length > 0 ? displayCitations(citations) : ''}
-//                </div>
-//            `;
-//        } else {
-//            chatDiv.innerHTML += `
-//                <div class="message user">
-//                    <div class="label">Вы</div>
-//                    <div class="message-bubble">${msg.content}</div>
-//                </div>
-//            `;
-//        }
-//    });
-//
-//    scrollToBottom();
-//}
-
 
 // Функция для добавления сообщения в чат с анимациями
 function addMessageToChat(pk, message, citations, sender) {

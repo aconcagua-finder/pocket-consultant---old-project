@@ -299,12 +299,10 @@ def send_message(request):
 def get_conversation_history(request, conversation_id):
     try:
         conversation = Conversation.objects.get(id=conversation_id, user=request.user)
-        #messages = conversation.messages.all()
         messages = conversation.messages.prefetch_related(
             Prefetch('citations', queryset=Citation.objects.only('content'))
         ).all().order_by('created_at')
         data = []
-        #data = list(messages.values('pk', 'content', 'is_user', 'created_at'))
         for message in messages:
 
             data.append({

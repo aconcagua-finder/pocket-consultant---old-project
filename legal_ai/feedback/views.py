@@ -5,48 +5,12 @@ from django.db.models import Avg, Count
 from .models import Feedback
 from legal_ai.chat.models import Conversation
 
-# @login_required
-# def submit_feedback(request):
-#     if request.method == 'POST':
-#         conversation_id = request.POST.get('conversation_id')
-#         rating = request.POST.get('rating')
-#         comment = request.POST.get('comment', '')
-#
-#         try:
-#             conversation = Conversation.objects.get(id=conversation_id, user=request.user)
-#             feedback, created = Feedback.objects.update_or_create(
-#                 user=request.user,
-#                 conversation=conversation,
-#                 defaults={
-#                     'rating': rating,
-#                     'comment': comment
-#                 }
-#             )
-#             return JsonResponse({'status': 'success'})
-#         except Conversation.DoesNotExist:
-#             return JsonResponse({'error': 'Conversation not found'}, status=404)
-#         except Exception as e:
-#             return JsonResponse({'error': str(e)}, status=500)
-#
-#     return JsonResponse({'error': 'Invalid request method'}, status=405)
-
 @login_required
 def submit_feedback(request):
     if request.method == 'POST':
         email = request.POST.get('email')
         feedback = request.POST.get('rating')
         comment = request.POST.get('comment', '')
-
-        # try:
-        #     feedback, created = Feedback.objects.update_or_create(
-        #         user=request.user,
-        #
-        #         defaults={
-        #             'rating': rating,
-        #             'comment': comment
-        #         }
-        #     )
-        #     return JsonResponse({'status': 'success'})
 
 
 @login_required

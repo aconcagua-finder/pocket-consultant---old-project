@@ -30,24 +30,16 @@
         <div class="mobile-icons">
             <div class="icon" onclick="showProfile()">
                 <img src="{% static 'images/personal-area.png' %}" alt="Личный кабинет">
-<!--                <span>Личный кабинет</span>-->
             </div>
             <div class="icon" onclick="upgradeToPro()">
                 <img src="{% static 'images/upgrade-tariff.png' %}" alt="Подключить тариф">
-<!--                <span>Подключить тариф</span>-->
             </div>
-            <!--            <div class="icon" onclick="enterPromo()">-->
-            <!--                <img src="{% static 'images/promocode.png' %}" alt="Ввести промокод">-->
-            <!--                <span>Ввести промокод</span>-->
-            <!--            </div>-->
             <div class="icon" onclick="showFeedbackModal()">
                 <img src="{% static 'images/feedback.png' %}" alt="Обратная связь">
-<!--                <span>Обратная связь</span>-->
             </div>
 
             <div class="icon" onclick="toggleConversationsPanel()">
                 <img src="{% static 'images/chat-history.png' %}" alt="История диалогов">
-<!--                <span>Диалоги</span>-->
             </div>
         </div>
     </div>
@@ -70,24 +62,6 @@
             <div class="conversations-list">
                 {{ conversations_html | safe }}
             </div>
-            <!-- Старая кнопка "Новый диалог" - удалена, используем новую в хедере -->
-<!--            <form id="new-chat-form_mobile" class="new-chat-form">-->
-<!--                    {% csrf_token %}-->
-<!--                    <button type="button" onclick="startNewChat(is_expert=false)" class="new-chat-btn">-->
-<!--                        <div class="dialog-button">-->
-<!--                            <div>Новый диалог</div>-->
-<!--                            <div class="grey-small-text">обычный режим</div>-->
-<!--                        </div></button>-->
-<!--            </form>-->
-<!--            <form id="new-expert-chat-form_mobile" class="new-chat-form">-->
-<!--                    {% csrf_token %}-->
-<!--                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">-->
-<!--                        <div class="dialog-button">-->
-<!--                            <div>Новый диалог</div>-->
-<!--                            <div class="grey-small-text">экспертный режим</div>-->
-<!--                        </div>-->
-<!--                    </button>-->
-<!--            </form>-->
 
             <!-- Новое меню пользователя в стиле ChatGPT/Claude -->
             <div class="user-menu-container">
@@ -175,8 +149,6 @@
 
         <div class="feedback-success">Спасибо за вашу обратную связь!</div>
 
-        <!--        <script src="{% static 'app.js' %}?v=1.1"></script>-->
-
         <div id="profile-modal" class="modal-window" style="display: none;">
             <div class="modal-content">
                 <h3>Личный кабинет</h3>
@@ -247,22 +219,6 @@
                 </span>
                     </div>
                 </div>
-<!--                &lt;!&ndash; Форма управления автопродлением подписки &ndash;&gt;-->
-<!--                <div class="auto-subscription-container">-->
-<!--                    <h4>Автопродление подписки</h4>-->
-<!--                    <form id="auto-subscription-form" class="tariff-form">-->
-<!--                        {% csrf_token %}-->
-<!--                        <input type="hidden" name="action"-->
-<!--                               value="{% if auto_subscription %}disable_auto_subscription{% else %}enable_auto_subscription{% endif %}">-->
-<!--                        <button type="submit" class="btn btn-secondary">-->
-<!--                            {% if auto_subscription %}-->
-<!--                            Отключить автопродление-->
-<!--                            {% else %}-->
-<!--                            Включить автопродление-->
-<!--                            {% endif %}-->
-<!--                        </button>-->
-<!--                    </form>-->
-<!--                </div>-->
                 <!-- Форма активации промокода -->
                 <div class="promo-input-container">
                     <h4>Активировать промокод</h4>
@@ -283,66 +239,12 @@
         <div id="pro-modal" class="modal-window" style="display: none;">
             <div class="modal-content" style="display:flex; justify-content:center; flex-direction:column;">
                 <h2 style="text-align:center">Сервис бесплатен до релиза 2.0!</h2>
-<!--                <h3>Тарифы</h3>-->
-<!--                <div class="tariff-container">-->
-<!--                    <div class="tariff-card current">-->
-<!--                        <div class="tariff-header">-->
-<!--                            <h4>Базовый</h4>-->
-<!--                            <div class="tariff-price">0 ₽/мес</div>-->
-<!--                        </div>-->
-<!--                        <div class="tariff-features">-->
-<!--                            <div class="feature">✓ 5 запросов в месяц</div>-->
-<!--                            <div class="feature">✓ Юридические консультации для физлиц-->
-<!--                            </div>-->
-<!--                            <div class="feature">✓ Базовые консультации по налогам</div>-->
-<!--                            <div class="feature">✓ Базовая модель ИИ</div>-->
-<!--                        </div>-->
-<!--                        {% if tariff_name == 'Freemium' %}-->
-<!--                        <div class="current-plan-badge">Ваш тариф</div>-->
-<!--                        {% endif %}-->
-
-<!--                    </div>-->
-
-<!--                    <div class="tariff-card">-->
-<!--                        <div class="tariff-header">-->
-<!--                            <h4>Premium</h4>-->
-<!--                            <div class="tariff-price">890 ₽/мес</div>-->
-<!--                        </div>-->
-<!--                        <div class="tariff-features">-->
-<!--                            <div class="feature">✓ 300 консультаций с источниками в месяц</div>-->
-<!--                            <div class="feature">✓ Все виды юридических вопросов</div>-->
-<!--                            <div class="feature">✓ Заполнение деклараций</div>-->
-<!--                            <div class="feature">✓ Тонкая настройка ИИ модели</div>-->
-<!--                        </div>-->
-<!--                        {% if tariff_name != 'Premium' %}-->
-<!--                        <form id="pro-tariff-form" class="tariff-form">-->
-<!--                            {% csrf_token %}-->
-<!--                            <input type="hidden" name="tariff_name" value="Premium">-->
-<!--                            <input type="hidden" name="payment_period" value="monthly">-->
-<!--                            <button type="submit" class="btn btn-primary">Подключить тариф</button>-->
-<!--                        </form>-->
-<!--                        {% endif %}-->
-<!--                        {% if tariff_name == 'Premium' %}-->
-<!--                        <div class="current-plan-badge">Ваш тариф</div>-->
-<!--                        {% endif %}-->
-<!--                    </div>-->
-<!--                </div>-->
 
                 <div class="modal-actions">
                     <button onclick="hidePro()" class="modal-button">Закрыть</button>
                 </div>
             </div>
         </div>
-
-<!--        <div id="mobile-notice" class="mobile-notice" style="display: none;">-->
-<!--            <div class="mobile-notice-content">-->
-<!--                <div class="notice-text">-->
-<!--                    История диалогов и обратная связь по консультанту временно доступны только в версии для настольных-->
-<!--                    компьютеров.-->
-<!--                </div>-->
-<!--                <button onclick="closeMobileNotice()" class="notice-button">Хорошо</button>-->
-<!--            </div>-->
-<!--        </div>-->
 
     </div>
 </div>

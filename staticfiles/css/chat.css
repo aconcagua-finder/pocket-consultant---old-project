@@ -77,20 +77,6 @@
            /* transition убран - будет только в одном месте */
        }
        
-       /* Удаляем дублирующие стили для conversation-item - они определены ниже
-       .conversation-item {
-           cursor: pointer;
-           transition: all 0.2s ease;
-       }
-       
-       .conversation-item:hover {
-           transform: translateX(3px);
-       }
-       
-       .conversation-item.active {
-           background: rgba(255, 255, 255, 0.08) !important;
-       } */
-       
        /* Предотвращаем мерцание при загрузке */
        .chat-loading {
            pointer-events: none;
@@ -534,14 +520,6 @@
            background: var(--secondary-dark);
        }
 
-       /* Убрали надпись "История диалогов" для увеличения места
-       .panel-title {
-           color: var(--text-dim);
-           font-size: 16px;
-           margin-bottom: 15px;
-           font-weight: 500;
-       } */
-
        .conversations-list {
            flex: 1;
            overflow-y: auto;
@@ -696,13 +674,6 @@
            visibility: visible;
            transform: translate(-50%, -5px);
        }
-
-       /* Старая кнопка Новый диалог - удалена */
-       /* .new-chat-btn {
-           background: var(--primary);
-           margin: 0;
-           width: 100%;
-       } */
 
        /* Главный контейнер для области чата */
        .main-container {
@@ -1300,14 +1271,6 @@
            .tariff-container {
                 grid-template-columns: repeat(1, 1fr);
             }
-
-<!--           .modal-overlay,-->
-<!--           #feedback-modal,-->
-<!--           #profile-modal,-->
-<!--           #pro-modal,-->
-<!--           #promo-modal {-->
-<!--               display: none !important;-->
-<!--           }-->
            .message-bubble h1 {
                font-size: 16px;
                margin-top: 12px;
@@ -1984,18 +1947,6 @@ button.feedback-icon:active {
 #new-expert-chat-form {
     margin-top: 10px;
 }
-
-/* Старые стили для кнопок диалога - удалены */
-/* .dialog-button {
-    display: flex;
-    gap: 5px;
-    flex-direction: column;
-}
-
-.grey-small-text {
-    color: white;
-    font-size: 12px;
-} */
 
 /* ====== USER MENU (ChatGPT/Claude Style) ====== */
 
