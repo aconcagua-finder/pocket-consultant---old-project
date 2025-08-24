@@ -188,7 +188,7 @@
            top: 0;
            left: 0;
            bottom: 0;
-           width: 280px;
+           width: 224px;
            background: linear-gradient(to right, var(--background), var(--background-light));
            border-right: 1px solid rgba(255, 255, 255, 0.1);
            padding: 20px;
@@ -203,6 +203,7 @@
            align-items: center;
            gap: 10px;
            margin-bottom: 20px;
+           position: relative;
        }
 
        .app-logo {
@@ -227,6 +228,73 @@
            color: var(--text);
            font-size: 16px;
            font-weight: 600;
+       }
+
+       /* Новая кнопка с плюсиком в хедере */
+       .new-chat-icon-btn {
+           position: absolute;
+           right: -45px;
+           width: 32px;
+           height: 32px;
+           aspect-ratio: 1;
+           border-radius: 8px;
+           background: var(--primary);
+           border: none;
+           color: white;
+           cursor: pointer;
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+           flex-shrink: 0;
+       }
+
+       .new-chat-icon-btn:hover {
+           background: var(--primary-dark);
+           transform: scale(1.05);
+       }
+
+       .new-chat-icon-btn:active {
+           transform: scale(0.95);
+       }
+
+       .new-chat-icon-btn svg {
+           width: 20px;
+           height: 20px;
+       }
+
+       /* Тултип для кнопки */
+       .new-chat-icon-btn[data-tooltip] {
+           position: relative;
+       }
+
+       .new-chat-icon-btn[data-tooltip]:hover::after {
+           content: attr(data-tooltip);
+           position: absolute;
+           top: calc(100% + 8px);
+           right: 0;
+           background: var(--secondary-dark);
+           color: var(--text);
+           padding: 6px 12px;
+           border-radius: 6px;
+           font-size: 13px;
+           white-space: nowrap;
+           z-index: 10000;
+           pointer-events: none;
+           opacity: 0;
+           animation: tooltipFadeIn 0.2s ease-in-out forwards;
+       }
+
+       .new-chat-icon-btn[data-tooltip]:hover::before {
+           content: '';
+           position: absolute;
+           top: calc(100% + 3px);
+           right: 14px;
+           border: 5px solid transparent;
+           border-bottom-color: var(--secondary-dark);
+           z-index: 10000;
+           opacity: 0;
+           animation: tooltipFadeIn 0.2s ease-in-out forwards;
        }
 
        .tariff-container {
@@ -646,7 +714,7 @@
            overflow-x: hidden;  /* Предотвращаем горизонтальный скролл */
            padding: 20px 40px 90px 40px;  /* Увеличиваем нижний padding чтобы контент не врезался в форму */
            /* transition убран - переключение диалогов должно быть мгновенным */
-           margin-left: 300px;  /* Отступ для боковой панели */
+           margin-left: 244px;  /* Отступ для боковой панели (224px ширина + 20px padding) */
            box-sizing: border-box;
            position: relative;
            height: calc(100vh - 105px);  /* Фиксированная высота чата с учетом формы ввода */
@@ -806,7 +874,7 @@
        .chatgpt-input-container {
            position: fixed;
            bottom: 0;
-           left: 320px;
+           left: 264px;  /* 244px (ширина панели с отступом) + 20px дополнительный отступ */
            right: 0;
            background: transparent; /* Полностью прозрачный фон */
            padding: 20px 20px 24px;
@@ -892,7 +960,7 @@
            width: 32px;
            height: 32px;
            border-radius: 8px;
-           background: var(--primary);
+           background: var(--secondary);
            border: none;
            color: white;
            cursor: pointer;
@@ -904,8 +972,18 @@
            position: relative;
        }
 
-       .chatgpt-send-button:hover:not(:disabled) {
+       /* Активное состояние кнопки когда есть текст */
+       .chatgpt-send-button.active {
+           background: var(--primary);
+       }
+
+       .chatgpt-send-button.active:hover:not(:disabled) {
            background: var(--primary-dark);
+           transform: scale(1.05);
+       }
+
+       .chatgpt-send-button:not(.active):hover:not(:disabled) {
+           background: var(--secondary-dark);
            transform: scale(1.05);
        }
 

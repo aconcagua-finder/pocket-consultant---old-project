@@ -223,9 +223,6 @@ function showTypingIndicator() {
     typingDiv.innerHTML = `
         <div class="label">Карманный консультант</div>
         <div class="message-bubble" style="padding: 20px;">
-            <div style="color: #9CA3AF; font-size: 13px; margin-bottom: 16px;">
-                Подготовка ответа занимает в среднем 25 секунд
-            </div>
             <div style="display: flex; align-items: center; gap: 12px;">
                 <span class="loading-spinner" style="
                     border: 2px solid rgba(99, 102, 241, 0.2);
@@ -240,6 +237,9 @@ function showTypingIndicator() {
                 <span class="loading-text" style="color: #E2E8F0; font-size: 15px; line-height: 1.4; transition: opacity 1s ease;">
                     Ищу информацию <span class="timer" style="color: #9CA3AF; font-size: 14px; margin-left: 8px;">0 сек</span>
                 </span>
+            </div>
+            <div style="color: #9CA3AF; font-size: 13px; margin-top: 12px;">
+                Поиск и анализ информации в правовых базах может занять до 30 секунд
             </div>
         </div>
     `;
@@ -895,6 +895,10 @@ async function sendMessage(event) {
         // Меняем плейсхолдер после первого сообщения
         messageInput.placeholder = 'Ответить консультанту';
     }
+    // Убираем активное состояние кнопки после отправки
+    if (sendButton) {
+        sendButton.classList.remove('active');
+    }
     scrollToBottom();
     
     // Disable initial animations after first user interaction
@@ -1152,6 +1156,16 @@ if (messageTextarea) {
     // Авто-ресайз при вводе текста
     messageTextarea.addEventListener('input', function() {
         autoResizeTextarea(this);
+        
+        // Обновляем состояние кнопки отправки
+        const sendButton = document.querySelector('.chatgpt-send-button');
+        if (sendButton) {
+            if (this.value.trim()) {
+                sendButton.classList.add('active');
+            } else {
+                sendButton.classList.remove('active');
+            }
+        }
     });
     
     // Обработка Enter для отправки (Shift+Enter для новой строки)

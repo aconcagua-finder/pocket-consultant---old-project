@@ -60,6 +60,11 @@
                     <div class="app-title-line1">Карманный</div>
                     <div class="app-title-line2">консультант</div>
                 </div>
+                <button type="button" onclick="startNewChat(is_expert=false)" class="new-chat-icon-btn" data-tooltip="Начать новую консультацию">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 5V15M5 10H15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
             </div>
             <div class="panel-title">История диалогов</div>
             <div class="conversations-list">
@@ -102,15 +107,7 @@
                         <div class="tooltip">Перейти на платный тариф</div>
                     </button>
                 </div>
-                <form id="new-chat-form" class="new-chat-form">
-                    {% csrf_token %}
-                    <button type="button" onclick="startNewChat(is_expert=false)" class="new-chat-btn">
-<!--                        <div class="dialog-button">-->
-                            <div>Новый диалог</div>
-<!--&lt;!&ndash;                            <div class="grey-small-text">обычный режим</div>&ndash;&gt;-->
-<!--                            </div>-->
-                    </button>
-                </form>
+                <!-- Кнопка перенесена в хедер -->
 <!--                <form id="new-expert-chat-form" class="new-chat-form">-->
 <!--                    {% csrf_token %}-->
 <!--                    <button type="button" onclick="startNewChat(is_expert=true)" class="new-chat-btn">-->
