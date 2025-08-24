@@ -34,7 +34,7 @@ def chat_view(request):
     promo_code = user.promo_code
     referral_link = user.referral_link
 
-    conversations = Conversation.objects.filter(user=user).order_by('-created_at')[:30]
+    conversations = Conversation.objects.filter(user=user).order_by('-updated_at')[:30]
 
     conversations_html = ""
     for conv in conversations:
@@ -143,6 +143,8 @@ def send_message(request):
             content=user_message_content,
             is_user=True
         )
+        # Обновляем время последней активности диалога
+        conversation.save(update_fields=['updated_at'])
         # Проверяем лимиты запросов
         base_query_limit = user.base_query_quantity
         referrer_query_quantity = user.referrer_query_quantity
@@ -173,6 +175,8 @@ def send_message(request):
                     content=refusal_message,
                     is_user=False
                 )
+                # Обновляем время последней активности диалога
+                conversation.save(update_fields=['updated_at'])
                 return JsonResponse({
                     'success': True,
                     'message': user_message.content,
@@ -256,6 +260,8 @@ def send_message(request):
         )
         if existing_citations:
             assistant_message.citations.add(*existing_citations)
+        # Обновляем время последней активности диалога
+        conversation.save(update_fields=['updated_at'])
         
         # АСИНХРОННОЕ СЖАТИЕ (если настроен Celery и OpenAI)
         if settings.OPENAI_API_KEY and not assistant_message_content.startswith('[REFUSAL]'):
