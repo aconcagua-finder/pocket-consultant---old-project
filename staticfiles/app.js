@@ -1934,11 +1934,24 @@ function getCookie(name) {
 }
 
 // Показать контекстное меню для чата
-function showConversationMenu(event, conversationId) {
+function showConversationMenu(event, conversationId, isFavorite) {
     event.stopPropagation();
     
     const menu = document.getElementById('conversationContextMenu');
     currentConversationMenuId = conversationId;
+    
+    // Обновляем текст пункта меню в зависимости от статуса избранного
+    const favoriteMenuItem = document.getElementById('toggleFavoriteMenuItem');
+    if (favoriteMenuItem) {
+        const actionText = isFavorite ? 'Убрать из избранного' : 'Добавить в избранное';
+        favoriteMenuItem.innerHTML = `
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>${actionText}</span>
+        `;
+        favoriteMenuItem.setAttribute('data-is-favorite', isFavorite);
+    }
     
     // Позиционируем меню
     menu.style.left = event.pageX + 'px';
@@ -2039,6 +2052,35 @@ async function deleteConversation() {
     } catch (error) {
         console.error('Ошибка при удалении чата:', error);
         alert('Произошла ошибка при удалении чата');
+    }
+    
+    hideConversationMenu();
+}
+
+// Переключить статус избранного для чата
+async function toggleFavorite() {
+    if (!currentConversationMenuId) return;
+    
+    try {
+        const response = await fetch(`/chat/toggle_favorite/${currentConversationMenuId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Перезагружаем список чатов для обновления разделов
+            location.reload();
+        } else {
+            alert(data.error || 'Не удалось обновить статус избранного');
+        }
+    } catch (error) {
+        console.error('Ошибка при обновлении статуса избранного:', error);
+        alert('Произошла ошибка при обновлении статуса избранного');
     }
     
     hideConversationMenu();

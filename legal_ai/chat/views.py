@@ -42,52 +42,110 @@ def chat_view(request):
             queryset=UserConversationSettings.objects.filter(user=user),
             to_attr='user_settings'
         )
-    ).order_by('-updated_at')[:30]
+    ).order_by('-updated_at')[:50]
 
-    conversations_html = ""
+    # Разделяем на избранные и обычные чаты
+    favorite_conversations = []
+    recent_conversations = []
+    
     for conv in conversations:
-        # Проверяем, не удален ли чат
+        # Проверяем настройки пользователя
         user_setting = conv.user_settings[0] if conv.user_settings else None
         if user_setting and user_setting.is_deleted:
             continue  # Пропускаем удаленные чаты
         
-        first_message = conv.messages.all().first()
-        
-        # Используем пользовательское название, если есть
-        if user_setting and user_setting.custom_title:
-            title = user_setting.custom_title
+        # Добавляем в соответствующий список
+        if user_setting and user_setting.is_favorite:
+            favorite_conversations.append((conv, user_setting))
         else:
-            title = first_message.content[:50] if first_message else "Новый диалог"
-            title = title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
-        messages_data = []
-
-        for msg in conv.messages.all():
-            role = 'User' if msg.is_user else 'Assistant'
-            message_data = {
-                'role': role,
-                'content': msg.content
-            }
-            messages_data.append(message_data)
-        messages_json = mark_safe(json.dumps(messages_data))
-        conv_data = {
-            'messages_json': messages_data,
-            'chatId': conv.pk,
-        }
-        conv_data_json = mark_safe(json.dumps(conv_data))
-        conversations_html += f"""
-        <div id="{conv.pk}" class="conversation-item" data-id="{conv.pk}">
-            <div class="conversation-content">
-                <div class="conversation-title">{title}</div>
+            recent_conversations.append((conv, user_setting))
+    
+    # Сортируем избранные по дате добавления в избранное
+    favorite_conversations.sort(key=lambda x: x[1].favorited_at if x[1] and x[1].favorited_at else x[0].updated_at, reverse=True)
+    
+    conversations_html = ""
+    
+    # Добавляем секцию избранных чатов, если они есть
+    if favorite_conversations:
+        conversations_html += '<div class="conversations-section">'
+        conversations_html += '<div class="section-header">Избранные чаты</div>'
+        
+        for conv, user_setting in favorite_conversations:
+            first_message = conv.messages.all().first()
+            
+            # Используем пользовательское название, если есть
+            if user_setting and user_setting.custom_title:
+                title = user_setting.custom_title
+            else:
+                title = first_message.content[:50] if first_message else "Новый диалог"
+                title = title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
+            
+            messages_data = []
+            for msg in conv.messages.all():
+                role = 'User' if msg.is_user else 'Assistant'
+                message_data = {
+                    'role': role,
+                    'content': msg.content
+                }
+                messages_data.append(message_data)
+            
+            conversations_html += f"""
+            <div id="{conv.pk}" class="conversation-item favorite" data-id="{conv.pk}" data-is-favorite="true">
+                <div class="conversation-content">
+                    <div class="conversation-title">{title}</div>
+                </div>
+                <div class="conversation-menu-trigger" onclick="event.stopPropagation(); showConversationMenu(event, {conv.pk}, true)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="3" r="1.5" fill="currentColor"/>
+                        <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+                        <circle cx="8" cy="13" r="1.5" fill="currentColor"/>
+                    </svg>
+                </div>
             </div>
-            <div class="conversation-menu-trigger" onclick="event.stopPropagation(); showConversationMenu(event, {conv.pk})">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                    <circle cx="8" cy="3" r="1.5" fill="currentColor"/>
-                    <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
-                    <circle cx="8" cy="13" r="1.5" fill="currentColor"/>
-                </svg>
+            """
+        
+        conversations_html += '</div>'
+    
+    # Добавляем секцию недавних чатов
+    if recent_conversations:
+        conversations_html += '<div class="conversations-section">'
+        conversations_html += '<div class="section-header">Недавние чаты</div>'
+        
+        for conv, user_setting in recent_conversations[:30]:  # Ограничиваем недавние чаты
+            first_message = conv.messages.all().first()
+            
+            # Используем пользовательское название, если есть
+            if user_setting and user_setting.custom_title:
+                title = user_setting.custom_title
+            else:
+                title = first_message.content[:50] if first_message else "Новый диалог"
+                title = title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
+            
+            messages_data = []
+            for msg in conv.messages.all():
+                role = 'User' if msg.is_user else 'Assistant'
+                message_data = {
+                    'role': role,
+                    'content': msg.content
+                }
+                messages_data.append(message_data)
+            
+            conversations_html += f"""
+            <div id="{conv.pk}" class="conversation-item" data-id="{conv.pk}" data-is-favorite="false">
+                <div class="conversation-content">
+                    <div class="conversation-title">{title}</div>
+                </div>
+                <div class="conversation-menu-trigger" onclick="event.stopPropagation(); showConversationMenu(event, {conv.pk}, false)">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="3" r="1.5" fill="currentColor"/>
+                        <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+                        <circle cx="8" cy="13" r="1.5" fill="currentColor"/>
+                    </svg>
+                </div>
             </div>
-        </div>
-        """
+            """
+        
+        conversations_html += '</div>'
 
     context = {
         'tariff_name': user_tariff.name,
@@ -560,4 +618,36 @@ def delete_conversation(request, conversation_id):
         return JsonResponse({'success': False, 'error': 'Чат не найден'}, status=404)
     except Exception as e:
         LOGGER.error(f"Error deleting conversation {conversation_id}: {e}")
+        return JsonResponse({'success': False, 'error': str(e)}, status=500)
+
+
+@require_POST
+def toggle_favorite_conversation(request, conversation_id):
+    """Переключение статуса избранного для чата"""
+    try:
+        conversation = Conversation.objects.get(id=conversation_id, user=request.user)
+        
+        # Создаем или обновляем настройки пользователя для этого чата
+        settings, created = UserConversationSettings.objects.get_or_create(
+            user=request.user,
+            conversation=conversation
+        )
+        
+        # Переключаем статус избранного
+        settings.is_favorite = not settings.is_favorite
+        if settings.is_favorite:
+            settings.favorited_at = timezone.now()
+        else:
+            settings.favorited_at = None
+        settings.save()
+        
+        return JsonResponse({
+            'success': True, 
+            'is_favorite': settings.is_favorite
+        })
+        
+    except Conversation.DoesNotExist:
+        return JsonResponse({'success': False, 'error': 'Чат не найден'}, status=404)
+    except Exception as e:
+        LOGGER.error(f"Error toggling favorite for conversation {conversation_id}: {e}")
         return JsonResponse({'success': False, 'error': str(e)}, status=500)

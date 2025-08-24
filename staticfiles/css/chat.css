@@ -2291,3 +2291,29 @@ button.feedback-icon:active {
 .context-menu-item span {
     flex: 1;
 }
+
+/* Sections for favorite and recent chats */
+.conversations-section {
+    margin-bottom: 10px;
+}
+
+.section-header {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-dim);
+    padding: 4px 10px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+
+/* Highlight favorite items slightly */
+.conversation-item.favorite {
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.05) 0%, transparent 100%);
+}
+
+.conversation-item.favorite:hover {
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+}

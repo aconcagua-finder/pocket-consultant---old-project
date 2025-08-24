@@ -13,5 +13,6 @@ urlpatterns = [
     # Управление чатами
     path('rename_conversation/<int:conversation_id>/', views.rename_conversation, name='rename_conversation'),
     path('delete_conversation/<int:conversation_id>/', views.delete_conversation, name='delete_conversation'),
+    path('toggle_favorite/<int:conversation_id>/', views.toggle_favorite_conversation, name='toggle_favorite_conversation'),
 ]
 
