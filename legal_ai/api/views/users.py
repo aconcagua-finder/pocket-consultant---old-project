@@ -43,6 +43,14 @@ class UserProfileView(GenericAPIView):
     def get(self, request):
         try:
             user = request.user
+            LOGGER.debug(request)
+            LOGGER.debug(request.user)
+            if not user.is_authenticated:
+                LOGGER.error(f"Profile error: {str(e)}", exc_info=True)
+                return Response({
+                    'data': None,
+                    'error': 'User not autorized'
+                }, status=status.HTTP_403_FORBIDDEN)
             context = self._prepare_profile_data(user)
             serializer = self.get_serializer(context)  # GenericAPIView использует serializer_class
 
