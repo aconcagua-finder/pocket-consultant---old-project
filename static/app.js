@@ -615,6 +615,18 @@ function preloadConversation(chatId) {
     console.log(`🔴 loadConversation вызвана для диалога ${chatId}`);
     console.trace('Стек вызова:');
     
+    // Закрываем мобильное меню при выборе диалога
+    if (window.innerWidth <= 768) {
+        const panel = document.getElementById('conversations-panel');
+        const overlay = document.getElementById('modal-overlay');
+        if (panel && panel.classList.contains('visible')) {
+            panel.classList.remove('visible');
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+        }
+    }
+    
     // Защита от двойной загрузки
     if (currentlyLoadingChatId === chatId) {
         console.log(`⚠️ Диалог ${chatId} уже загружается, пропускаем повторный вызов`);

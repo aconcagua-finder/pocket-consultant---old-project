@@ -148,7 +148,7 @@
        }
 
        body {
-           font-family: system-ui, -apple-system, sans-serif;
+           font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
            line-height: 1.5;
            margin: 0;
            padding: 0;  /* Убираем padding с body */
@@ -301,7 +301,7 @@
        /* Кнопка сворачивания панели */
        .sidebar-toggle-btn {
            position: absolute;
-           right: 10px;
+           right: 0px;
            top: 50%;
            transform: translateY(-50%);
            background: transparent;
@@ -333,7 +333,7 @@
        /* Новая кнопка с плюсиком в хедере */
        .new-chat-icon-btn {
            position: absolute;
-           right: 50px;  /* Подвинули правее как просил пользователь */
+           right: 40px;  /* Подвинули правее как просил пользователь */
            top: 50%;
            transform: translateY(-50%);
            width: 32px;
@@ -882,23 +882,24 @@
            margin-bottom: 6px;
        }
        
-       /* Label для пользователя - справа над облачком */
+       /* Label для пользователя - справа над облачком, ближе к облачку */
        .message.human .label {
            text-align: right;
-           margin-right: 20px;
+           margin-right: 0px; /* Сдвигаем правее, к началу облачка */
        }
        
        /* Label для ассистента - слева, выровнен с текстом */
        .message.assistant .label {
-           margin-left: 10px; /* такой же как padding у текста */
+           margin-left: 0px; /* Убираем отступ, чтобы был у самого края как текст */
        }
 
        .message-bubble {
            max-width: 100%; /* Увеличиваем до 100% чтобы использовать всю ширину контейнера */
            margin: 5px 0;
            /* white-space: pre-wrap; - убрано чтобы не было огромных пробелов */
-           font-size: 15px;
-           line-height: 1.5;
+           font-size: 16px; /* ChatGPT использует 16px для основного текста */
+           line-height: 1.6; /* Улучшенная читаемость как в ChatGPT */
+           font-weight: 400;
        }
 
        .message-bubble h1,
@@ -924,6 +925,8 @@
 
        .message-bubble p {
            margin: 8px 0;
+           color: var(--text); /* Явно задаем цвет текста */
+           letter-spacing: 0.01em; /* Небольшое расстояние между буквами как в ChatGPT */
        }
 
        .message-bubble ul,
@@ -1042,7 +1045,7 @@
            min-height: 24px;
            max-height: 200px;
            overflow-y: auto;
-           font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+           font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
            padding: 0;
            scrollbar-width: thin;
            scrollbar-color: var(--secondary) transparent;
@@ -1346,7 +1349,7 @@
            /* Мобильная версия формы ввода ChatGPT */
            .chatgpt-input-container {
                position: fixed;
-               bottom: -10px; /* Опускаем за нижний край на 10px на мобилке тоже */
+               bottom: 5px; /* Красивый отступ от низа экрана */
                left: 0;
                right: 0;
                padding: 10px;
@@ -1631,7 +1634,7 @@
     z-index: 1000;
     pointer-events: none;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 .feedback-icon[data-tooltip]:not(.sources-toggle):hover::before {
@@ -1711,7 +1714,7 @@
     z-index: 1000;
     pointer-events: none;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     opacity: 0;
     animation: tooltipFadeIn 0.2s ease-in-out forwards;
 }
@@ -1966,7 +1969,7 @@ button.feedback-icon:active {
 }
 
 .feedback-form textarea {
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     color: white;
     border-radius: 15px;
     padding: 10px;
@@ -2041,7 +2044,7 @@ button.feedback-icon:active {
 }
 
 .my-body {
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   margin: 0;
   padding: 0;

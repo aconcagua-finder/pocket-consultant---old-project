@@ -222,13 +222,13 @@ def send_message(request):
             
             # Если валидация не дала название, используем первые слова запроса
             if not chat_title or chat_title == 'Новый диалог':
-                # Используем первые 22 символа из сообщения пользователя
-                chat_title = user_message_content[:22] if user_message_content else "Новый диалог"
+                # Используем первые 27 символов из сообщения пользователя
+                chat_title = user_message_content[:27] if user_message_content else "Новый диалог"
                 chat_title = chat_title.replace("[ANSWER]", "").replace("[REFUSAL]", "")
                 LOGGER.debug(f'Using fallback title from user message: {chat_title}')
             else:
-                # AI сгенерировало название, обрезаем до 22 символов
-                chat_title = chat_title[:22]
+                # AI сгенерировало название, НЕ обрезаем!
+                # chat_title = chat_title[:27]  # Закомментировано - AI уже знает ограничение
                 LOGGER.debug(f'Generated chat title by AI: {chat_title}')
         
         # Теперь получаем или создаем диалог
@@ -241,7 +241,7 @@ def send_message(request):
                 UserConversationSettings.objects.create(
                     user=user,
                     conversation=conversation,
-                    custom_title=chat_title[:22]  # Ограничиваем до 22 символов
+                    custom_title=chat_title[:255]  # Не обрезаем, поле поддерживает 255 символов
                 )
                 LOGGER.info(f'Created chat with auto-generated title: {chat_title}')
         else:
