@@ -1,21 +1,32 @@
 
         :root {
-           --primary: #6366F1;
-           --primary-dark: #4F46E5;
-           --secondary: #3B3D4D;
-           --secondary-dark: #2A2B3B;
-           --background: #1A1B26;
-           --background-light: #1E1F2E;
-           --panel-dark: #0F1117;
-           --text: #E2E8F0;
-           --text-dim: #94A3B8;
-           --success: #10B981;
-           --error: #EF4444;
-           --link: #93C5FD;
-           --turquoise-light: #40E0D0;
-           --turquoise: #17A2B8;
-           --turquoise-dark: #0E7490;
-           --turquoise-darker: #0A5A6B;
+           /* Основные цвета - чистая бирюзово-синяя гамма */
+           --primary: #40E0D0;           /* Чистый бирюзовый из логотипа */
+           --primary-dark: #2BA5A0;      /* Темная бирюза (НЕ зеленая!) */
+           
+           /* Вторичные цвета для элементов UI */
+           --secondary: #1A3A52;         /* Темно-синий с серым оттенком */
+           --secondary-dark: #0F2435;    /* Очень темный синий */
+           
+           /* Фоновые цвета - почти черные с легким бирюзовым оттенком */
+           --background: #0A0F14;        /* Почти черный с легким холодным оттенком */
+           --background-light: #111922;   /* Чуть светлее, но все еще очень темный */
+           --panel-dark: #060A0D;        /* Самый темный для панелей */
+           
+           /* Текстовые цвета */
+           --text: #F0F4F8;              /* Почти белый с холодным оттенком */
+           --text-dim: #7DD3C0;          /* Приглушенная бирюза */
+           
+           /* Функциональные цвета */
+           --success: #5EEAD4;           /* Светлая бирюза для успеха */
+           --error: #F87171;             /* Коралловый для ошибок */
+           --link: #67E8F9;              /* Светло-голубой для ссылок */
+           
+           /* Дополнительные оттенки из логотипа */
+           --turquoise-light: #40E0D0;   /* Яркий бирюзовый из логотипа */
+           --turquoise: #2DD4BF;         /* Средняя бирюза */
+           --turquoise-dark: #1E7B7B;    /* Темная бирюза */
+           --turquoise-darker: #0F4C4C;  /* Очень темная бирюза */
        }
 
        /* Глобальный сброс для предотвращения двойных скроллбаров */
@@ -42,14 +53,14 @@
        }
 
        ::-webkit-scrollbar-thumb {
-           background: linear-gradient(145deg, var(--secondary), var(--secondary-dark));
+           background: linear-gradient(145deg, rgba(64, 224, 208, 0.3), rgba(45, 212, 191, 0.3));
            border-radius: 6px;
            border: 2px solid var(--background);
            transition: all 0.3s ease;
        }
 
        ::-webkit-scrollbar-thumb:hover {
-           background: linear-gradient(145deg, var(--primary-dark), var(--primary));
+           background: linear-gradient(145deg, var(--turquoise), var(--turquoise-light));
            border: 2px solid var(--background-light);
        }
 
@@ -98,14 +109,14 @@
        /* Стиль для оверлея перехода */
        #chat-transition-container {
            backdrop-filter: blur(5px);
-           background: rgba(26, 27, 38, 0.95) !important;
+           background: rgba(10, 15, 20, 0.95) !important;
        }
 
        .container::-webkit-scrollbar-thumb,
        #chat::-webkit-scrollbar-thumb,
        .conversations-list::-webkit-scrollbar-thumb,
        .modal-content::-webkit-scrollbar-thumb {
-           background: rgba(99, 102, 241, 0.3);
+           background: rgba(64, 224, 208, 0.3);
            border: 1px solid var(--background);
        }
 
@@ -113,7 +124,7 @@
        #chat::-webkit-scrollbar-thumb:hover,
        .conversations-list::-webkit-scrollbar-thumb:hover,
        .modal-content::-webkit-scrollbar-thumb:hover {
-           background: rgba(99, 102, 241, 0.5);
+           background: rgba(64, 224, 208, 0.5);
        }
 
        /* Стили для текстовых полей и textarea */
@@ -143,7 +154,7 @@
            }
 
            ::-webkit-scrollbar-thumb {
-               background: rgba(99, 102, 241, 0.4);
+               background: rgba(64, 224, 208, 0.4);
            }
        }
 
@@ -216,13 +227,13 @@
        }
        
        .sidebar-expand-btn {
-           background: transparent;
-           border: none;
+           background: transparent !important;
+           border: none !important;
            color: var(--text-dim);
            cursor: pointer;
            padding: 6px;
            border-radius: 8px;
-           transition: background 0.2s ease;
+           transition: color 0.2s ease;
            display: flex;
            align-items: center;
            justify-content: center;
@@ -231,17 +242,26 @@
        }
        
        .sidebar-expand-btn:hover {
+           background: transparent !important;
            color: var(--text);  /* Только меняем цвет */
+           transform: none !important;
+       }
+       
+       .sidebar-expand-btn:active,
+       .sidebar-expand-btn:focus {
+           background: transparent !important;
+           transform: none !important;
+           outline: none;
        }
        
        .new-chat-icon-btn-collapsed {
-           background: var(--primary);
+           background: linear-gradient(135deg, #1E7B7B, #2BA5A0);
            border: none;
            color: white;
            cursor: pointer;
            padding: 6px;
            border-radius: 8px;
-           transition: background 0.2s ease;
+           transition: all 0.2s ease;
            display: flex;
            align-items: center;
            justify-content: center;
@@ -250,7 +270,7 @@
        }
        
        .new-chat-icon-btn-collapsed:hover {
-           background: var(--primary-dark);
+           background: linear-gradient(135deg, #0F4C4C, #1E7B7B);
        }
        
        .sidebar-expand-btn svg {
@@ -304,14 +324,14 @@
            right: 0px;
            top: 50%;
            transform: translateY(-50%);
-           background: transparent;
-           border: none;
+           background: transparent !important;
+           border: none !important;
            color: var(--text-dim);
            cursor: pointer;
            padding: 0;  /* Переопределяем глобальный padding */
            font-size: inherit;  /* Переопределяем глобальный font-size */
            border-radius: 8px;
-           transition: background 0.2s ease;
+           transition: color 0.2s ease;
            display: flex;
            align-items: center;
            justify-content: center;
@@ -320,8 +340,16 @@
        }
        
        .sidebar-toggle-btn:hover {
+           background: transparent !important;
            color: var(--text);  /* Только меняем цвет */
            transform: translateY(-50%) !important;  /* Сохраняем центрирование! */
+       }
+       
+       .sidebar-toggle-btn:active,
+       .sidebar-toggle-btn:focus {
+           background: transparent !important;
+           transform: translateY(-50%) !important;
+           outline: none;
        }
        
        .sidebar-toggle-btn svg {
@@ -340,7 +368,7 @@
            height: 32px;
            aspect-ratio: 1;
            border-radius: 8px;
-           background: var(--primary);
+           background: linear-gradient(135deg, #1E7B7B, #2BA5A0);
            border: none;
            color: white;
            cursor: pointer;
@@ -349,12 +377,12 @@
            display: flex;
            align-items: center;
            justify-content: center;
-           transition: background 0.2s ease;
+           transition: all 0.2s ease;
            flex-shrink: 0;
        }
 
        .new-chat-icon-btn:hover {
-           background: var(--primary-dark);
+           background: linear-gradient(135deg, #0F4C4C, #1E7B7B);
            transform: translateY(-50%) !important;  /* Сохраняем центрирование! */
        }
 
@@ -507,7 +535,7 @@
            font-size: 14px;
            margin-top: 8px;
            padding: 8px 12px;
-           background: rgba(16, 185, 129, 0.1);
+           background: rgba(94, 234, 212, 0.1);
            border-radius: 6px;
            display: none;
        }
@@ -613,7 +641,7 @@
        /* Основная кнопка (фиолетовая) */
 
        .modal-buttons button:first-child {
-           background: var(--primary);
+           background: linear-gradient(135deg, #1E7B7B, #2BA5A0);
        }
        /* Серая кнопка */
 
@@ -621,17 +649,15 @@
            background: var(--secondary);
        }
 
-       .modal-button:hover {
-           background: var(--primary-dark);
-           transform: translateY(-2px);
-       }
-
+       /* Убираем специфичные hover для модальных кнопок - используем общий стиль */
+       
        .modal-button.secondary {
            background: var(--secondary);
        }
 
        .modal-button.secondary:hover {
            background: var(--secondary-dark);
+           transform: translateY(-2px);
        }
 
        .conversations-list {
@@ -659,7 +685,7 @@
        }
 
        .modal-buttons .primary-button {
-           background: var(--primary);
+           background: linear-gradient(135deg, #1E7B7B, #2BA5A0);
            color: white;
        }
 
@@ -668,9 +694,7 @@
            color: var(--text);
        }
 
-       .modal-buttons button:hover {
-           transform: translateY(-2px);
-       }
+       /* Hover перенесен в общий стиль button:hover */
 
        .conversation-item {
            padding: 10px 8px; /* Оптимизированы отступы для широких элементов */
@@ -1009,8 +1033,8 @@
 
        /* Основная форма ввода с парящим эффектом */
        .chatgpt-input-form {
-           background: #2D2E3F;
-           border: 1px solid rgba(255, 255, 255, 0.1);
+           background: #1A3A52;
+           border: 1px solid rgba(64, 224, 208, 0.15);
            border-radius: 12px;
            padding: 12px 16px;
            display: flex;
@@ -1027,7 +1051,7 @@
            border-color: var(--primary);
            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 
                        0 0 0 1px var(--primary), 
-                       0 0 15px rgba(99, 102, 241, 0.15);
+                       0 0 15px rgba(64, 224, 208, 0.15);
            transform: translateY(-3px);
        }
 
@@ -1092,11 +1116,11 @@
 
        /* Активное состояние кнопки когда есть текст */
        .chatgpt-send-button.active {
-           background: var(--primary);
+           background: linear-gradient(135deg, #1E7B7B, #2BA5A0);
        }
 
        .chatgpt-send-button.active:hover:not(:disabled) {
-           background: var(--primary-dark);
+           background: linear-gradient(135deg, #0F4C4C, #1E7B7B);
            transform: scale(1.05);
        }
 
@@ -1131,7 +1155,7 @@
        }
 
        button {
-           background: linear-gradient(145deg, var(--primary), var(--primary-dark));
+           background: linear-gradient(145deg, #1E7B7B, #2BA5A0);
            color: white;
            border: none;
            border-radius: 12px;
@@ -1143,7 +1167,7 @@
        }
 
        button:hover {
-           background: linear-gradient(145deg, var(--primary-dark), var(--primary));
+           background: linear-gradient(145deg, #0F4C4C, #1E7B7B);
            transform: translateY(-2px);
        }
 
@@ -1313,8 +1337,8 @@
 
            /* Форсируем темный фон на все элементы */
            html {
-               background: #1A1B26 !important;
-               background-color: #1A1B26 !important;
+               background: #0A0F14 !important;
+               background-color: #0A0F14 !important;
            }
            
            body {
@@ -1324,9 +1348,9 @@
                height: 100vh;
                position: fixed;  /* Фиксируем body для предотвращения bounce эффекта */
                width: 100%;
-               background: linear-gradient(135deg, #1A1B26, #1E1F2E) !important;  /* Темный фон с !important */
-               background-color: #1A1B26 !important;  /* Fallback для старых браузеров */
-               color: #E2E8F0 !important;  /* Белый текст */
+               background: linear-gradient(135deg, #0A0F14, #111922) !important;  /* Очень темный фон с бирюзовым оттенком */
+               background-color: #0A0F14 !important;  /* Fallback для старых браузеров */
+               color: #F0F4F8 !important;  /* Почти белый текст */
            }
            
            /* Убираем белый фон у контейнера */
@@ -1584,7 +1608,7 @@
 .btn-primary {
     width: 100%;
     padding: 10px;
-    background-color: #007bff;
+    background-color: #40E0D0;
     color: white;
     border: none;
     border-radius: 12px;
@@ -1592,7 +1616,7 @@
 }
 
 .btn-primary:hover {
-    background-color: #0056b3;
+    background-color: #2BA5A0;
 }
 
 .feedback-icon {
@@ -1601,12 +1625,12 @@
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
-    background: transparent !important;
+    background: linear-gradient(135deg, transparent 0%, rgba(43, 165, 160, 0.1) 100%) !important;
     border: none !important;
     justify-content: center;
     margin: 0; /* Убираем все отступы */
     padding: 6px;
-    border-radius: 0;
+    border-radius: 6px;
     color: #9ca3af;
     position: relative;
     /* Важно для правильного выравнивания всех элементов */
@@ -1653,8 +1677,8 @@
 .feedback-icon:hover {
     opacity: 1;
     color: #e5e7eb;
-    background: transparent !important;
-    border-radius: 0 !important;
+    background: linear-gradient(135deg, rgba(43, 165, 160, 0.15) 0%, rgba(64, 224, 208, 0.15) 100%) !important;
+    border-radius: 6px !important;
 }
 
 .feedback-icon svg {
@@ -1664,7 +1688,7 @@
 }
 
 .feedback-icon.thumbs-up:hover {
-    color: #10b981;
+    color: #40E0D0;
 }
 
 .feedback-icon.thumbs-down:hover {
@@ -1672,7 +1696,7 @@
 }
 
 .feedback-icon.copy-message:hover {
-    color: #3b82f6;
+    color: #2DD4BF;
 }
 
 /* Стили для кнопки "Источники" */
@@ -1686,16 +1710,16 @@
 
 .sources-button-group:hover .feedback-icon.sources-icon {
     opacity: 1;
-    color: #a78bfa;
+    color: #5eead4;
 }
 
 .sources-button-group:hover .sources-text {
-    color: #a78bfa;
+    color: #5eead4;
     opacity: 1;
 }
 
 .feedback-icon.sources-icon:hover {
-    color: #a78bfa;
+    color: #5eead4;
 }
 
 /* Специальный тултип для кнопки источников */
@@ -1743,8 +1767,8 @@
         background-color: transparent;
     }
     50% {
-        background-color: rgba(167, 139, 250, 0.2);
-        box-shadow: 0 0 10px rgba(167, 139, 250, 0.3);
+        background-color: rgba(94, 234, 212, 0.2);
+        box-shadow: 0 0 10px rgba(94, 234, 212, 0.3);
     }
     100% {
         background-color: transparent;
@@ -1771,12 +1795,12 @@
 
 /* Hover эффект для группы источников */
 .sources-button-group:hover .sources-text {
-    color: #a78bfa;
+    color: #5eead4;
     opacity: 0.95;
 }
 
 .sources-button-group:hover .feedback-icon.sources-icon {
-    color: #a78bfa;
+    color: #5eead4;
 }
 
 /* Стили для таблиц в сообщениях */
@@ -1794,12 +1818,12 @@
 }
 
 .message-bubble th {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.15));
+    background: linear-gradient(135deg, rgba(64, 224, 208, 0.15), rgba(45, 212, 191, 0.15));
     padding: 12px 16px;
     text-align: left;
     font-weight: 600;
-    color: #e2e8f0;
-    border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+    color: #F0F4F8;
+    border-bottom: 1px solid rgba(64, 224, 208, 0.2);
     white-space: nowrap;
 }
 
@@ -1815,7 +1839,7 @@
 }
 
 .message-bubble tr:hover td {
-    background: rgba(99, 102, 241, 0.05);
+    background: rgba(64, 224, 208, 0.05);
     transition: background 0.2s ease;
 }
 
@@ -1841,12 +1865,12 @@
 }
 
 .table-container::-webkit-scrollbar-thumb {
-    background: rgba(99, 102, 241, 0.3);
+    background: rgba(64, 224, 208, 0.3);
     border-radius: 4px;
 }
 
 .table-container::-webkit-scrollbar-thumb:hover {
-    background: rgba(99, 102, 241, 0.5);
+    background: rgba(64, 224, 208, 0.5);
 }
 
 .table-copy-button {
@@ -1869,9 +1893,9 @@
 
 .table-copy-button:hover {
     opacity: 1;
-    background: rgba(99, 102, 241, 0.1);
-    border-color: rgba(99, 102, 241, 0.3);
-    color: #a78bfa;
+    background: rgba(64, 224, 208, 0.1);
+    border-color: rgba(64, 224, 208, 0.3);
+    color: #5eead4;
 }
 
 .table-copy-button svg {
@@ -1880,8 +1904,8 @@
 }
 
 .table-copy-button.copied {
-    color: #10b981;
-    border-color: rgba(16, 185, 129, 0.3);
+    color: #40E0D0;
+    border-color: rgba(64, 224, 208, 0.3);
 }
 
 /* Адаптивность для мобильных */
@@ -1927,21 +1951,21 @@ button.feedback-icon {
 
 /* Focus стили для доступности */
 button.feedback-icon:focus-visible {
-    outline: 2px solid #8b5cf6;
+    outline: 2px solid #40E0D0;
     outline-offset: 2px;
 }
 
 /* Hover состояние button */
 button.feedback-icon:hover {
-    background: transparent !important;
+    background: linear-gradient(135deg, rgba(43, 165, 160, 0.15) 0%, rgba(64, 224, 208, 0.15) 100%) !important;
     border: none !important;
-    border-radius: 0 !important;
+    border-radius: 6px !important;
 }
 
 /* Активное состояние кнопки */
 button.feedback-icon:active {
     transform: scale(0.95);
-    background: transparent !important;
+    background: linear-gradient(135deg, rgba(43, 165, 160, 0.2) 0%, rgba(64, 224, 208, 0.2) 100%) !important;
 }
 
 
@@ -1973,7 +1997,7 @@ button.feedback-icon:active {
     color: white;
     border-radius: 15px;
     padding: 10px;
-    background-color: #2E2F3F;
+    background-color: #1A3A52;
     max-width: 85%;
     border: none;
     margin-top: 10px;
@@ -2015,14 +2039,14 @@ button.feedback-icon:active {
 
 #comment-form-${data.message_id} button {
     padding: 14px 10px;
-    background-color: #007bff;
+    background-color: #40E0D0;
     color: white;
     border: none;
     cursor: pointer;
 }
 
 #comment-form-${data.message_id} button:hover {
-    background-color: #0056b3;
+    background-color: #2BA5A0;
 }
 
 .custom-show-more {
@@ -2069,14 +2093,20 @@ button.feedback-icon:active {
 }
 
 .custom-show-more-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border: none;
+  background: linear-gradient(135deg, #0F4C4C, #1E7B7B);
+  border: 1px solid rgba(64, 224, 208, 0.3);
   padding: 8px 15px;
   border-radius: 5px;
-  color: #93C5FD;
+  color: white;
   cursor: pointer;
   font-size: 14px;
-  transition: background-color 0.3s;
+  transition: all 0.3s;
+}
+
+.custom-show-more-btn:hover {
+  background: linear-gradient(135deg, #0A3838, #0F4C4C);
+  border-color: var(--primary);
+  transform: translateY(-1px);
 }
 
 .custom-sources-container {
@@ -2095,6 +2125,33 @@ button.feedback-icon:active {
 
 #new-expert-chat-form {
     margin-top: 10px;
+}
+
+/* ====== SPINNER STYLES ====== */
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.spinner {
+    border: 3px solid rgba(64, 224, 208, 0.1);
+    border-top: 3px solid var(--primary);
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    animation: spin 1s linear infinite;
+}
+
+.loading-spinner {
+    border-color: rgba(64, 224, 208, 0.2);
+    border-top-color: var(--primary);
+}
+
+/* Для любых других спиннеров или индикаторов загрузки */
+.loading::after,
+.spinner::after,
+[class*="loading"]::after {
+    border-top-color: var(--primary) !important;
 }
 
 /* ====== USER MENU (ChatGPT/Claude Style) ====== */
@@ -2171,7 +2228,7 @@ button.feedback-icon:active {
 }
 
 .plan-badge.premium {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #0F4C4C 0%, #1E7B7B 100%);
     color: white;
     position: relative;
 }
@@ -2264,7 +2321,7 @@ button.feedback-icon:active {
 
 /* Бейдж для апгрейда */
 .upgrade-badge {
-    background: var(--primary);
+    background: linear-gradient(135deg, #0F4C4C, #1E7B7B);
     color: white;
     padding: 2px 6px;
     border-radius: 4px;
@@ -2460,11 +2517,11 @@ button.feedback-icon:active {
 
 /* Highlight favorite items slightly */
 .conversation-item.favorite {
-    background: linear-gradient(90deg, rgba(99, 102, 241, 0.05) 0%, transparent 100%);
+    background: linear-gradient(90deg, rgba(64, 224, 208, 0.05) 0%, transparent 100%);
 }
 
 .conversation-item.favorite:hover {
-    background: linear-gradient(90deg, rgba(99, 102, 241, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+    background: linear-gradient(90deg, rgba(64, 224, 208, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
 }
 
 /* ================================= */

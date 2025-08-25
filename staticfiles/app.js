@@ -227,9 +227,9 @@ function showTypingIndicator() {
         <div class="message-bubble" style="padding: 20px;">
             <div style="display: flex; align-items: center; gap: 12px;">
                 <span class="loading-spinner" style="
-                    border: 2px solid rgba(99, 102, 241, 0.2);
+                    border: 2px solid rgba(64, 224, 208, 0.2);
                     border-radius: 50%;
-                    border-top: 2px solid #6366F1;
+                    border-top: 2px solid #40E0D0;
                     width: 16px;
                     height: 16px;
                     animation: spin 1s linear infinite;
@@ -1314,20 +1314,14 @@ document.addEventListener('DOMContentLoaded', function() {
             justify-content: flex-start;
         }
 
+        /* Стили для кнопки перенесены в chat.css */
+        /*
         .custom-show-more-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: none;
-            padding: 8px 15px;
-            border-radius: 5px;
-            color: #93C5FD;
-            cursor: pointer;
-            font-size: 14px;
-            transition: background-color 0.3s;
+            // Стили в chat.css
         }
+        */
 
-        .custom-show-more-btn:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
+        /* Hover стили тоже в chat.css */
 
         /* Стили для ссылок в тексте */
         .custom-source-ref {
