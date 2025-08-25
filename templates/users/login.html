@@ -1,40 +1,50 @@
-{% extends 'base.html' %} {% load crispy_forms_tags %} {% block title %}Вход - Legal AI{% endblock %} {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">
-                <h3 class="text-center">Вход в систему</h3>
-            </div>
-            <div class="card-body">
-                <form method="post">
-                    {% csrf_token %} {{ form|crispy }}
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary">Войти</button>
-                    </div>
-                </form>
-                <div class="text-center mt-3">
-                    <p>Нет аккаунта? <a href="{% url 'users:register' %}">Зарегистрироваться</a></p>
-                    <p><a href="{% url 'users:password_reset' %}">Забыли пароль?</a></p>
-                </div>
+{% extends 'base_auth.html' %} 
+{% load crispy_forms_tags %} 
+{% block title %}Вход - Карманный консультант{% endblock %} 
 
-            </div>
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/auth.css">
+{% endblock %}
+
+{% block content %}
+<div class="auth-background"></div>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <a href="{% url 'core:landing' %}" class="logo-link">
+                <img src="/static/landing/static/images/logo.png" alt="Логотип">
+            </a>
+            <h1 class="auth-title">Добро пожаловать</h1>
+            <p class="auth-subtitle">Войдите в свой аккаунт</p>
+        </div>
+        
+        <form method="post" class="auth-form" id="loginForm">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors.0 }}
+                </div>
+            {% endif %}
+            
+            {{ form|crispy }}
+            
+            <button type="submit" class="btn-auth" id="submitBtn">
+                <span class="btn-text">Войти</span>
+            </button>
+        </form>
+        
+        <div class="auth-links">
+            <p class="auth-divider">Нет аккаунта?</p>
+            <a href="{% url 'users:register' %}" class="auth-link">Зарегистрироваться</a>
+            <br><br>
+            <a href="{% url 'users:password_reset' %}" class="auth-link">Забыли пароль?</a>
         </div>
     </div>
 </div>
-<style>
-    body, footer, .bg-light, .card{
-        font-family: system-ui, -apple-system, sans-serif;
-        background: #1D1E2C!important;
-        color: white;
-    }
+{% endblock %}
 
-    .form-text {
-        color: white;
-    }
-
-        .btn-primary{
-        background: #5E5FEE;
-        border-radius: 12px;
-    }
-</style>
+{% block extra_js %}
+<script src="/static/js/auth.js"></script>
 {% endblock %}

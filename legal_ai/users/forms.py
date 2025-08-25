@@ -9,6 +9,13 @@ class UserRegistrationForm(UserCreationForm):
         required=True,
         label="Адрес электронной почты"
     )
+    
+    phone_number = forms.CharField(
+        required=True,
+        label="Номер телефона",
+        max_length=20,
+        widget=forms.TextInput(attrs={'placeholder': '+7 (___) ___-__-__'})
+    )
 
     privacy_policy_accepted = forms.BooleanField(
         required=True,
@@ -29,12 +36,8 @@ class UserRegistrationForm(UserCreationForm):
 
     class Meta:
         model = User
-        fields = ("username", "email", "password1", "password2", "privacy_policy_accepted", "public_offer_accepted",
+        fields = ("username", "email", "phone_number", "password1", "password2", "privacy_policy_accepted", "public_offer_accepted",
                   "referrer_uuid") # Скрытое поле для UUID реферера
-
-    class Meta:
-        model = User
-        fields = ('email', 'username', 'password1', 'password2', 'referrer_uuid')
 
 class UserLoginForm(forms.Form):
     email = forms.EmailField(required=True)
