@@ -2463,3 +2463,206 @@ button.feedback-icon:active {
 .conversation-item.favorite:hover {
     background: linear-gradient(90deg, rgba(99, 102, 241, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
 }
+
+/* ================================= */
+/* НОВЫЙ МОБИЛЬНЫЙ ХЕДЕР В СТИЛЕ CHATGPT */
+/* ================================= */
+
+/* Базовые стили для мобильного хедера */
+.mobile-header {
+    display: none; /* Скрыт по умолчанию, показывается только на мобильных */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 54px;
+    background: var(--background);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 1000;
+    padding: 0 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* Кнопка меню слева */
+.mobile-menu-btn {
+    background: none;
+    border: none;
+    color: var(--text);
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+}
+
+.mobile-menu-btn:hover,
+.mobile-menu-btn:active {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Название приложения по центру */
+.mobile-app-title {
+    flex: 1;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 0 8px;
+}
+
+/* Контейнер для кнопок справа */
+.mobile-header-actions {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+/* Кнопки действий */
+.mobile-action-btn {
+    background: none;
+    border: none;
+    color: var(--text);
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+    position: relative;
+}
+
+.mobile-action-btn:hover,
+.mobile-action-btn:active {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Выпадающее меню для мобильной версии */
+.mobile-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 12px;
+    background: var(--background-light);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    min-width: 200px;
+    padding: 4px;
+    z-index: 1001;
+}
+
+.mobile-dropdown-menu.show {
+    display: block;
+}
+
+/* Элементы выпадающего меню */
+.mobile-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    color: var(--text);
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+    font-size: 15px;
+}
+
+.mobile-dropdown-item:hover,
+.mobile-dropdown-item:active {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.mobile-dropdown-item svg {
+    width: 20px;
+    height: 20px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+}
+
+/* Разделитель в меню */
+.mobile-dropdown-divider {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 4px 8px;
+}
+
+/* Кнопка закрытия панели для мобильных */
+.mobile-panel-close {
+    display: none; /* Скрыта по умолчанию на десктопе */
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: var(--text);
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.2s ease;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.mobile-panel-close:hover,
+.mobile-panel-close:active {
+    background: rgba(255, 255, 255, 0.15);
+    transform: scale(1.05);
+}
+
+.mobile-panel-close svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Медиа-запросы для мобильных устройств */
+@media (max-width: 768px) {
+    /* Показываем новый мобильный хедер */
+    .mobile-header {
+        display: flex;
+    }
+    
+    /* Показываем кнопку закрытия панели */
+    .mobile-panel-close {
+        display: flex !important;
+    }
+    
+    /* Скрываем старое мобильное меню */
+    .mobile-menu {
+        display: none !important;
+    }
+    
+    /* Адаптируем основной контейнер под новый хедер */
+    .main-container {
+        padding-top: 54px; /* Отступ для хедера */
+    }
+    
+    /* Адаптируем панель чатов */
+    #conversations-panel {
+        top: 54px; /* Начинается под хедером */
+        height: calc(100vh - 54px);
+        padding-top: 50px; /* Отступ для кнопки закрытия */
+    }
+    
+    /* Адаптируем область чата */
+    #chat {
+        margin-top: 0; /* Убираем лишний отступ */
+    }
+    
+    /* Скрываем десктопные элементы в мобильной версии */
+    #conversations-panel .app-header,
+    #conversations-panel .user-menu-container,
+    #conversations-panel-collapsed {
+        display: none !important;
+    }
+}
