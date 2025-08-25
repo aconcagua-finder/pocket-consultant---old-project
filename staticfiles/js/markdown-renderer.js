@@ -29,6 +29,24 @@ class MarkdownRenderer {
     }
 
     setupRendererRules() {
+        // Configure links to open in new tab for external URLs
+        const defaultLinkRender = this.md.renderer.rules.link_open || function(tokens, idx, options, env, renderer) {
+            return renderer.renderToken(tokens, idx, options);
+        };
+
+        this.md.renderer.rules.link_open = function(tokens, idx, options, env, renderer) {
+            const token = tokens[idx];
+            const href = token.attrGet('href');
+            
+            // Check if it's an external link (contains cfunalog.ru or xn--c1ayacncdp.xn--p1ai)
+            if (href && (href.includes('cfunalog.ru') || href.includes('xn--c1ayacncdp.xn--p1ai') || href.includes('utm_source=pocket_consultant'))) {
+                token.attrSet('target', '_blank');
+                token.attrSet('rel', 'noopener noreferrer');
+            }
+            
+            return defaultLinkRender(tokens, idx, options, env, renderer);
+        };
+
         // Ensure proper list rendering
         const defaultRender = this.md.renderer.rules.list_item_open || function(tokens, idx, options, env, renderer) {
             return renderer.renderToken(tokens, idx, options);
@@ -74,7 +92,7 @@ class MarkdownRenderer {
             if (window.DOMPurify) {
                 html = DOMPurify.sanitize(html, {
                     ADD_TAGS: ['sup'],
-                    ADD_ATTR: ['onclick', 'href', 'class', 'style', 'data-table-id'],
+                    ADD_ATTR: ['onclick', 'href', 'class', 'style', 'data-table-id', 'target', 'rel'],
                     ALLOW_DATA_ATTR: true
                 });
             }

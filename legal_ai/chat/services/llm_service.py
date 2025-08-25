@@ -26,24 +26,48 @@ class QuestionValidator:
     """
     API_URL = OPENAI_PROXY_URL
     API_KEY = OPENAI_API_KEY
-    MODEL = "gpt-4.1-mini"
+    MODEL = "gpt-5-mini"
 
     @classmethod
-    def validate_question(cls, question_text: str) -> Dict[str, Any]:
+    def validate_question(cls, question_text: str, include_marketing: bool = False) -> Dict[str, Any]:
         # Проверяем наличие реального ключа
         if not cls.API_KEY:
             LOGGER.debug("OpenAI key not configured, skipping validation")
-            return {"should_answer": True, "chat_title": "Новый диалог"}
+            return {"should_answer": True, "chat_title": "Новый диалог", "service_category_id": None}
             
         try:
             headers = {
                 "Authorization": f"Bearer {cls.API_KEY}"
             }
             
+            # Расширяем промпт если нужна классификация для маркетинга
+            system_prompt = VALIDATION_PROMPT
+            if include_marketing:
+                from legal_ai.chat.models_marketing import MarketingServiceCategory
+                active_categories = MarketingServiceCategory.objects.filter(is_active=True)
+                
+                if active_categories.exists():
+                    categories_list = []
+                    for cat in active_categories:
+                        categories_list.append({
+                            "id": cat.id,
+                            "name": cat.name,
+                            "keywords": cat.keywords
+                        })
+                    
+                    marketing_addon = f"""
+                    
+                    Также определи, подходит ли запрос под одну из услуг компании:
+                    {json.dumps(categories_list, ensure_ascii=False, indent=2)}
+                    
+                    Добавь в ответ поле "service_category_id" с ID подходящей категории или null.
+                    """
+                    system_prompt += marketing_addon
+            
             payload = {
                 "model": cls.MODEL,
                 "messages": [
-                    {"role": "system", "content": VALIDATION_PROMPT},
+                    {"role": "system", "content": system_prompt},
                     {"role": "user", "content": question_text}
                 ],
                 "temperature": 0.2
@@ -64,19 +88,28 @@ class QuestionValidator:
             # Проверяем что ответ не пустой
             if not analysis_text or analysis_text.strip() == "":
                 LOGGER.error("Empty response from validation API")
-                return {"should_answer": True, "chat_title": "Новый диалог"}
+                return {"should_answer": True, "chat_title": "Новый диалог", "service_category_id": None}
+            
+            # Убираем markdown обертки если есть
+            if analysis_text.startswith('```'):
+                analysis_text = analysis_text.strip('`')
+                if analysis_text.startswith('json'):
+                    analysis_text = analysis_text[4:]
+                analysis_text = analysis_text.strip()
                 
             analysis_json = json.loads(analysis_text)
             return {
                 "should_answer": analysis_json.get("should_answer", True),
-                "chat_title": analysis_json.get("chat_title", "Новый диалог")
+                "chat_title": analysis_json.get("chat_title", "Новый диалог"),
+                "service_category_id": analysis_json.get("service_category_id", None)
             }
             
         except Exception as e:
             LOGGER.error(f"Ошибка при валидации вопроса: {str(e)}")
             return {
                 "should_answer": True,
-                "chat_title": "Новый диалог"
+                "chat_title": "Новый диалог",
+                "service_category_id": None
             }
 
 class PerplexityService:
@@ -227,12 +260,12 @@ class PerplexityService:
 
 class ExpertAnalysisService:
     """
-    Сервис для экспертного анализа с использованием GPT-4.1 
+    Сервис для экспертного анализа с использованием GPT-5 
     на основе результатов поиска от Perplexity
     """
     API_URL = OPENAI_PROXY_URL
     API_KEY = OPENAI_API_KEY
-    MODEL = "gpt-4.1"
+    MODEL = "gpt-5"
 
     @classmethod
     def analyze_with_context(cls, user_message: str, search_results: Dict[str, Any], conversation) -> Dict[str, Any]:
@@ -259,7 +292,7 @@ class ExpertAnalysisService:
             # Формируем полный запрос для GPT
             expert_request = cls._prepare_expert_request(user_message, search_results, context)
             
-            # Отправляем запрос к GPT-4.1
+            # Отправляем запрос к GPT-5
             expert_response = cls._send_to_gpt(expert_request)
             
             return {
@@ -396,13 +429,13 @@ class ExpertAnalysisService:
     @classmethod
     def _send_to_gpt(cls, messages: List[Dict[str, str]]) -> str:
         """
-        Отправляет запрос к GPT-4.1 через OpenAI прокси
+        Отправляет запрос к GPT-5 через OpenAI прокси
         
         Args:
             messages: список сообщений для GPT API
             
         Returns:
-            Ответ от GPT-4.1
+            Ответ от GPT-5
         """
         try:
             headers = {
@@ -417,7 +450,7 @@ class ExpertAnalysisService:
                 "max_tokens": 4096
             }
             
-            LOGGER.debug(f"Отправляем запрос к GPT-4.1: {len(messages)} сообщений")
+            LOGGER.debug(f"Отправляем запрос к GPT-5: {len(messages)} сообщений")
             
             response = requests.post(cls.API_URL, headers=headers, json=payload)
             response.raise_for_status()
@@ -430,7 +463,7 @@ class ExpertAnalysisService:
                 raise Exception(f"GPT API proxy error: {response.status_code}")
                 
         except Exception as e:
-            LOGGER.error(f"Ошибка запроса к GPT-4.1: {str(e)}")
+            LOGGER.error(f"Ошибка запроса к GPT-5: {str(e)}")
             raise
 
 
@@ -441,7 +474,7 @@ class LLMService:
     """
     API_URL = OPENAI_PROXY_URL
     API_KEY = OPENAI_API_KEY
-    MODEL = "gpt-4.1-nano"
+    MODEL = "gpt-5-nano"
 
     @classmethod
     def compress_message(cls, text: str) -> str:

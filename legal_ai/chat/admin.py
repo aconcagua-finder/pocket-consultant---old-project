@@ -1,5 +1,6 @@
 from django.contrib import admin
 from .models import Conversation, Message, Feedback, Citation
+from .models_marketing import MarketingServiceCategory, MarketingAdDisplay
 
 
 class MessageInline(admin.TabularInline):
@@ -54,3 +55,20 @@ class MessageAdmin(admin.ModelAdmin):
     list_filter = ('created_at',)
     search_fields = ('content',)
     readonly_fields = ('created_at',)
+
+
+@admin.register(MarketingServiceCategory)
+class MarketingServiceCategoryAdmin(admin.ModelAdmin):
+    list_display = ['name', 'domain_type', 'is_active', 'has_promo', 'created_at']
+    list_filter = ['domain_type', 'is_active', 'has_promo']
+    search_fields = ['name', 'keywords', 'service_title']
+    ordering = ['domain_type', 'name']
+
+
+@admin.register(MarketingAdDisplay)
+class MarketingAdDisplayAdmin(admin.ModelAdmin):
+    list_display = ['user', 'service_category', 'display_type', 'displayed_at', 'clicked']
+    list_filter = ['display_type', 'clicked', 'displayed_at']
+    search_fields = ['user__email', 'service_category__name']
+    date_hierarchy = 'displayed_at'
+    ordering = ['-displayed_at']

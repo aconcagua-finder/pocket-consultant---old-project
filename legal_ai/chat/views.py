@@ -215,10 +215,13 @@ def send_message(request):
         # Для нового чата сначала делаем валидацию чтобы получить название
         chat_title = None
         validation_result = None
+        service_category_id = None
         if not chat_id:
             # Валидация и получение названия для нового чата
-            validation_result = QuestionValidator.validate_question(user_message_content)
+            # Для первого сообщения тоже можем классифицировать для маркетинга
+            validation_result = QuestionValidator.validate_question(user_message_content, include_marketing=True)
             chat_title = validation_result.get('chat_title', None)
+            service_category_id = validation_result.get('service_category_id')
             
             # Если валидация не дала название, используем первые слова запроса
             if not chat_title or chat_title == 'Новый диалог':
@@ -275,9 +278,17 @@ def send_message(request):
         # Для новых чатов валидация уже была сделана выше, для существующих делаем здесь
         if settings.OPENAI_API_KEY:
             if chat_id:
-                # Для существующего чата делаем валидацию сейчас
+                # Для существующего чата делаем валидацию сейчас с маркетингом
                 LOGGER.debug('Validating question with OpenAI...')
-                validation_result = QuestionValidator.validate_question(user_message_content)
+                # Включаем маркетинг только после первого сообщения
+                include_marketing = conversation.messages.count() >= 2
+                validation_result = QuestionValidator.validate_question(
+                    user_message_content, 
+                    include_marketing=include_marketing
+                )
+                # Обновляем service_category_id только если еще не определен
+                if not service_category_id:
+                    service_category_id = validation_result.get('service_category_id')
             
             # Проверяем результат валидации (для обоих случаев)
             if validation_result and not validation_result.get('should_answer', True):
@@ -365,7 +376,56 @@ def send_message(request):
         )
 
         assistant_message_content = ai_response['content']
-        # Сохраняем ответ AI
+        
+        # МАРКЕТИНГ: Проверяем и вставляем рекламу если нужно
+        try:
+            from legal_ai.chat.models_marketing import MarketingServiceCategory, MarketingAdDisplay
+            import random
+            from django.utils import timezone
+            from datetime import timedelta
+            
+            # Проверяем можем ли показать рекламу
+            if service_category_id and not assistant_message_content.startswith('[REFUSAL]'):
+                # Проверяем ограничения по показу
+                one_day_ago = timezone.now() - timedelta(days=1)
+                recent_display = MarketingAdDisplay.objects.filter(
+                    user=user,
+                    displayed_at__gte=one_day_ago
+                ).exists()
+                
+                conversation_has_ad = MarketingAdDisplay.objects.filter(
+                    conversation=conversation
+                ).exists()
+                
+                if not recent_display and not conversation_has_ad:
+                    # Получаем категорию
+                    category = MarketingServiceCategory.objects.filter(
+                        id=service_category_id,
+                        is_active=True
+                    ).first()
+                    
+                    if category:
+                        # Выбираем тип отображения
+                        display_type = random.choice(['recommendation', 'users_also'])
+                        
+                        # Генерируем текст рекламы (markdown рендерер сам добавит target="_blank")
+                        if category.has_promo and category.promo_text:
+                            ad_text = f'\n\n---\n\n{category.promo_text}'
+                        elif display_type == 'recommendation':
+                            ad_text = f'\n\n---\n\nПо вашему запросу я могу рекомендовать услугу компании "Центр Финансового Управления" - [{category.service_title}]({category.service_url})'
+                        else:
+                            ad_text = f'\n\n---\n\nПользователи, которых интересовал аналогичный вопрос, обращались в компанию "Центр Финансового Управления" за услугой [{category.service_title}]({category.service_url})'
+                        
+                        # Добавляем рекламу к ответу
+                        assistant_message_content = assistant_message_content + ad_text
+                        
+                        LOGGER.info(f'Marketing ad will be shown for category: {category.name}')
+        
+        except Exception as e:
+            LOGGER.error(f'Error in marketing processing: {str(e)}')
+            # В случае ошибки продолжаем без рекламы
+        
+        # Сохраняем ответ AI (с рекламой или без)
         assistant_message = Message.objects.create(
             conversation=conversation,
             content=assistant_message_content,
@@ -373,6 +433,21 @@ def send_message(request):
         )
         if existing_citations:
             assistant_message.citations.add(*existing_citations)
+            
+        # Записываем показ рекламы если она была добавлена
+        try:
+            if service_category_id and 'ad_text' in locals() and category:
+                MarketingAdDisplay.objects.create(
+                    user=user,
+                    conversation=conversation,
+                    message=assistant_message,
+                    service_category=category,
+                    display_type=display_type
+                )
+                LOGGER.info(f'Marketing display recorded for user {user.id}')
+        except Exception as e:
+            LOGGER.error(f'Error recording marketing display: {str(e)}')
+            
         # Обновляем время последней активности диалога
         conversation.save(update_fields=['updated_at'])
         

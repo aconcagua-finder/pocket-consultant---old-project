@@ -138,3 +138,7 @@ class LLMmodelSettinge(models.Model):
 
     class Meta:
         verbose_name = 'Настройки LLM'
+
+
+# Импортируем модели маркетинга
+from .models_marketing import MarketingServiceCategory, MarketingAdDisplay
