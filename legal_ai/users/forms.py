@@ -33,11 +33,18 @@ class UserRegistrationForm(UserCreationForm):
         required=False,
         label=""
     )
+    
+    promo_code = forms.CharField(
+        required=False,
+        label="Промокод (если есть)",
+        max_length=50,
+        widget=forms.TextInput(attrs={'placeholder': 'Введите промокод'})
+    )
 
     class Meta:
         model = User
         fields = ("username", "email", "phone_number", "password1", "password2", "privacy_policy_accepted", "public_offer_accepted",
-                  "referrer_uuid") # Скрытое поле для UUID реферера
+                  "referrer_uuid", "promo_code") # Скрытое поле для UUID реферера и промокод
 
 class UserLoginForm(forms.Form):
     email = forms.EmailField(required=True)

@@ -25,6 +25,7 @@ class CustomUserAdmin(UserAdmin):
 
     # Фильтры для списка пользователей
     list_filter = (
+        'promo_code',  # Фильтр по промокоду
         'is_staff',
         'is_active',
         'created_at',
