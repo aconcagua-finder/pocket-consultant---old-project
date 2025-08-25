@@ -37,10 +37,10 @@
     <!-- Навигация -->
     <nav class="fixed w-full top-0 z-50 bg-primary-dark/90 backdrop-filter backdrop-blur-lg border-b border-gray-800">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
+            <div class="flex justify-between items-center h-14">
                 <div class="flex items-center space-x-4">
-                    <img src="/static/landing/static/images/logo.png" alt="Логотип Карманный консультант" class="h-10 w-auto object-contain hidden sm:block" loading="lazy" />
-                    <span class="text-xl font-bold text-white">Карманный консультант</span>
+                    <img src="/static/landing/static/images/logo.png" alt="Логотип Карманный консультант" class="h-8 w-auto object-contain hidden sm:block" loading="lazy" />
+                    <span class="text-base font-bold text-white whitespace-nowrap">Карманный консультант</span>
                 </div>
 
                 <!-- Мобильное меню кнопка -->
@@ -53,11 +53,11 @@
 
                 <!-- Навигация -->
                 <div class="hidden md:flex items-center space-x-8" id="main-nav">
-                    <a href="#target-audience" class="nav-link text-gray-300 hover:text-white">Для кого</a>
-                    <a href="#features" class="nav-link text-gray-300 hover:text-white">Возможности</a>
-                    <a href="#how-it-works" class="nav-link text-gray-300 hover:text-white">Как это работает</a>
-                    <a href="#pricing" class="nav-link text-gray-300 hover:text-white">Тарифы</a>
-                    <button class="registration-btn bg-primary-accent hover:bg-primary-transition text-white px-6 py-2 rounded-lg transition transform hover:scale-105" onclick="window.location.href='/legal_ai/register/">
+                    <a href="#target-audience" class="nav-link text-sm text-gray-300 hover:text-white">Для кого</a>
+                    <a href="#features" class="nav-link text-sm text-gray-300 hover:text-white">Возможности</a>
+                    <a href="#how-it-works" class="nav-link text-sm text-gray-300 hover:text-white">Как это работает</a>
+                    <a href="#pricing" class="nav-link text-sm text-gray-300 hover:text-white">Тарифы</a>
+                    <button class="registration-btn bg-primary-accent hover:bg-primary-transition text-white text-sm px-4 py-1.5 rounded-lg transition transform hover:scale-105" onclick="window.location.href='/users/register/">
                         Попробовать бесплатно
                     </button>
                 </div>
@@ -65,12 +65,24 @@
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section class="relative min-h-screen pt-32 section-gradient-dark section-transition">
-        <div class="absolute inset-0 overflow-hidden">
-            <div class="absolute top-0 right-0 w-1/2 h-1/2 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full mix-blend-multiply filter blur-[128px] opacity-15 animate-pulse"></div>
-            <div class="absolute bottom-0 left-0 w-1/2 h-1/2 bg-gradient-to-tl from-purple-500 to-indigo-600 rounded-full mix-blend-multiply filter blur-[128px] opacity-15 animate-pulse delay-1000"></div>
+    <!-- Мобильное выпадающее меню -->
+    <div class="mobile-dropdown fixed top-16 left-0 w-full bg-primary-dark/95 backdrop-filter backdrop-blur-lg border-b border-gray-800 md:hidden z-40 transform -translate-y-full transition-transform duration-300 ease-in-out">
+        <div class="max-w-6xl mx-auto px-4 py-6">
+            <div class="mobile-nav-content flex flex-col items-center space-y-6">
+                <a href="#target-audience" class="mobile-nav-link text-gray-200 hover:text-white text-base font-medium py-2">Для кого</a>
+                <a href="#features" class="mobile-nav-link text-gray-200 hover:text-white text-base font-medium py-2">Возможности</a>
+                <a href="#how-it-works" class="mobile-nav-link text-gray-200 hover:text-white text-base font-medium py-2">Как это работает</a>
+                <a href="#pricing" class="mobile-nav-link text-gray-200 hover:text-white text-base font-medium py-2">Тарифы</a>
+                <button class="mobile-registration-btn bg-primary-accent hover:bg-primary-transition text-white text-sm px-6 py-2 rounded-lg transition transform hover:scale-105 mt-4 w-auto" onclick="window.location.href='/users/register/'">
+                    Попробовать бесплатно
+                </button>
+            </div>
         </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero-section relative min-h-screen pt-32">
+        <div class="gradient-content">
 
         <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 relative">
             <div class="grid lg:grid-cols-2 gap-0 items-center overflow-hidden">
@@ -84,7 +96,7 @@
                         Ответы основаны на актуальном законодательстве РФ и судебной практике.
                     </p>
                 <div class="flex flex-wrap gap-4">
-                        <button class="registration-btn w-64 px-10 py-2 bg-transparent border-2 border-primary-accent text-primary-light hover:bg-primary-accent/10 rounded-xl font-semibold transition shadow-lg whitespace-nowrap" onclick="window.location.href='/legal_ai/auth'">
+                        <button class="registration-btn w-64 px-10 py-2 bg-transparent border-2 border-primary-accent text-primary-light hover:bg-primary-accent/10 rounded-xl font-semibold transition shadow-lg whitespace-nowrap" onclick="window.location.href='/users/register/'">
                             Начать бесплатно
                         </button>
                     </div>
@@ -119,10 +131,12 @@
         </div>
 
         <div class="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-primary-dark to-transparent"></div>
+        </div>
     </section>
 
     <!-- Target Audience Section -->
-    <section id="target-audience" class="relative py-20 bg-primary-dark overflow-hidden section-transition">
+    <section id="target-audience" class="audience-section relative py-20 overflow-hidden">
+        <div class="gradient-content">
         <div class="absolute inset-0 overflow-hidden"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
             <h2 class="text-3xl font-bold text-center mb-14 font-display" data-aos="fade-up">
@@ -192,7 +206,8 @@
     </section>
 
     <!-- Stats Section -->
-    <section id="features" class="relative py-20 bg-primary-dark -mt-16">
+    <section id="features" class="features-section relative py-20 mobile-stats-section">
+        <div class="gradient-content">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
                 <div class="stats-item p-8 rounded-xl text-center" data-aos="fade-up">
@@ -219,7 +234,8 @@
     </section>
 
     <!-- AI vs Human Section -->
-    <section id="ai-vs-human" class="relative py-20 section-gradient-blue section-transition">
+    <section id="ai-vs-human" class="ai-section relative py-20">
+        <div class="gradient-content">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 class="text-3xl font-bold text-center mb-20 font-display" data-aos="fade-up">
                 Преимущества Карманного консультанта
@@ -321,48 +337,75 @@
                 </div>
             </div>
         </div>
+        </div>
     </section>
     <!-- How It Works Section -->
-    <section id="how-it-works" class="relative py-20 section-gradient-purple">
+    <section id="how-it-works" class="works-section relative py-20">
+        <div class="gradient-content">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-3xl font-bold text-center mb-20 font-display" data-aos="fade-up">
+            <h2 class="text-3xl 2xl:text-2xl font-bold text-center mb-20 font-display" data-aos="fade-up">
                 Как работает юридический ИИ-помощник
             </h2>
 
-            <div class="grid md:grid-cols-3 gap-8 relative">
+            <div class="timeline">
                 <!-- Step 1 -->
-                <div class="glass-card p-8 rounded-2xl relative" data-aos="fade-up">
-                    <div class="w-12 h-12 bg-primary-accent rounded-full flex items-center justify-center text-xl font-bold mb-6">1</div>
-                    <h3 class="text-xl font-bold mb-4">Опишите свою юридическую ситуацию</h3>
-                    <p class="text-gray-300">
-                        Опишите свою ситуацию простыми словами. Электронный эксперт проанализирует вопрос и задаст уточняющие вопросы при необходимости.
-                    </p>
-
-                    <div class="absolute -right-4 top-1/2 transform translate-x-full -translate-y-1/2 hidden md:block z-10">
-                        <div class="w-8 h-0.5 bg-gradient-to-r from-primary-accent to-transparent"></div>
+                <div class="timeline-item" data-aos="fade-up">
+                    <div class="timeline-number">1</div>
+                    <div class="timeline-content">
+                        <h3>Опишите свою ситуацию</h3>
+                        <div class="timeline-duration">~1 минута</div>
+                        <p>
+                            Опишите свою юридическую ситуацию простыми словами - система поймет вас и при необходимости задаст уточняющие вопросы.
+                        </p>
+                        <div class="timeline-goals">
+                            <strong>Что нужно сделать:</strong>
+                            <ul>
+                                <li>Изложить суть проблемы</li>
+                                <li>Указать ключевые детали</li>
+                                <li>Ответить на уточнения ИИ</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Step 2 -->
-                <div class="glass-card p-8 rounded-2xl relative" data-aos="fade-up" data-aos-delay="100">
-                    <div class="w-12 h-12 bg-primary-medium rounded-full flex items-center justify-center text-xl font-bold mb-6">2</div>
-                    <h3 class="text-xl font-bold mb-4">Дождитесь анализа</h3>
-                    <p class="text-gray-300">
-                        Система проанализирует применимые нормы права, судебную практику и подберет оптимальное решение вашего вопроса.
-                    </p>
-
-                    <div class="absolute -right-4 top-1/2 transform translate-x-full -translate-y-1/2 hidden md:block z-10">
-                        <div class="w-8 h-0.5 bg-gradient-to-r from-primary-medium to-transparent"></div>
+                <div class="timeline-item" data-aos="fade-up" data-aos-delay="100">
+                    <div class="timeline-number">2</div>
+                    <div class="timeline-content">
+                        <h3>ИИ анализирует вопрос</h3>
+                        <div class="timeline-duration">5-10 секунд</div>
+                        <p>
+                            Система изучает применимые нормы права, актуальную судебную практику и подбирает оптимальное решение.
+                        </p>
+                        <div class="timeline-goals">
+                            <strong>Что происходит:</strong>
+                            <ul>
+                                <li>Анализ законодательства РФ</li>
+                                <li>Поиск судебных прецедентов</li>
+                                <li>Формирование решения</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Step 3 -->
-                <div class="glass-card p-8 rounded-2xl relative" data-aos="fade-up" data-aos-delay="200">
-                    <div class="w-12 h-12 bg-primary-transition rounded-full flex items-center justify-center text-xl font-bold mb-6">3</div>
-                    <h3 class="text-xl font-bold mb-4">Получите ответ</h3>
-                    <p class="text-gray-300">
-                        Электронный эксперт предоставит подробное объяснение с правовым обоснованием, ссылками на законы и судебную практику.
-                    </p>
+                <div class="timeline-item" data-aos="fade-up" data-aos-delay="200">
+                    <div class="timeline-number">3</div>
+                    <div class="timeline-content">
+                        <h3>Получите экспертный ответ</h3>
+                        <div class="timeline-duration">Сразу готово</div>
+                        <p>
+                            Вы получите подробное объяснение с правовым обоснованием, ссылками на законы и анализом рисков.
+                        </p>
+                        <div class="timeline-goals">
+                            <strong>Результат включает:</strong>
+                            <ul>
+                                <li>Правовое обоснование</li>
+                                <li>Ссылки на статьи законов</li>
+                                <li>Практические рекомендации</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -405,13 +448,24 @@
                             </div>
                         </div>
 
-                        <div class="relative">
-                            <input type="text"
-                                   placeholder="Опишите свою юридическую ситуацию..."
-                                   class="w-full bg-gray-700 rounded-lg py-3 px-4 pr-12 focus:outline-none focus:ring-2 focus:ring-primary-accent">
-                            <button class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-primary-accent p-2 rounded-full hover:bg-primary-transition transition">
-                                <i class="fas fa-paper-plane"></i>
+                        <div class="relative group">
+                            <input type="text" 
+                                   placeholder="Опишите свою юридическую ситуацию..." 
+                                   class="w-full bg-gray-700 rounded-lg py-3 px-4 pr-14 focus:outline-none focus:ring-2 focus:ring-primary-accent"
+                                   onfocus="showRegistrationTooltip(event)"
+                                   oninput="showRegistrationTooltip(event); this.value='';">
+                            <button class="absolute right-2 top-1/2 transform -translate-y-1/2 bg-primary-accent w-10 h-10 rounded-full hover:bg-primary-transition transition flex items-center justify-center"
+                                    onclick="window.location.href='/users/register/'">
+                                <i class="fas fa-paper-plane text-white"></i>
                             </button>
+                            <div id="registration-tooltip" class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 pointer-events-none transition-opacity duration-200 whitespace-nowrap">
+                                <div class="bg-gray-800 text-white text-sm px-4 py-2 rounded-lg relative">
+                                    <span>Зарегистрируйтесь, чтобы задать вопрос</span>
+                                    <div class="absolute top-full left-1/2 transform -translate-x-1/2 -translate-y-1">
+                                        <div class="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[6px] border-l-transparent border-r-transparent border-t-gray-800"></div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -455,9 +509,11 @@
                 </div>
             </div>
         </div>
+        </div>
     </section>
     <!-- Comparison Section -->
-    <section class="relative py-20 section-gradient-blue section-transition">
+    <section class="process-section relative py-20">
+        <div class="gradient-content">
         <div class="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-primary-dark to-transparent pointer-events-none"></div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
             <h2 class="text-3xl font-bold text-center mb-4 font-display" data-aos="fade-up">
@@ -547,9 +603,11 @@
                 </div>
             </div>
         </div>
+        </div>
     </section>
     <!-- Pricing Section -->
-    <section id="pricing" class="relative py-20 section-gradient-blue">
+    <section id="pricing" class="pricing-section relative py-20">
+        <div class="gradient-content">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 class="text-3xl font-bold text-center mb-4 font-display" data-aos="fade-up">
                 Тарифные планы
@@ -595,7 +653,7 @@
                 Базовая модель ИИ
             </li>
         </ul>
-        <button class="registration-btn w-full py-3 px-6 border-2 border-primary-accent bg-white text-primary-accent hover:bg-primary-accent hover:text-white rounded-xl transition-colors text-center font-medium mt-auto" onclick="window.location.href='/legal_ai/auth'">
+        <button class="registration-btn w-full py-3 px-6 border-2 border-primary-accent bg-white text-primary-accent hover:bg-primary-accent hover:text-white rounded-xl transition-colors text-center font-medium mt-auto" onclick="window.location.href='/users/register/'">
             Попробовать бесплатно
         </button>
     </div>
@@ -636,16 +694,18 @@
                 Тонкая настройка ИИ модели
             </li>
         </ul>
-        <button class="registration-btn w-full py-3 px-6 bg-primary-accent hover:bg-primary-transition rounded-xl transition-colors text-center font-medium" onclick="window.location.href='/legal_ai/auth'">
+        <button class="registration-btn w-full py-3 px-6 bg-primary-accent hover:bg-primary-transition rounded-xl transition-colors text-center font-medium" onclick="window.location.href='/users/register/'">
             Выбрать план
         </button>
     </div>
 </div>
             </div>
         </div>
+        </div>
     </section>
     <!-- CTA Section -->
-    <section class="relative py-20 section-gradient-purple">
+    <section class="cta-section relative">
+        <div class="gradient-content">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center">
                 <h2 class="text-3xl font-bold mb-6 font-display" data-aos="fade-up">
@@ -655,7 +715,7 @@
                     Доступ к электронному эксперту в области права и налогов. Используйте 5 бесплатных запросов каждый месяц!
                 </p>
                 <div class="flex flex-wrap justify-center gap-6" data-aos="fade-up" data-aos-delay="200">
-<button class="registration-btn w-64 px-10 py-2 bg-transparent border-2 border-primary-accent text-primary-light hover:bg-primary-accent/10 rounded-xl font-semibold transition shadow-lg whitespace-nowrap" onclick="window.location.href='/legal_ai/auth'">
+<button class="registration-btn w-64 px-10 py-2 bg-transparent border-2 border-primary-accent text-primary-light hover:bg-primary-accent/10 rounded-xl font-semibold transition shadow-lg whitespace-nowrap" onclick="window.location.href='/users/register/'">
                         Начать бесплатно
                     </button>
 
@@ -681,6 +741,7 @@
                     </div>
                 </div>
             </div>
+        </div>
         </div>
     </section>
 
@@ -737,5 +798,35 @@
         });
     </script>
     <script src="/static/landing/script.js"></script>
+    <script>
+        // Show registration tooltip
+        function showRegistrationTooltip(event) {
+            event.preventDefault();
+            const tooltip = document.getElementById('registration-tooltip');
+            
+            // Show tooltip
+            tooltip.classList.remove('opacity-0', 'pointer-events-none');
+            tooltip.classList.add('opacity-100');
+            
+            // Hide tooltip after 3 seconds
+            setTimeout(() => {
+                tooltip.classList.add('opacity-0', 'pointer-events-none');
+                tooltip.classList.remove('opacity-100');
+            }, 3000);
+            
+            // Also hide on click outside
+            const hideTooltip = (e) => {
+                if (!e.target.closest('.relative.group')) {
+                    tooltip.classList.add('opacity-0', 'pointer-events-none');
+                    tooltip.classList.remove('opacity-100');
+                    document.removeEventListener('click', hideTooltip);
+                }
+            };
+            
+            setTimeout(() => {
+                document.addEventListener('click', hideTooltip);
+            }, 100);
+        }
+    </script>
 </body>
 </html>
