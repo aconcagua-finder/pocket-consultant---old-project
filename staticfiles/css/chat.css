@@ -260,8 +260,8 @@
        }
        
        .new-chat-icon-btn-collapsed svg {
-           width: 16px;  /* Уменьшаем плюсик в свернутой панели */
-           height: 16px;
+           width: 18px;  /* Размер иконки в свернутой панели */
+           height: 18px;
            flex-shrink: 0;
        }
 
@@ -361,8 +361,8 @@
        /* Убран эффект при клике */
 
        .new-chat-icon-btn svg {
-           width: 16px;  /* Уменьшаем размер плюсика */
-           height: 16px;
+           width: 18px;  /* Размер для иконки чата */
+           height: 18px;
        }
 
        /* Тултип для кнопки */
