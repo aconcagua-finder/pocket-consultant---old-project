@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Диалог №{{ conversation.id }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Диалог пользователя: {{ conversation.user.email }}</h2>
+    <p><strong>Дата:</strong> {{ conversation.created_at|date:"d.m.Y H:i" }}</p>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            {% for message in conversation.messages.all %}
+                <div class="mb-3 p-2 {% if message.is_user %}bg-light border-left-primary{% else %}bg-white border-left-success{% endif %}">
+                    <small class="text-muted">{{ message.created_at|date:"H:i" }}</small><br>
+                    <strong>{% if message.is_user %}Вы{% else %}AI{% endif %}:</strong><br>
+                    {{ message.content }}
+                </div>
+            {% empty %}
+                <p>Нет сообщений.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <a href="{% url 'analytics:dashboard' %}" class="btn btn-secondary">← Назад к списку диалогов</a>
+</div>
+{% endblock %}

@@ -1672,7 +1672,7 @@ window.showCommentForm =  function showCommentForm(messageId) {
             showPromoError('Введите промокод');
             return;
         }
-        if (promoCode !== 'CFUPROMO') {
+        if (!['CFU', 'CFUNALOG', 'CFUGROUP', 'CFUPROMO'].includes(promoCode)) {
             showPromoError('Неверный промокод.', false);
             return;
         }

@@ -11,4 +11,5 @@ urlpatterns = [
     path('feedback/', include('legal_ai.feedback.urls')),
     path('payments/', include('legal_ai.payments.urls')),
     path('api/', include('legal_ai.api.urls')),
+    path('analytics/', include('legal_ai.analytics.urls')),  # Добавляем URL для аналитики
 ] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

@@ -7,6 +7,8 @@ class Conversation(models.Model):
     is_expert = models.BooleanField(default=False)  # Добавляем поле is_expert
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    deleted = models.DateTimeField(db_index=True, editable=False, null=True)
+    deleted_by_cascade = models.BooleanField(default=False, editable=False)
 
     class Meta:
         ordering = ['-updated_at']
@@ -70,6 +72,8 @@ class Message(models.Model):
     citations = models.ManyToManyField(Citation, related_name='messages')
     is_user = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    deleted = models.DateTimeField(db_index=True, editable=False, null=True)
+    deleted_by_cascade = models.BooleanField(default=False, editable=False)
 
     class Meta:
         ordering = ['created_at']
@@ -79,6 +83,13 @@ class Message(models.Model):
         if self.content_compressed:
             return self.content_compressed
         return self.content
+    
+    def should_compress(self):
+        """Определяет, нужно ли сжимать сообщение"""
+        # Сжимаем только ответы AI длиннее 1000 символов
+        if not self.is_user and len(self.content) > 1000:
+            return True
+        return False
 
 
 class Feedback(models.Model):
