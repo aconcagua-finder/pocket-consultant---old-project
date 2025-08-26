@@ -237,6 +237,7 @@ CSRF_TRUSTED_ORIGINS = [
 CORS_ALLOWED_ORIGINS = [
     env('BASE_URL'),
     "http://localhost:3000",
+    "http://localhost:8000",
     "https://peaceful-severely-quail.ngrok-free.app",
 ]
 
@@ -283,7 +284,7 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=3600),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
     'AUTH_COOKIE': 'access_token',  # Название cookie
     'AUTH_COOKIE_HTTP_ONLY': True,
@@ -309,5 +310,5 @@ SPECTACULAR_SETTINGS = {
             'bearerFormat': 'JWT',
         }
     }],
-    'SERVERS': [{'url': 'http://localhost:8000'}],
+    'SERVERS': [{'url': 'http://127.0.0.1:8000'}],
 }
