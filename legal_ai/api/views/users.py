@@ -132,6 +132,7 @@ class FeedbackView(GenericAPIView):
     serializer_class = FeedbackSerializer
 
     def post(self, request):
+        LOGGER.debug(request.headers)
         try:
             serializer = self.get_serializer(data=request.data)
             serializer.is_valid(raise_exception=True)

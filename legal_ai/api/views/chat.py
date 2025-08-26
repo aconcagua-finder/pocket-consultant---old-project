@@ -347,12 +347,15 @@ class MessageRateView(APIView):
 
     def post(self, request, id):
         try:
+            LOGGER.debug(request.data)
             data = MessageRateSchema(**request.data)
-            message = get_object_or_404(Message, pk=id, conversation__user=request.user)
+            # message = get_object_or_404(Message, pk=id, conversation__user=request.user)
 
-            # Обновляем оценку сообщения
-            message.rating = data.rating
-            message.save()
+            message_id = id
+            rating = data.rating
+            comment = data.comment
+            message = Message.objects.get(id=message_id)
+            Feedback.objects.create(message=message, rating=rating, comment=comment)
 
             return Response({
                 'data': {'message': 'Rating saved'},

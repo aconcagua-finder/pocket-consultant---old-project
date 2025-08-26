@@ -87,7 +87,7 @@ from drf_spectacular.utils import (
         examples=[
             OpenApiExample(
                 "Пример запроса",
-                value={"promo_code": "SUMMER2023"},
+                value={"promo_code": "CFU"},
                 request_only=True
             )
         ],

@@ -15,5 +15,5 @@ class MessageGenerateSchema:
 
 @dataclass
 class MessageRateSchema:
-    rating: str  # 1-5
+    rating: str
     comment: Optional[str]
