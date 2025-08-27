@@ -10,7 +10,12 @@ from legal_ai.settings import BASE_URL
 
 class User(AbstractUser):
     email = models.EmailField(unique=True)
-    phone_number = models.CharField(max_length=20, blank=True, null=True, verbose_name='Номер телефона')  # Телефон пользователя
+    phone = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True,
+        unique=True,
+    )
     privacy_policy_accepted = models.BooleanField(default=False)  # Принял ли пользователь политику конфиденциальности
     public_offer_accepted = models.BooleanField(default=False)  # Принял ли пользователь условия пользования сервисом
     promo_code = models.CharField(max_length=50, blank=True, null=True)  # Промокод

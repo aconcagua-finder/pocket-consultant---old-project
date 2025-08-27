@@ -187,11 +187,11 @@ const logo = document.querySelector('.gradient-text');
 if (logo) {
     logo.addEventListener('click', function(e) {
         e.preventDefault();
-        
+
         const startPosition = window.pageYOffset;
         const duration = 1500;
         let start = null;
-        
+
         function animation(currentTime) {
             if (start === null) start = currentTime;
             const timeElapsed = currentTime - start;
@@ -199,35 +199,35 @@ if (logo) {
             window.scrollTo(0, run);
             if (timeElapsed < duration) requestAnimationFrame(animation);
         }
-        
+
         function ease(t, b, c, d) {
             t /= d / 2;
             if (t < 1) return c / 2 * t * t + b;
             t--;
             return -c / 2 * (t * (t - 2) - 1) + b;
         }
-        
+
         requestAnimationFrame(animation);
     });
 }
 
 document.addEventListener('DOMContentLoaded', function() {
-    
+
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             e.preventDefault();
-            
+
             const targetId = this.getAttribute('href');
             const targetElement = document.querySelector(targetId);
-            
+
             if (!targetElement) return;
-            
+
             const targetPosition = targetElement.offsetTop;
             const startPosition = window.pageYOffset;
             const distance = targetPosition - startPosition;
-            const duration = 1500; 
+            const duration = 1500;
             let start = null;
-            
+
             function animation(currentTime) {
                 if (start === null) start = currentTime;
                 const timeElapsed = currentTime - start;
@@ -235,14 +235,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 window.scrollTo(0, run);
                 if (timeElapsed < duration) requestAnimationFrame(animation);
             }
-            
+
             function ease(t, b, c, d) {
                 t /= d / 2;
                 if (t < 1) return c / 2 * t * t + b;
                 t--;
                 return -c / 2 * (t * (t - 2) - 1) + b;
             }
-            
+
             requestAnimationFrame(animation);
         });
     });
@@ -272,12 +272,12 @@ function showTooltip(message) {
 document.addEventListener('DOMContentLoaded', function() {
     // Инициализация слайдера
     initHeroSlider();
-    
+
     // Добавляем обработчики для ссылок "в разработке"
     const devLinks = [
         'a[href="#"]:not([data-special])',  // Все ссылки без специального атрибута
     ];
-    
+
     devLinks.forEach(selector => {
         document.querySelectorAll(selector).forEach(link => {
             link.addEventListener('click', function(e) {
@@ -295,18 +295,18 @@ document.addEventListener('DOMContentLoaded', function() {
             showTooltip('Сервис работает в обычном режиме');
         });
     }
-    
+
     // Инициализация мобильного меню
     const mobileMenu = document.querySelector('.mobile-menu');
     const mobileDropdown = document.querySelector('.mobile-dropdown');
     const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
-    
+
     if (mobileMenu && mobileDropdown) {
         // Переключение мобильного меню
         mobileMenu.addEventListener('click', function() {
             mobileMenu.classList.toggle('active');
             mobileDropdown.classList.toggle('active');
-            
+
             // Предотвращаем скролл body когда открыто меню
             if (mobileDropdown.classList.contains('active')) {
                 document.body.style.overflow = 'hidden';
@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.body.style.overflow = '';
             }
         });
-        
+
         // Закрытие меню при клике на ссылку
         mobileNavLinks.forEach(link => {
             link.addEventListener('click', function() {
@@ -323,7 +323,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.body.style.overflow = '';
             });
         });
-        
+
         // Закрытие меню при клике вне его области
         document.addEventListener('click', function(e) {
             if (!mobileMenu.contains(e.target) && !mobileDropdown.contains(e.target)) {
@@ -332,7 +332,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.body.style.overflow = '';
             }
         });
-        
+
         // Закрытие меню при изменении размера экрана
         window.addEventListener('resize', function() {
             if (window.innerWidth >= 768) {
@@ -348,17 +348,17 @@ document.addEventListener('DOMContentLoaded', function() {
 function showRegistrationTooltip(event) {
     event.preventDefault();
     const tooltip = document.getElementById('registration-tooltip');
-    
+
     // Show tooltip
     tooltip.classList.remove('opacity-0', 'pointer-events-none');
     tooltip.classList.add('opacity-100');
-    
+
     // Hide tooltip after 3 seconds
     setTimeout(() => {
         tooltip.classList.add('opacity-0', 'pointer-events-none');
         tooltip.classList.remove('opacity-100');
     }, 3000);
-    
+
     // Also hide on click outside
     const hideTooltip = (e) => {
         if (!e.target.closest('.relative.group')) {
@@ -367,7 +367,7 @@ function showRegistrationTooltip(event) {
             document.removeEventListener('click', hideTooltip);
         }
     };
-    
+
     setTimeout(() => {
         document.addEventListener('click', hideTooltip);
     }, 100);

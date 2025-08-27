@@ -1,17 +1,22 @@
 import uuid
-
+from datetime import timedelta
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import render
+from django.utils import timezone
 from django.views import View
 from legal_ai.payments.models import Payment, Tariff
 from legal_ai.payments.services.yookassa_service import YookassaService
 from legal_ai.payments.serializers import TariffAddedSerializer
 from legal_ai.settings import LOGGER, BASE_URL
+from drf_spectacular.utils import extend_schema, extend_schema_view
 
-
+@extend_schema_view(
+    post=extend_schema(exclude=True)
+)
 class TariffAdded(APIView):
+    serializer = TariffAddedSerializer
 
     def post(self, request):
         ser = TariffAddedSerializer(data=request.data)
@@ -55,8 +60,10 @@ class TariffAdded(APIView):
                         "value": amount,  # // Стоимость единицы товара (всегда строка с двумя знаками после запятой)
                         "currency": "RUB"  # // Валюта (например, RUB, USD, EUR)
                     },
-                    "tax_system_code": "1",
-                    "vat_code": "4",
+                    "tax_system_code": "3",
+                    "vat_code": "1",
+                    "payment_subject": "service",
+                    "payment_mode": "full_payment",
                 }
             ]
         }
@@ -86,7 +93,7 @@ class TariffAdded(APIView):
 class SuccessPaymentPageView(View):
 
     def get(self, request):
-
+        LOGGER.debug("Запрос на вьюху успешного платежа")
         internal_payment_id = request.GET.get("payment_id")
         # TODO вынести в сервисный слой
         payment = Payment.objects.get(internal_id=internal_payment_id)
@@ -94,15 +101,25 @@ class SuccessPaymentPageView(View):
         payment_data = yookassa_service.get_payment_status(payment_id=payment.yookassa_payment_id)
 
         if payment_data['id'] == payment.yookassa_payment_id and payment_data['status'] != payment.status:
+            LOGGER.debug("Обновление статуса платежа в базе данных")
             payment.status = payment_data['status']
             payment.save()
 
         if payment_data['status'] == 'succeeded':
+            LOGGER.debug("Платеж успешно завершен")
+            user = payment.user
+            new_tariff = Tariff.objects.get(name=payment.tariff.name)
             if payment_data.get("payment_method_saved"):
-                user = payment.user
                 user.payment_method = payment_data["payment_method_id"]
                 user.save_payment_method = True
-                user.save()
+            user.tariff_start_date = timezone.now()
+            user.tariff = new_tariff
+            user.base_query_quantity = new_tariff.query_limit
+            user.tariff_change_date = timezone.now()
+            days_count = 365 if payment.payment_period == 'yearly' else 30
+            user.tariff_expiration_date = user.tariff_start_date + timedelta(days=days_count)
+            user.save()
+            LOGGER.info(f"Тариф пользователя {user.id} успешно обновлен до {new_tariff.name}.")
 
             return render(request, 'payment_completed.html')
         else:

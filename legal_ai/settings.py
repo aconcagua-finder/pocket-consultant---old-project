@@ -18,7 +18,7 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-your-secret-key-her
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,').split(',')
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
 # Application definition
 INSTALLED_APPS = [
@@ -31,16 +31,19 @@ INSTALLED_APPS = [
     'crispy_forms',
     'crispy_bootstrap5',
     'corsheaders',
-    'rest_framework',
-    'rest_framework_simplejwt',
-    'drf_spectacular',
-    'drf_spectacular_sidecar',
+
+    'legal_ai.analytics',
+    'legal_ai.api',
     'legal_ai.core',
     'legal_ai.users',
     'legal_ai.chat',
     'legal_ai.feedback',
     'legal_ai.payments',
-    'legal_ai.analytics',  # Добавляем модуль аналитики
+
+    'rest_framework',
+    'rest_framework_simplejwt',
+    'drf_spectacular',
+    'drf_spectacular_sidecar',
 ]
 
 MIDDLEWARE = [
@@ -101,6 +104,8 @@ env = environ.Env(
     EMAIL_HOST_USER=str,
     EMAIL_HOST_PASSWORD=str,
     DEFAULT_FROM_EMAIL=str,
+    RABBITMQ_USER=str,
+    RABBITMQ_PASSWORD=str,
 )
 
 ENVIRONMENT = env('ENVIRONMENT')
@@ -169,7 +174,7 @@ LOGOUT_REDIRECT_URL = 'core:landing'
 # Custom user model
 AUTH_USER_MODEL = 'users.User'
 
-# Perplexity API
+# Perplexity API/OpenAI API
 PERPLEXITY_API_KEY = os.getenv('PERPLEXITY_API_KEY')
 
 # Perplexity API Configuration
@@ -193,7 +198,7 @@ OPENAI_PROXY_URL = os.getenv('OPENAI_PROXY_URL', 'https://turkish.cfu24.ru/get-g
 PERPLEXITY_SEARCH_DOMAINS = [
     "garant.ru",        # было ivo.garant.ru
     "consultant.ru",    # остается
-    "glavbukh.ru",      # остается  
+    "glavbukh.ru",      # остается
     "kontur.ru",        # остается
     "1jur.ru",          # остается
     "cntd.ru",          # остается
@@ -238,18 +243,24 @@ PERPLEXITY_SEARCH_DOMAINS = [
 # LOGGER = logging.getLogger('django')
 
 LOGGER = loguru.logger
-LOGGER.remove()  # Удаляем все предыдущие обработчики логов
-LOGGER.add(sink=sys.stdout, level='DEBUG')  # Все логи от DEBUG и выше в stdout
-LOGGER.add(  # системные логи в файл
-    sink=f'{BASE_DIR}/logs/logs.json',
+LOGGER.remove()
+LOGGER.add(sink=sys.stdout, level='DEBUG')
+
+# Создаем уникальное имя файла для каждого процесса
+process_id = os.getpid()
+log_filename = f'{BASE_DIR}/logs/logs_{process_id}.json'
+
+LOGGER.add(
+    sink=log_filename,
     format="{time} {level} {message}",
     serialize=True,
     level='DEBUG',
-    rotation='2 MB',
+    rotation='5 MB',
     compression="zip",
     enqueue=True,
     backtrace=True,
-    diagnose=True
+    diagnose=True,
+    catch=True
 )
 
 CSRF_TRUSTED_ORIGINS = [
@@ -259,8 +270,18 @@ CSRF_TRUSTED_ORIGINS = [
 
 CORS_ALLOWED_ORIGINS = [
     env('BASE_URL'),
+    "http://localhost:3000",
+    "http://localhost:8000",
     "https://peaceful-severely-quail.ngrok-free.app",
 ]
+
+CORS_ALLOW_CREDENTIALS = True  # Для cookie
+CSRF_COOKIE_SECURE = False  # Если нет HTTPS
+CSRF_COOKIE_SAMESITE = 'Lax'  # Или 'None' + SECURE=True для кросс-доменных запросов
+CSRF_USE_SESSIONS = False  # По умолчанию False (токен в куках, а не в сессии)
+
+
+OPENAI_PROXY_URL = 'https://turkish.cfu24.ru/get-gpt-answer/'
 
 YOOKASSA_SHOP_ID = env('YOOKASSA_SHOP_ID')
 YOOKASSA_SECRET_KEY = env('YOOKASSA_SECRET_KEY')
@@ -274,7 +295,18 @@ EMAIL_HOST_USER = env('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
 
-# REST Framework settings
+
+PERPLEXITY_SEARCH_DOMAINS = [
+    "ivo.garant.ru",
+    "consultant.ru",
+    "glavbukh.ru",
+    "kontur.ru",
+    "1jur.ru",
+    "cntd.ru",
+    "its.1c.ru",
+    "moedelo.org"
+]
+
 REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
     'DEFAULT_RENDERER_CLASSES': [
@@ -285,9 +317,8 @@ REST_FRAMEWORK = {
     ]
 }
 
-# Simple JWT settings
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=3600),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
     'AUTH_COOKIE': 'access_token',  # Название cookie
     'AUTH_COOKIE_HTTP_ONLY': True,
@@ -295,7 +326,7 @@ SIMPLE_JWT = {
     'AUTH_COOKIE_SAMESITE': 'Lax',
 }
 
-# DRF Spectacular settings for API documentation
+
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Legal AI API',
     'DESCRIPTION': 'API для системы юридического ассистента',
@@ -304,7 +335,7 @@ SPECTACULAR_SETTINGS = {
     'SWAGGER_UI_DIST': 'SIDECAR',
     'SWAGGER_UI_FAVICON_HREF': 'SIDECAR',
     'REDOC_DIST': 'SIDECAR',
-    
+
     # Для JWT авторизации в Swagger UI
     'SECURITY': [{
         'bearerAuth': {
@@ -313,5 +344,5 @@ SPECTACULAR_SETTINGS = {
             'bearerFormat': 'JWT',
         }
     }],
-    'SERVERS': [{'url': 'http://localhost:8000'}],
+    'SERVERS': [{'url': 'http://127.0.0.1:8000'}],
 }

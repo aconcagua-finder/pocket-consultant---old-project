@@ -25,7 +25,7 @@ class CustomUserAdmin(UserAdmin):
 
     # Фильтры для списка пользователей
     list_filter = (
-        'promo_code',  # Фильтр по промокоду
+        'promo_code',
         'is_staff',
         'is_active',
         'created_at',
@@ -41,7 +41,7 @@ class CustomUserAdmin(UserAdmin):
 
     # Группировка полей в форме редактирования
     fieldsets = (
-        (None, {'fields': ('email', 'username', 'password', 'privacy_policy_accepted', 'public_offer_accepted')}),
+        (None, {'fields': ('email', 'phone', 'username', 'password', 'privacy_policy_accepted', 'public_offer_accepted')}),
         ('Персональная информация', {'fields': ('first_name', 'last_name')}),
         ('Права доступа', {'fields': ('is_active', 'is_staff', 'is_superuser', 'groups', 'user_permissions')}),
         ('Реферальная система', {

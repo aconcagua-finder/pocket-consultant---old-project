@@ -8,12 +8,13 @@ logs/*
 
 media
 
-project_commands
+project_commands.txt
 conversations
-
+staticfiles/
 
 flask_sessions
 .venv
+.vscode
 auth_templates.py
 db.sqlite3
 index_templates.py
@@ -24,8 +25,13 @@ nohup.out
 
 
 templates/core/landing_old.html
+templates/core/land_old.html
 templates/chat/chat_2_old.html
 
 project_commands.txt
+docker-compose.yml
+celerybeat-schedule
+.claude
 
+db_dump_27082025.json
 

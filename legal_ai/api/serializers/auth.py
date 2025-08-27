@@ -7,3 +7,6 @@ class LoginSerializer(serializers.Serializer):
 
     def validate(self, data):
         return LoginRequest(**data)
+
+class LogoutResponseSerializer(serializers.Serializer):
+    pass

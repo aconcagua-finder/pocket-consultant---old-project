@@ -1,3 +1,7 @@
+import uuid
+from datetime import timedelta
+from django.utils import timezone
+from django.db import transaction
 from yookassa import Configuration
 from yookassa import Payment as YookassaPayment
 from legal_ai.payments.models import Payment
@@ -128,6 +132,40 @@ class YookassaService:
     def cleanup_expired_unpaid_payments(self):
         expired_unpaid_payments = Payment.objects.filter(status='pending')
         for payment in expired_unpaid_payments:
-            payment_data = self.get_payment_status(payment.yookassa_payment_id)
-            if payment_data['status'] == 'pending':
-                payment.delete()
+            try:
+                payment_data = self.get_payment_status(payment.yookassa_payment_id)
+                if payment_data['status'] == 'pending':
+                    payment.delete()
+            except Exception as e:
+                LOGGER.debug(f'Ошибка при удалениии платежа {payment.id} статуса платежа: {str(e)}')
+
+    def process_recurring_payment(self, user, tariff, amount):
+        with transaction.atomic():
+            idempotence_key = uuid.uuid4()
+            payment_data = self.create_payment(
+                amount=amount,
+                currency='RUB',
+                idempotence_key=idempotence_key,
+                description=f'Оплата за месячную подписку на сервис Карманный консультант, тариф: {tariff.name}',
+                return_url=None,
+                user_email=user.email,
+                save_payment_method=user.save_payment_method,
+                payment_method_id=user.payment_method_id,
+            )
+
+            Payment.objects.create(
+                user=user,
+                tariff=tariff,
+                amount=amount,
+                status=payment_data['status'],
+                yookassa_payment_id=payment_data['id'],
+                confirmation_url=payment_data.get('confirmation_url'),
+                payment_period=user.payment_period
+            )
+
+            days_count = 365 if user.payment_period == 'yearly' else 30
+            user.tariff_start_date = timezone.now()
+            user.tariff_expiration_date = timezone.now() + timedelta(days=days_count)
+            user.save()
+
+            LOGGER.info(f"Рекуррентный платёж успешно создан для пользователя {user.id}.")
