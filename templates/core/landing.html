@@ -39,7 +39,7 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-14">
                 <div class="flex items-center space-x-4">
-                    <img src="/static/landing/static/images/logo.png" alt="Логотип Карманный консультант" class="h-8 w-auto object-contain hidden sm:block" loading="lazy" />
+                    <img src="/static/landing/static/images/logo.png" alt="Логотип Карманный консультант" class="h-8 w-auto object-contain" loading="lazy" />
                     <span class="text-base font-bold text-white whitespace-nowrap">Карманный консультант</span>
                 </div>
 
@@ -81,7 +81,7 @@
     </div>
 
     <!-- Hero Section -->
-    <section class="hero-section relative min-h-screen pt-32">
+    <section class="hero-section relative min-h-screen md:min-h-screen pt-32">
         <div class="gradient-content">
 
         <div class="max-w-8xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -89,11 +89,10 @@
 
                 <div class="space-y-8">
                     <h1 class="heading-xl font-bold text-primary-light drop-shadow-lg">
-                        <span class="gradient-text hero-subtitle" style="font-size: 3rem; line-height: 1.2;">ИИ-помощник для решения<br>юридических вопросов</span>
+                        <span class="gradient-text hero-subtitle">ИИ-помощник для решения юридических вопросов</span>
                     </h1>
-                    <p class="text-xl text-gray-200 max-w-lg">
-                        Получите консультации с проверкой источников 24/7.
-                        Ответы основаны на актуальном законодательстве РФ и судебной практике.
+                    <p class="text-xl text-gray-200 hero-description">
+                        Получите консультации с проверкой источников 24/7. Ответы основаны на актуальном законодательстве РФ и судебной практике.
                     </p>
                 <div class="flex flex-wrap gap-4">
                         <button class="registration-btn w-64 px-10 py-2 bg-transparent border-2 border-primary-accent text-primary-light hover:bg-primary-accent/10 rounded-xl font-semibold transition shadow-lg whitespace-nowrap" style="z-index:10000" onclick="window.location.href='/users/register/'">
@@ -121,8 +120,8 @@
                         <img
                             src="/static/landing/static/images/freepik-3d-model-octane-render-volumetric-highly-detailed-41257.png"
                             alt="AI Interface"
-                            class="w-full h-auto transform scale-110"
-                            style="transform: scaleX(-1);"
+                            class="w-full h-auto"
+                            style="transform: scaleX(-1) scale(1.1);"
                             loading="lazy"
                             decoding="async">
                     </div>
@@ -148,14 +147,22 @@
                     <!-- Основная карточка на переднем плане -->
                     <div class="slider-card slider-primary active" data-position="center">
                         <div class="slider-icon">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <h3>Юристам</h3>
+                        <p>Мгновенный доступ к релевантной судебной практике, быстрый поиск прецедентов и нормативных актов. Возможность проверки ваших гипотез и подготовка к судебным заседаниям с максимальной эффективностью.</p>
+                    </div>
+
+                    <!-- Вторичные карточки (позади слева и справа) -->
+                    <div class="slider-card slider-secondary" data-position="left">
+                        <div class="slider-icon">
                             <i class="fas fa-building"></i>
                         </div>
                         <h3>Бухгалтерам</h3>
                         <p>Быстрые и точные ответы на вопросы бухгалтерского учета, налогообложения и отчетности. Экономия времени на поиске актуальной информации и избежание ошибок в работе.</p>
                     </div>
 
-                    <!-- Вторичные карточки (позади слева и справа) -->
-                    <div class="slider-card slider-secondary" data-position="left">
+                    <div class="slider-card slider-secondary" data-position="right">
                         <div class="slider-icon">
                             <i class="fas fa-chart-line"></i>
                         </div>
@@ -163,7 +170,8 @@
                         <p>Анализ юридических рисков, консультации по оптимизации налогообложения и работе с контрагентами. Защита интересов вашего бизнеса и исключение потенциальных проблем с законом.</p>
                     </div>
 
-                    <div class="slider-card slider-secondary" data-position="right">
+                    <!-- Дополнительные карточки для карусели (скрыты изначально) -->
+                    <div class="slider-card slider-hidden" data-position="hidden">
                         <div class="slider-icon">
                             <i class="fas fa-user-tie"></i>
                         </div>
@@ -171,21 +179,12 @@
                         <p>Стратегические решения на основе актуальной правовой информации. Минимизация рисков при заключении сделок и принятии управленческих решений в рамках законодательства.</p>
                     </div>
 
-                    <!-- Дополнительные карточки для карусели (скрыты изначально) -->
                     <div class="slider-card slider-hidden" data-position="hidden">
                         <div class="slider-icon">
                             <i class="fas fa-users"></i>
                         </div>
                         <h3>HR-специалистам</h3>
                         <p>Актуальные консультации по трудовому законодательству, оформлению документов и решению спорных ситуаций с сотрудниками. Грамотное кадровое делопроизводство без рисков.</p>
-                    </div>
-
-                    <div class="slider-card slider-hidden" data-position="hidden">
-                        <div class="slider-icon">
-                            <i class="fas fa-balance-scale"></i>
-                        </div>
-                        <h3>Юристам</h3>
-                        <p>Мгновенный доступ к релевантной судебной практике, быстрый поиск прецедентов и нормативных актов. Возможность проверки ваших гипотез и подготовка к судебным заседаниям с максимальной эффективностью.</p>
                     </div>
                 </div>
 

@@ -158,13 +158,17 @@ body {
 }
 
 .hero-subtitle {
-    font-size: 1.75rem; /* увеличенный размер для подзаголовка, но меньше заголовка */
-    line-height: 1.3;
-    max-width: 580px; /* еще увеличенная ширина для двух строк */
+    font-size: 3rem;
+    line-height: 1.2;
+    max-width: 100%;
     margin-top: 0.25rem;
     display: block;
     word-break: normal;
     white-space: normal;
+}
+
+.hero-description {
+    max-width: 580px;
 }
 
 /* Мобильное меню */
@@ -265,8 +269,17 @@ body {
     }
     
     .hero-subtitle {
-        font-size: 2.8rem !important;
-        line-height: 1.3 !important;
+        font-size: 2.5rem !important;
+        line-height: 1.2 !important;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+    
+    .hero-description {
+        font-size: 1.2rem !important;
+        max-width: 100%;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
     }
     
     .heading-xl {
@@ -358,15 +371,46 @@ body {
     }
     
     .hero-subtitle {
-        font-size: 2.5rem !important; /* Увеличил значительно, но меньше исходного */
+        font-size: 2rem !important;
         line-height: 1.2 !important;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+    
+    .hero-description {
+        font-size: 1.1rem !important;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+    
+    .hero-floating {
+        max-width: 120% !important;
+        margin-left: 10% !important;
+        padding: 0;
+    }
+    
+    .hero-floating img {
+        max-width: 100%;
     }
 }
 
 @media (max-width: 360px) {
     .hero-subtitle {
-        font-size: 2.2rem !important; /* Для маленьких экранов тоже побольше */
+        font-size: 1.7rem !important;
         line-height: 1.2 !important;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+    
+    .hero-description {
+        font-size: 1rem !important;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+    
+    .hero-floating {
+        max-width: 125% !important;
+        margin-left: 12% !important;
     }
     
     .heading-xl {
@@ -535,16 +579,23 @@ section {
     .floating {
         max-width: 85%;
         margin: 0 auto;
+        display: flex;
+        justify-content: center;
+    }
+    .floating img {
+        max-width: 100%;
+        height: auto;
     }
 }
 
 @media (min-width: 1025px) {
     .hero-floating {
-        max-width: 650%;
-        transform: translateX(-75%);
-        position: relative;
-        right: -1%;
-        margin-right: -10%;
+        max-width: 650% !important;
+        transform: translateX(0%) !important;
+        position: relative !important;
+        right: -1% !important;
+        margin-right: -10% !important;
+        margin-left: 0 !important;
     }
     
     .hero-floating img {
@@ -572,9 +623,9 @@ section {
     }
 
     .company-info {
-        text-align: center;
+        text-align: left;
         margin-top: 1rem;
-        padding: 0 1rem;
+        padding: 0;
     }
     
     .company-info-group {
@@ -606,11 +657,11 @@ section {
     }
     
     footer .flex-col {
-        text-align: center;
+        text-align: left;
     }
     
     footer .space-x-4 {
-        justify-content: center;
+        justify-content: flex-start;
     }
 }
 
@@ -886,15 +937,29 @@ section {
     }
 
     /* Центрирование заголовка и описания на мобильных */
+    .space-y-8 {
+        padding: 0 1rem !important;
+    }
+    
     .space-y-8 h1,
-    .space-y-8 p.text-xl {
+    .space-y-8 p.text-xl,
+    .hero-description {
         text-align: center !important;
         margin-left: auto !important;
         margin-right: auto !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
     }
     
     .space-y-8 p.text-xl {
-        max-width: none !important;
+        max-width: 100% !important;
+    }
+    
+    .hero-subtitle {
+        text-align: center !important;
+        display: block !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
     }
 }
 
@@ -925,6 +990,32 @@ section {
     );
     position: relative;
     overflow: visible;
+}
+
+@media (max-width: 768px) {
+    .hero-section {
+        min-height: auto !important;
+        padding-bottom: 2rem;
+        padding-top: 5rem !important;
+    }
+    
+    .hero-section .relative.overflow-visible {
+        margin-bottom: 0 !important;
+        padding-bottom: 1rem !important;
+    }
+    
+    .hero-floating {
+        max-width: 115%;
+        margin-left: 8%;
+        text-align: center;
+        padding: 0;
+    }
+    
+    .hero-floating img {
+        max-width: 100%;
+        margin: 0;
+        display: block;
+    }
 }
 
 .hero-section::after {
