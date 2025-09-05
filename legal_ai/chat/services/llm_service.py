@@ -5,9 +5,11 @@ from typing import Dict, List, Any
 from django.conf import settings
 from .prompts import (
     VALIDATION_PROMPT, 
+    FIRST_BASE_SYSTEM_PROMPT,    # Добавлен импорт
     BASE_SYSTEM_PROMPT, 
     FIRST_MESSAGE_SYSTEM_PROMPT, 
     EXPERT_SEARCH_PROMPT,
+    INITIAL_EXPERT_SYSTEM_PROMPT,  # Добавлен импорт
     EXPERT_SYSTEM_PROMPT,
     PROMPT_COMPRESSION
 )
@@ -26,7 +28,7 @@ class QuestionValidator:
     """
     API_URL = OPENAI_PROXY_URL
     API_KEY = OPENAI_API_KEY
-    MODEL = "gpt-5-mini"
+    MODEL = "gpt-4.1-mini"
 
     @classmethod
     def validate_question(cls, question_text: str, include_marketing: bool = False) -> Dict[str, Any]:
@@ -70,32 +72,20 @@ class QuestionValidator:
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": question_text}
                 ],
-                "temperature": 0.2
+                "temperature": 0.1,
+                "max_tokens": 200
             }
             
             response = requests.post(cls.API_URL, headers=headers, json=payload)
             response.raise_for_status()
             
-            LOGGER.debug(f"Validation response status: {response.status_code}")
-            LOGGER.debug(f"Validation response text: {response.text[:500]}")  # Логируем первые 500 символов
+            result = response.json()
+            if not result.get('success'):
+                raise Exception(f"API proxy error: {result}")
             
-            if response.status_code == 200 and response.json().get('success'):
-                analysis_text = response.json().get('answer')
-                LOGGER.debug(f"Extracted answer: {analysis_text}")
-            else:
-                raise Exception(f"Proxy error: {response.status_code}")
-            
-            # Проверяем что ответ не пустой
-            if not analysis_text or analysis_text.strip() == "":
-                LOGGER.error("Empty response from validation API")
-                return {"should_answer": True, "chat_title": "Новый диалог", "service_category_id": None}
-            
-            # Убираем markdown обертки если есть
-            if analysis_text.startswith('```'):
-                analysis_text = analysis_text.strip('`')
-                if analysis_text.startswith('json'):
-                    analysis_text = analysis_text[4:]
-                analysis_text = analysis_text.strip()
+            analysis_text = result.get('answer', '{}')
+            # Очищаем от возможных markdown блоков
+            analysis_text = analysis_text.replace('```json', '').replace('```', '').strip()
                 
             analysis_json = json.loads(analysis_text)
             return {
@@ -244,9 +234,13 @@ class PerplexityService:
             Текст выбранного системного промпта
         """
         if not is_expert:
-            # Обычный режим: всегда базовый промпт
-            LOGGER.debug('Selected: BASE_SYSTEM_PROMPT (обычный режим)')
-            return BASE_SYSTEM_PROMPT
+            # Обычный режим: различаем первое и последующие сообщения
+            if is_first_message:
+                LOGGER.debug('Selected: FIRST_BASE_SYSTEM_PROMPT (обычный режим, первое сообщение)')
+                return FIRST_BASE_SYSTEM_PROMPT
+            else:
+                LOGGER.debug('Selected: BASE_SYSTEM_PROMPT (обычный режим, продолжение)')
+                return BASE_SYSTEM_PROMPT
         
         elif is_first_message:
             # Экспертный режим, первое сообщение: промпт с уточняющими вопросами
@@ -258,12 +252,35 @@ class PerplexityService:
             LOGGER.debug('Selected: EXPERT_SEARCH_PROMPT (экспертный режим, продолжение)')
             return EXPERT_SEARCH_PROMPT
 
+def get_expert_message_stage(conversation) -> str:
+    """
+    Определяет стадию сообщения пользователя в экспертном режиме
+    
+    Args:
+        conversation: объект диалога
+        
+    Returns:
+        "first" - первое сообщение (уточняющие вопросы)
+        "second" - второе сообщение (первый полный анализ) 
+        "continuation" - третье и далее (контекстный анализ)
+    """
+    if not conversation:
+        return "first"
+    
+    user_count = conversation.messages.filter(is_user=True).count()
+    if user_count == 1:
+        return "first"
+    elif user_count == 2:
+        return "second"
+    else:
+        return "continuation"
+
 class ExpertAnalysisService:
     """
     Сервис для экспертного анализа с использованием GPT-5 
     на основе результатов поиска от Perplexity
     """
-    API_URL = OPENAI_PROXY_URL
+    API_URL = f"{OPENAI_PROXY_URL}v2/get-gpt-answer/"  # Используем v2 API для GPT-5
     API_KEY = OPENAI_API_KEY
     MODEL = "gpt-5"
 
@@ -285,15 +302,18 @@ class ExpertAnalysisService:
             LOGGER.warning("OpenAI key not configured, returning Perplexity results as-is")
             return search_results  # Возвращаем результаты Perplexity без дополнительного анализа
         try:
+            # Определяем стадию экспертного режима
+            expert_stage = get_expert_message_stage(conversation)
+            
             # Формируем контекст диалога
             context = cls._build_context_for_expert(conversation, user_message)
             LOGGER.debug(f"Построен контекст для экспертного анализа: {len(context['recent_pairs'])} недавних пар, {len(context['compressed_pairs'])} сжатых пар")
             
             # Формируем полный запрос для GPT
-            expert_request = cls._prepare_expert_request(user_message, search_results, context)
+            expert_request = cls._prepare_expert_request(user_message, search_results, context, expert_stage)
             
             # Отправляем запрос к GPT-5
-            expert_response = cls._send_to_gpt(expert_request)
+            expert_response = cls._send_to_gpt(expert_request, expert_stage)
             
             return {
                 'content': expert_response,
@@ -320,24 +340,21 @@ class ExpertAnalysisService:
         # Получаем все сообщения диалога, исключая текущее
         all_messages = list(conversation.messages.order_by('created_at'))
         
-        # Формируем пары сообщений (user -> assistant)
+        # Формируем пары user->assistant
         message_pairs = []
         i = 0
         while i < len(all_messages) - 1:
             current_msg = all_messages[i]
             next_msg = all_messages[i + 1]
             
-            # Ищем пару user -> assistant
             if current_msg.is_user and not next_msg.is_user:
-                # Используем сжатое содержимое если есть, иначе оригинальное
-                ai_content = next_msg.get_clean_content() if hasattr(next_msg, 'get_clean_content') else next_msg.content
-                
-                message_pairs.append({
-                    'user_content': current_msg.content,
-                    'ai_content': ai_content,
-                    'ai_content_compressed': getattr(next_msg, 'content_compressed', None),
-                    'created_at': next_msg.created_at
-                })
+                # Пропускаем отказы
+                if '[REFUSAL]' not in next_msg.content:
+                    message_pairs.append({
+                        'user_content': current_msg.content,
+                        'ai_content': next_msg.content,
+                        'ai_content_compressed': next_msg.content_compressed
+                    })
                 i += 2
             else:
                 i += 1
@@ -345,29 +362,34 @@ class ExpertAnalysisService:
         # Разделяем на недавние (полные) и старые (сжатые)
         recent_pairs = message_pairs[-3:] if len(message_pairs) > 3 else message_pairs
         compressed_pairs = message_pairs[:-3] if len(message_pairs) > 3 else []
-        compressed_pairs = compressed_pairs[-12:]  # Максимум 12 сжатых пар
-        
-        LOGGER.debug(f"Контекст: {len(recent_pairs)} недавних пар, {len(compressed_pairs)} сжатых пар")
         
         return {
             'recent_pairs': recent_pairs,
-            'compressed_pairs': compressed_pairs,
-            'current_message': current_message
+            'compressed_pairs': compressed_pairs[-12:]  # Максимум 12 старых пар
         }
 
     @classmethod
-    def _prepare_expert_request(cls, user_message: str, search_results: Dict[str, Any], context: Dict[str, Any]) -> List[Dict[str, str]]:
+    def _prepare_expert_request(cls, user_message: str, search_results: Dict[str, Any], context: Dict[str, Any], expert_stage: str) -> List[Dict[str, str]]:
         """
-        Подготавливает запрос для GPT с системным промптом, контекстом и результатами поиска
+        Подготавливает запрос для GPT API с правильным промптом
         
         Args:
-            user_message: текущий запрос пользователя
+            user_message: сообщение пользователя
             search_results: результаты поиска от Perplexity
             context: контекст диалога
-            
+            expert_stage: стадия экспертного режима
+           
         Returns:
             List сообщений для GPT API
         """
+        # Выбираем правильный системный промпт в зависимости от стадии
+        if expert_stage == "second":
+            system_prompt = INITIAL_EXPERT_SYSTEM_PROMPT
+            LOGGER.debug("Using INITIAL_EXPERT_SYSTEM_PROMPT for second message")
+        else:  # "continuation"
+            system_prompt = EXPERT_SYSTEM_PROMPT
+            LOGGER.debug("Using EXPERT_SYSTEM_PROMPT for continuation")
+        
         # Формируем контекст диалога для промпта
         context_text = ""
         
@@ -422,17 +444,17 @@ class ExpertAnalysisService:
 """
         
         return [
-            {"role": "system", "content": EXPERT_SYSTEM_PROMPT},
             {"role": "user", "content": user_request.strip()}
         ]
 
     @classmethod
-    def _send_to_gpt(cls, messages: List[Dict[str, str]]) -> str:
+    def _send_to_gpt(cls, messages: List[Dict[str, str]], expert_stage: str) -> str:
         """
-        Отправляет запрос к GPT-5 через OpenAI прокси
+        Отправляет запрос к GPT-5 через OpenAI прокси v2 API
         
         Args:
-            messages: список сообщений для GPT API
+            messages: список сообщений для GPT API (только user content)
+            expert_stage: стадия экспертного режима для выбора промпта
             
         Returns:
             Ответ от GPT-5
@@ -443,27 +465,39 @@ class ExpertAnalysisService:
                 "Content-Type": "application/json"
             }
             
+            # Выбираем системный промпт в зависимости от стадии
+            if expert_stage == "second":
+                system_prompt = INITIAL_EXPERT_SYSTEM_PROMPT
+            else:
+                system_prompt = EXPERT_SYSTEM_PROMPT
+            
+            # Формируем input с system message + user messages согласно v2 API
+            input_messages = [
+                {"role": "system", "content": system_prompt}
+            ] + messages
+            
+            # Формируем payload согласно v2 API документации
             payload = {
                 "model": cls.MODEL,
-                "messages": messages,
-                "temperature": 0.3,
-                "max_tokens": 4096
+                "input": input_messages,  # Используем "input" вместо "messages"
+                "max_output_tokens": 4096  # Используем "max_output_tokens" вместо "max_tokens"
             }
             
-            LOGGER.debug(f"Отправляем запрос к GPT-5: {len(messages)} сообщений")
+            LOGGER.debug(f"Отправляем запрос к GPT-5 v2 API: {len(input_messages)} сообщений, stage={expert_stage}")
             
             response = requests.post(cls.API_URL, headers=headers, json=payload)
             response.raise_for_status()
             
-            if response.status_code == 200 and response.json().get('success'):
-                expert_analysis = response.json().get('answer')
+            result = response.json()
+            if result.get('success'):
+                expert_analysis = result.get('answer')
                 LOGGER.debug(f"Получен экспертный анализ: {len(expert_analysis)} символов")
                 return expert_analysis
             else:
-                raise Exception(f"GPT API proxy error: {response.status_code}")
+                raise Exception(f"GPT-5 v2 API error: {result.get('error', 'Unknown error')}")
                 
         except Exception as e:
-            LOGGER.error(f"Ошибка запроса к GPT-5: {str(e)}")
+            LOGGER.error(f"Ошибка запроса к GPT-5 v2 API: {str(e)}")
             raise
 
 
@@ -472,62 +506,37 @@ class LLMService:
     Сервис для выполнения вспомогательных операций с языковыми моделями,
     таких как сжатие текста, обобщение и т.д.
     """
-    API_URL = OPENAI_PROXY_URL
-    API_KEY = OPENAI_API_KEY
-    MODEL = "gpt-5-nano"
-
-    @classmethod
-    def compress_message(cls, text: str) -> str:
-        # Проверяем наличие реального ключа
-        if not cls.API_KEY:
-            LOGGER.debug("OpenAI key not configured, skipping compression")
-            return text  # Возвращаем оригинальный текст без сжатия
+    
+    @staticmethod
+    def compress_message(message_content: str) -> str:
+        """
+        Сжимает содержимое сообщения с сохранением ключевой правовой информации
+        
+        Args:
+            message_content: исходный текст сообщения
             
-        try:
-            headers = {
-                "Authorization": f"Bearer {cls.API_KEY}"
-            }
-            
-            payload = {
-                "model": cls.MODEL,
-                "messages": [
-                    {"role": "system", "content": PROMPT_COMPRESSION},
-                    {"role": "user", "content": text}
-                ],
-                "temperature": 0.4,
-                "max_tokens": 1024
-            }
-            
-            response = requests.post(cls.API_URL, headers=headers, json=payload)
-            response.raise_for_status()
-            
-            if response.status_code == 200 and response.json().get('success'):
-                compressed_text = response.json().get('answer')
-            else:
-                raise Exception(f"Proxy error: {response.status_code}")
-            LOGGER.debug(f"Original size: {len(text)} chars, Compressed size: {len(compressed_text)} chars")
-            
-            return compressed_text
-            
-        except Exception as e:
-            LOGGER.error(f"Error compressing message: {str(e)}")
-            return f"[СЖАТИЕ НЕ УДАЛОСЬ] {text}"
+        Returns:
+            Сжатая версия сообщения
+        """
+        # Реализация сжатия через OpenAI API если нужно
+        # Пока возвращаем исходный текст
+        return message_content
 
 
-# Вспомогательные функции для определения этапов обработки
+# Вспомогательные функции для определения режима обработки
 
 def should_use_expert_analysis(is_expert: bool, is_first_message: bool) -> bool:
     """
-    Определяет нужно ли использовать двухэтапную обработку (Perplexity → GPT)
+    Определяет нужен ли экспертный анализ (двухэтапная обработка)
     
     Args:
         is_expert: флаг экспертного режима
-        is_first_message: флаг первого сообщения в диалоге
+        is_first_message: флаг первого сообщения
         
     Returns:
-        True если нужна двухэтапная обработка, False для обычной
+        True если нужна двухэтапная обработка Perplexity → GPT
     """
-    # Двухэтапная обработка только если:
+    # Условия для экспертного анализа:
     # 1. Есть OpenAI ключ
     # 2. Экспертный режим
     # 3. НЕ первое сообщение

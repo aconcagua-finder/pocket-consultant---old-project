@@ -327,7 +327,7 @@ def send_message(request):
                 search_results = PerplexityService.make_request(
                     user_message_content,
                     conversation=conversation,
-                    is_first_message=False,
+                    is_first_message=processing_mode['is_first_message'],
                     is_expert=True
                 )
                 ai_response = ExpertAnalysisService.analyze_with_context(
