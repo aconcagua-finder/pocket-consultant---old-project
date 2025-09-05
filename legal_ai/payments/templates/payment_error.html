@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Оплата не завершена</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <style>
+        :root {
+            --primary: #6366F1;
+            --error: #EF4444;
+            --text: #E2E8F0;
+            --background: #1A1B26;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: var(--background);
+            color: var(--text);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .error-container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 400px;
+            width: 100%;
+        }
+        .error-icon {
+            font-size: 48px;
+            color: var(--error);
+            margin-bottom: 20px;
+        }
+        .error-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .error-message {
+            font-size: 16px;
+            color: var(--text-dim);
+            margin-bottom: 20px;
+        }
+        .error-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .error-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <!-- Иконка ошибки -->
+        <div class="error-icon">✗</div>
+        <!-- Заголовок -->
+        <div class="error-title">Оплата не завершена</div>
+        <!-- Сообщение -->
+        <div class="error-message">При обработке платежа произошла ошибка. Пожалуйста, попробуйте еще раз.</div>
+        <!-- Кнопка "Вернуться в чат" -->
+        <button class="error-button" onclick="window.location.href='/chat/'">Вернуться в чат</button>
+    </div>
+</body>
+</html>

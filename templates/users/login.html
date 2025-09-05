@@ -1,0 +1,50 @@
+{% extends 'base_auth.html' %} 
+{% load crispy_forms_tags %} 
+{% block title %}Вход - Карманный консультант{% endblock %} 
+
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/auth.css">
+{% endblock %}
+
+{% block content %}
+<div class="auth-background"></div>
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <a href="{% url 'core:landing' %}" class="logo-link">
+                <img src="/static/landing/static/images/logo.png" alt="Логотип">
+            </a>
+            <h1 class="auth-title">Добро пожаловать</h1>
+            <p class="auth-subtitle">Войдите в свой аккаунт</p>
+        </div>
+        
+        <form method="post" class="auth-form" id="loginForm">
+            {% csrf_token %}
+            
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">
+                    {{ form.non_field_errors.0 }}
+                </div>
+            {% endif %}
+            
+            {{ form|crispy }}
+            
+            <button type="submit" class="btn-auth" id="submitBtn">
+                <span class="btn-text">Войти</span>
+            </button>
+        </form>
+        
+        <div class="auth-links">
+            <p class="auth-divider">Нет аккаунта?</p>
+            <a href="{% url 'users:register' %}" class="auth-link">Зарегистрироваться</a>
+            <br><br>
+            <a href="{% url 'users:password_reset' %}" class="auth-link">Забыли пароль?</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/auth.js"></script>
+{% endblock %}
