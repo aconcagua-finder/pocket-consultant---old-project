@@ -818,12 +818,34 @@ function startNewChat(is_expert_chat) {
         item.style.removeProperty('background');
     });
 
-    const modeText = is_expert ? 'экспертном' : 'обычном';
-    document.getElementById('chat').innerHTML = `
-        <div class="message assistant">
-            <div class="label">Карманный консультант</div>
-            <div class="message-bubble">Здравствуйте! Ответ на какой юридический вопрос Вас интересует?</div>
-    `;
+    // Different welcome messages based on mode
+    let welcomeMessage;
+    if (is_expert) {
+        welcomeMessage = `
+            <div class="message assistant">
+                <div class="label">Карманный консультант <span style="background: linear-gradient(135deg, #1E7B7B, #2BA5A0); color: white; padding: 2px 6px; border-radius: 4px; font-size: 10px; margin-left: 8px;">ALPHA</span></div>
+                <div class="message-bubble">
+                    <p>Добро пожаловать в экспертный режим консультации! В этом режиме я буду:</p>
+                    <ul style="margin: 10px 0; padding-left: 20px;">
+                        <li>Задавать уточняющие вопросы для полного понимания ситуации</li>
+                        <li>Проводить глубокий анализ с учетом всех нюансов</li>
+                        <li>Предоставлять развернутые экспертные заключения</li>
+                    </ul>
+                    <p style="color: #2BA5A0; margin-top: 10px;">Для стабильной работы рекомендуется использовать стандартный режим. Экспертный режим находится на стадии тестирования.</p>
+                    <p style="margin-top: 15px;">Опишите вашу правовую ситуацию, и я помогу вам разобраться.</p>
+                </div>
+            </div>
+        `;
+    } else {
+        welcomeMessage = `
+            <div class="message assistant">
+                <div class="label">Карманный консультант</div>
+                <div class="message-bubble">Здравствуйте! Ответ на какой юридический вопрос Вас интересует?</div>
+            </div>
+        `;
+    }
+    
+    document.getElementById('chat').innerHTML = welcomeMessage;
 
     updateConversationsList();
 }

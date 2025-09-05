@@ -89,10 +89,13 @@ def chat_view(request):
                 }
                 messages_data.append(message_data)
             
+            # Добавляем индикацию для экспертных чатов в начало названия
+            expert_badge = '<span style="background: linear-gradient(135deg, #1E7B7B, #2BA5A0); color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; margin-right: 6px; display: inline-block; vertical-align: middle; font-weight: bold;">α</span>' if conv.is_expert else ''
+            
             conversations_html += f"""
-            <div id="{conv.pk}" class="conversation-item favorite" data-id="{conv.pk}" data-is-favorite="true">
+            <div id="{conv.pk}" class="conversation-item favorite" data-id="{conv.pk}" data-is-favorite="true" data-is-expert="{str(conv.is_expert).lower()}">
                 <div class="conversation-content">
-                    <div class="conversation-title">{title}</div>
+                    <div class="conversation-title">{expert_badge}{title}</div>
                 </div>
                 <div class="conversation-menu-trigger" onclick="event.stopPropagation(); showConversationMenu(event, {conv.pk}, true)">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
@@ -130,10 +133,13 @@ def chat_view(request):
                 }
                 messages_data.append(message_data)
             
+            # Добавляем индикацию для экспертных чатов в начало названия
+            expert_badge = '<span style="background: linear-gradient(135deg, #1E7B7B, #2BA5A0); color: white; padding: 1px 5px; border-radius: 3px; font-size: 10px; margin-right: 6px; display: inline-block; vertical-align: middle; font-weight: bold;">α</span>' if conv.is_expert else ''
+            
             conversations_html += f"""
-            <div id="{conv.pk}" class="conversation-item" data-id="{conv.pk}" data-is-favorite="false">
+            <div id="{conv.pk}" class="conversation-item" data-id="{conv.pk}" data-is-favorite="false" data-is-expert="{str(conv.is_expert).lower()}">
                 <div class="conversation-content">
-                    <div class="conversation-title">{title}</div>
+                    <div class="conversation-title">{expert_badge}{title}</div>
                 </div>
                 <div class="conversation-menu-trigger" onclick="event.stopPropagation(); showConversationMenu(event, {conv.pk}, false)">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
