@@ -79,11 +79,11 @@ class MarketingAdDisplay(models.Model):
 
     @classmethod
     def can_show_ad_to_user(cls, user):
-        """Проверяет, можно ли показать рекламу пользователю (не чаще раза в день)"""
-        one_day_ago = timezone.now() - timedelta(days=1)
+        """Проверяет, можно ли показать рекламу пользователю (не чаще раза в 3 часа)"""
+        three_hours_ago = timezone.now() - timedelta(hours=3)
         recent_displays = cls.objects.filter(
             user=user,
-            displayed_at__gte=one_day_ago
+            displayed_at__gte=three_hours_ago
         ).exists()
         return not recent_displays
 

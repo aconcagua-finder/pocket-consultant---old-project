@@ -387,10 +387,10 @@ def send_message(request):
             # Проверяем можем ли показать рекламу
             if service_category_id and not assistant_message_content.startswith('[REFUSAL]'):
                 # Проверяем ограничения по показу
-                one_day_ago = timezone.now() - timedelta(days=1)
+                three_hours_ago = timezone.now() - timedelta(hours=3)
                 recent_display = MarketingAdDisplay.objects.filter(
                     user=user,
-                    displayed_at__gte=one_day_ago
+                    displayed_at__gte=three_hours_ago
                 ).exists()
                 
                 conversation_has_ad = MarketingAdDisplay.objects.filter(
