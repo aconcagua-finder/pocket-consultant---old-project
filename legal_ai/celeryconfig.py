@@ -38,6 +38,11 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'legal_ai.tasks.set_basic_tariff_for_users_with_expiring_tariff',
         'schedule': crontab(hour=23, minute=50),
         'options': {'queue': 'high_priority'}
+    },
+    'refresh_monthly_query_limits': {
+        'task': 'legal_ai.tasks.refresh_monthly_query_limits',
+        'schedule': crontab(hour=0, minute=0),  # Каждый день в полночь
+        'options': {'queue': 'high_priority'}
     }
 }
 

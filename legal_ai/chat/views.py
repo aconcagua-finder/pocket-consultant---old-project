@@ -31,6 +31,7 @@ def chat_view(request):
     tariff_start_date = user.tariff_start_date
     tariff_expiration_date = user.tariff_expiration_date
     referrer_query_quantity = user.referrer_query_quantity
+    base_query_quantity = user.base_query_quantity
     auto_subscription = user.save_payment_method
     promo_code = user.promo_code
     referral_link = user.referral_link
@@ -159,6 +160,7 @@ def chat_view(request):
         'tariff_start_date': tariff_start_date,
         'tariff_expiration_date': tariff_expiration_date,
         'referrer_query_quantity': referrer_query_quantity,
+        'base_query_quantity': base_query_quantity,
         'auto_subscription': auto_subscription,
         'promo_code': promo_code,
         'referral_link': referral_link,

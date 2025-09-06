@@ -49,13 +49,15 @@ def register(request):
                 if promo_code in PREMIUM_PROMO_CODES:
                     # Активируем промокод
                     user.tariff = promo_tariff
-                    user.tariff_expiration_date = now + datetime.timedelta(days=365)
+                    user.tariff_expiration_date = now + datetime.timedelta(days=30)  # Промокод на месяц
                     user.base_query_quantity = promo_tariff.query_limit
                     user.promo_code = promo_code  # сохраняем конкретный промокод
                     user.save()
 
             else:
                 tariff = default_tariff
+                # Устанавливаем дату окончания для базового тарифа (30 дней)
+                user.tariff_expiration_date = now + datetime.timedelta(days=30)
 
             if referrer_uuid:
                 try:
@@ -64,6 +66,9 @@ def register(request):
                     user.referrer_query_quantity += 5
                     user.tariff = tariff
                     user.base_query_quantity = tariff.query_limit
+                    # Если это базовый тариф и еще не установлена дата окончания
+                    if not user.tariff_expiration_date:
+                        user.tariff_expiration_date = now + datetime.timedelta(days=30)
                     user.save()  # Сохраняем пользователя
                     # Создаём запись в истории начислений
                     user_bonus = BonusHistory.objects.create(
@@ -87,6 +92,9 @@ def register(request):
             user.privacy_policy_accepted = privacy_policy_accepted
             user.tariff = tariff
             user.base_query_quantity = tariff.query_limit
+            # Если дата окончания еще не установлена для базового тарифа
+            if not user.tariff_expiration_date and tariff.name == 'Freemium':
+                user.tariff_expiration_date = now + datetime.timedelta(days=30)
             user.save()
             login(request, user)
 
@@ -210,7 +218,7 @@ def apply_promo(request):
 
                 # Активируем промокод
 
-                TariffService.set_tariff(user, 'Promo', 365)
+                TariffService.set_tariff(user, 'Promo', 30)  # Промокод на месяц
                 user.promo_code = promo_code
                 user.save()
     except Exception as e:

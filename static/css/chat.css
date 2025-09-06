@@ -638,16 +638,7 @@
     flex: 0 0 calc(50% - 5px); /* Делит пространство пополам */
     box-sizing: border-box;
 }
-       /* Основная кнопка (фиолетовая) */
-
-       .modal-buttons button:first-child {
-           background: linear-gradient(135deg, #1E7B7B, #2BA5A0);
-       }
-       /* Серая кнопка */
-
-       .modal-buttons button:last-child {
-           background: var(--secondary);
-       }
+       /* Убрал старые стили first-child и last-child - используем классы primary-button и secondary-button */
 
        /* Убираем специфичные hover для модальных кнопок - используем общий стиль */
        

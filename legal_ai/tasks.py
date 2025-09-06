@@ -254,6 +254,65 @@ def process_user_payment_or_set_freemium(user):
 
 
 
+@shared_task(
+    name='legal_ai.tasks.refresh_monthly_query_limits',
+    queue='high_priority',
+    max_retries=3,
+    autoretry_for=(Exception,)
+)
+def refresh_monthly_query_limits():
+    """
+    Обновляет лимиты запросов для всех активных пользователей каждый месяц.
+    Запускается каждый день в 00:00 и проверяет, прошел ли месяц с начала тарифа.
+    """
+    today = timezone.now()
+    
+    # Получаем пользователей с активными тарифами
+    users = User.objects.filter(
+        tariff_expiration_date__gte=today
+    ).exclude(
+        tariff__name='Freemium'  # Базовый тариф обновляется при истечении
+    ).select_related('tariff')
+    
+    updated_count = 0
+    
+    for user in users:
+        try:
+            # Проверяем, прошел ли месяц с начала тарифа
+            if user.tariff_start_date:
+                # Вычисляем, сколько полных месяцев прошло
+                months_passed = (today.year - user.tariff_start_date.year) * 12 + (today.month - user.tariff_start_date.month)
+                
+                # Вычисляем дату последнего обновления (начало текущего периода)
+                last_refresh_month = user.tariff_start_date.month + (months_passed % 12)
+                last_refresh_year = user.tariff_start_date.year + (months_passed // 12)
+                
+                # Корректируем месяц если он больше 12
+                if last_refresh_month > 12:
+                    last_refresh_month -= 12
+                    last_refresh_year += 1
+                
+                # Создаем дату последнего обновления
+                last_refresh_date = user.tariff_start_date.replace(
+                    year=last_refresh_year,
+                    month=last_refresh_month
+                )
+                
+                # Если прошел месяц с последнего обновления
+                if today >= last_refresh_date + timedelta(days=30):
+                    # Обновляем лимиты
+                    user.base_query_quantity = user.tariff.query_limit
+                    user.save(update_fields=['base_query_quantity'])
+                    updated_count += 1
+                    LOGGER.info(f"Обновлены лимиты для пользователя {user.id}: {user.tariff.query_limit} запросов")
+                    
+        except Exception as e:
+            LOGGER.error(f"Ошибка при обновлении лимитов для пользователя {user.id}: {str(e)}")
+    
+    LOGGER.info(f"Задача обновления лимитов завершена. Обновлено пользователей: {updated_count}")
+    return updated_count
+
+
 @shared_task(name='compress_ai_message', queue='low_priority', max_retries=3, autoretry_for=(Exception,))
 def compress_ai_message(message_id):
     """

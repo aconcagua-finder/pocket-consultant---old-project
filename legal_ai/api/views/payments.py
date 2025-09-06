@@ -141,7 +141,7 @@ class PromoCodeView(GenericAPIView):
         if user.promo_code in PREMIUM_PROMO_CODES:
             raise ValidationError("Вы уже активировали промокод для премиум-подписки")
 
-        TariffService.set_tariff(user, "Promo", 365)
+        TariffService.set_tariff(user, "Promo", 30)  # Промокод на месяц
         user.promo_code = promo_code
         user.save()
         LOGGER.info(f"Промокод {promo_code} успешно применен для пользователя {user.email}")
