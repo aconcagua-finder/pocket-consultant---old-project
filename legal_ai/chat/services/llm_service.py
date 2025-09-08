@@ -280,7 +280,8 @@ class ExpertAnalysisService:
     Сервис для экспертного анализа с использованием GPT-5 
     на основе результатов поиска от Perplexity
     """
-    API_URL = f"{OPENAI_PROXY_URL}v2/get-gpt-answer/"  # Используем v2 API для GPT-5
+    # Правильный URL для v2 API: https://turkish.cfu24.ru/v2/get-gpt-answer/
+    API_URL = "https://turkish.cfu24.ru/v2/get-gpt-answer/"
     API_KEY = OPENAI_API_KEY
     MODEL = "gpt-5"
 
@@ -450,7 +451,7 @@ class ExpertAnalysisService:
     @classmethod
     def _send_to_gpt(cls, messages: List[Dict[str, str]], expert_stage: str) -> str:
         """
-        Отправляет запрос к GPT-5 через OpenAI прокси v2 API
+        Отправляет запрос к GPT-5 через OpenAI прокси v2
         
         Args:
             messages: список сообщений для GPT API (только user content)
@@ -471,19 +472,20 @@ class ExpertAnalysisService:
             else:
                 system_prompt = EXPERT_SYSTEM_PROMPT
             
-            # Формируем input с system message + user messages согласно v2 API
-            input_messages = [
+            # Формируем input для v2 API (поле input, не messages!)
+            full_input = [
                 {"role": "system", "content": system_prompt}
             ] + messages
             
-            # Формируем payload согласно v2 API документации
+            # Формируем payload согласно документации v2 API
             payload = {
                 "model": cls.MODEL,
-                "input": input_messages,  # Используем "input" вместо "messages"
-                "max_output_tokens": 4096  # Используем "max_output_tokens" вместо "max_tokens"
+                "input": full_input,  # v2 использует input, не messages!
+                "max_output_tokens": 4096  # v2 использует max_output_tokens как показал разраб!
             }
+            # Примечание: temperature не поддерживается в v2 API для GPT-5
             
-            LOGGER.debug(f"Отправляем запрос к GPT-5 v2 API: {len(input_messages)} сообщений, stage={expert_stage}")
+            LOGGER.debug(f"Отправляем запрос к GPT-5 v2: {len(full_input)} сообщений, stage={expert_stage}")
             
             response = requests.post(cls.API_URL, headers=headers, json=payload)
             response.raise_for_status()
@@ -494,10 +496,11 @@ class ExpertAnalysisService:
                 LOGGER.debug(f"Получен экспертный анализ: {len(expert_analysis)} символов")
                 return expert_analysis
             else:
-                raise Exception(f"GPT-5 v2 API error: {result.get('error', 'Unknown error')}")
+                error_msg = result.get('error', 'Unknown error')
+                raise Exception(f"GPT-5 v2 API error: {error_msg}")
                 
         except Exception as e:
-            LOGGER.error(f"Ошибка запроса к GPT-5 v2 API: {str(e)}")
+            LOGGER.error(f"Ошибка запроса к GPT-5 v2: {str(e)}")
             raise
 
 
